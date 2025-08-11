@@ -1,0 +1,302 @@
+import { 
+  integer, 
+  pgTable, 
+  varchar, 
+  text, 
+  decimal, 
+  timestamp, 
+  boolean, 
+  json
+} from "drizzle-orm/pg-core";
+
+// 시공업체 테이블
+export const contractorsTable = pgTable("contractors", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  clerkUserId: varchar({ length: 255 }).notNull().unique(), // Clerk user ID
+  businessName: varchar({ length: 255 }).notNull(),
+  description: text(),
+  serviceDetails: text(), // 서비스 상세설명
+  experienceDetails: text(), // 상세 경력 정보
+  location: varchar({ length: 255 }).notNull(),
+  serviceRadius: integer().default(50), // 이동가능 거리 (km)
+  phone: varchar({ length: 20 }),
+  totalExperience: integer(), // 총 경력 (년)
+  employeeCount: integer().default(1),
+  contactHours: varchar({ length: 100 }), // 연락 가능 시간
+  
+  // 인증 및 자격
+  isVerified: boolean().default(false), // 본인인증
+  hasBusinessLicense: boolean().default(false), // 사업자등록증
+  hasSumgoPayVerification: boolean().default(false), // 숨고페이 인증
+  isRocketResponse: boolean().default(false), // 로켓응답
+  
+  // 통계
+  totalJobs: integer().default(0), // 총 고용 횟수
+  averageRating: decimal({ precision: 3, scale: 2 }).default('0.00'),
+  totalReviews: integer().default(0),
+  responseTimeHours: integer().default(24), // 평균 응답 시간
+  completionRate: integer().default(0), // 완료율 (%)
+  rehireRate: integer().default(0), // 재고용률 (%)
+  
+  // 결제 설정
+  acceptsCard: boolean().default(false),
+  acceptsTransfer: boolean().default(false),
+  acceptsCash: boolean().default(false),
+  acceptsSumgoPay: boolean().default(false),
+  canIssueTaxInvoice: boolean().default(false),
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// 견적 요청서 테이블
+export const quoteRequestsTable = pgTable("quote_requests", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  clerkUserId: varchar({ length: 255 }).notNull(), // 요청 고객 Clerk ID
+  title: varchar({ length: 255 }).notNull(),
+  description: text().notNull(),
+  location: varchar({ length: 255 }).notNull(),
+  serviceType: varchar({ length: 100 }).notNull(), // 단열/결로 시공 등
+  budget: decimal({ precision: 10, scale: 2 }), // 예산
+  preferredStartDate: timestamp(),
+  preferredEndDate: timestamp(),
+  urgency: varchar({ length: 50 }).default('normal'), // urgent, normal, flexible
+  
+  // 추가 정보
+  projectSize: varchar({ length: 100 }), // 프로젝트 규모
+  specialRequirements: text(), // 특별 요구사항
+  photos: json(), // 사진 URL 배열
+  
+  status: varchar({ length: 50 }).default('active'), // active, closed, cancelled
+  viewCount: integer().default(0),
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// 견적서 테이블
+export const quotesTable = pgTable("quotes", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  contractorId: integer().notNull().references(() => contractorsTable.id),
+  quoteRequestId: integer().references(() => quoteRequestsTable.id), // null이면 직접 요청
+  customerClerkUserId: varchar({ length: 255 }).notNull(), // 고객 Clerk ID
+  
+  title: varchar({ length: 255 }).notNull(),
+  description: text().notNull(),
+  totalAmount: decimal({ precision: 10, scale: 2 }).notNull(),
+  
+  // 세부 비용
+  materialCost: decimal({ precision: 10, scale: 2 }),
+  laborCost: decimal({ precision: 10, scale: 2 }),
+  additionalCost: decimal({ precision: 10, scale: 2 }),
+  
+  // 일정
+  estimatedDuration: integer(), // 예상 소요 일수
+  startDate: timestamp(),
+  endDate: timestamp(),
+  
+  // 보증 및 A/S
+  warrantyPeriod: integer().default(24), // 보증 기간 (개월)
+  warrantyDescription: text(),
+  
+  status: varchar({ length: 50 }).default('sent'), // sent, viewed, accepted, rejected, expired
+  validUntil: timestamp(), // 견적 유효 기간
+  
+  // 추가 정보
+  specialTerms: text(), // 특별 조건
+  attachments: json(), // 첨부파일 URL 배열
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// 포트폴리오 테이블
+export const portfoliosTable = pgTable("portfolios", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  contractorId: integer().notNull().references(() => contractorsTable.id),
+  
+  title: varchar({ length: 255 }).notNull(),
+  description: text(),
+  serviceType: varchar({ length: 100 }).notNull(),
+  projectDuration: integer(), // 프로젝트 소요 일수
+  projectCost: decimal({ precision: 10, scale: 2 }),
+  location: varchar({ length: 255 }),
+  
+  // 미디어
+  images: json(), // 이미지 URL 배열
+  videos: json(), // 비디오 URL 배열
+  
+  // 고객 피드백
+  customerSatisfaction: integer(), // 1-5 만족도
+  customerTestimonial: text(),
+  
+  isPublic: boolean().default(true),
+  featuredOrder: integer().default(0), // 순서 (높을수록 먼저 노출)
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// 리뷰 테이블
+export const reviewsTable = pgTable("reviews", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  contractorId: integer().notNull().references(() => contractorsTable.id),
+  customerClerkUserId: varchar({ length: 255 }).notNull(),
+  contractId: integer(), // 계약과 연결 (optional)
+  
+  rating: decimal({ precision: 3, scale: 2 }).notNull(), // 1.00 - 5.00
+  title: varchar({ length: 255 }),
+  content: text().notNull(),
+  
+  // 세부 평가 항목
+  qualityRating: integer(), // 결과물 완성도 1-5
+  priceRating: integer(), // 가격 대비 만족도 1-5
+  timelinessRating: integer(), // 약속 시간 준수 1-5
+  communicationRating: integer(), // 응대 친절도 1-5
+  
+  // 추천 태그
+  recommendationTags: json(), // ["결과물 완성도가 높아요", "가격 대비 만족스러워요"] 등
+  
+  // 미디어
+  photos: json(), // 리뷰 사진 URL 배열
+  
+  // 거래 인증
+  isVerifiedPurchase: boolean().default(false), // 숨고페이 거래 인증
+  serviceType: varchar({ length: 100 }),
+  
+  // 상호작용
+  helpfulCount: integer().default(0), // "도움돼요" 개수
+  
+  // 응답
+  contractorReply: text(), // 업체 답글
+  contractorReplyDate: timestamp(),
+  
+  isPublic: boolean().default(true),
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// 계약 테이블
+export const contractsTable = pgTable("contracts", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  quoteId: integer().notNull().references(() => quotesTable.id),
+  contractorId: integer().notNull().references(() => contractorsTable.id),
+  customerClerkUserId: varchar({ length: 255 }).notNull(),
+  
+  contractNumber: varchar({ length: 100 }).notNull().unique(),
+  totalAmount: decimal({ precision: 10, scale: 2 }).notNull(),
+  
+  // 일정
+  startDate: timestamp().notNull(),
+  endDate: timestamp().notNull(),
+  actualStartDate: timestamp(),
+  actualEndDate: timestamp(),
+  
+  // 결제 정보
+  paymentMethod: varchar({ length: 50 }).notNull(),
+  paymentStatus: varchar({ length: 50 }).default('pending'), // pending, paid, partial, refunded
+  
+  // 계약 상태
+  status: varchar({ length: 50 }).default('active'), // active, completed, cancelled
+  completionPercentage: integer().default(0),
+  
+  // 특별 조건
+  terms: text(),
+  warrantyPeriod: integer().default(24), // 보증 기간 (개월)
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// 수수료 테이블
+export const commissionsTable = pgTable("commissions", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  contractId: integer().notNull().references(() => contractsTable.id),
+  contractorId: integer().notNull().references(() => contractorsTable.id),
+  
+  contractAmount: decimal({ precision: 10, scale: 2 }).notNull(),
+  commissionRate: decimal({ precision: 5, scale: 4 }).default('0.1500'), // 15%
+  commissionAmount: decimal({ precision: 10, scale: 2 }).notNull(),
+  
+  status: varchar({ length: 50 }).default('pending'), // pending, paid, waived
+  dueDate: timestamp().notNull(),
+  paidDate: timestamp(),
+  
+  paymentMethod: varchar({ length: 50 }),
+  transactionId: varchar({ length: 255 }),
+  
+  notes: text(),
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// Q&A 테이블
+export const qaItemsTable = pgTable("qa_items", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  contractorId: integer().notNull().references(() => contractorsTable.id),
+  
+  question: text().notNull(),
+  answer: text().notNull(),
+  category: varchar({ length: 100 }), // 절차, 서비스, 견적, 완료사례, A/S 등
+  
+  displayOrder: integer().default(0), // 표시 순서
+  isPublic: boolean().default(true),
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// 미디어 파일 테이블
+export const mediaFilesTable = pgTable("media_files", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  contractorId: integer().notNull().references(() => contractorsTable.id),
+  
+  originalFileName: varchar({ length: 255 }).notNull(),
+  fileName: varchar({ length: 255 }).notNull(), // 서버에 저장된 파일명
+  filePath: varchar({ length: 500 }).notNull(), // 파일 경로
+  fileSize: integer().notNull(), // 파일 크기 (bytes)
+  mimeType: varchar({ length: 100 }).notNull(), // MIME type
+  
+  type: varchar({ length: 20 }).notNull(), // 'image' or 'video'
+  category: varchar({ length: 50 }).default('gallery'), // portfolio, gallery, etc.
+  
+  // 메타데이터
+  width: integer(), // 이미지/비디오 너비
+  height: integer(), // 이미지/비디오 높이
+  duration: integer(), // 비디오 길이 (초)
+  
+  // 썸네일 (비디오용)
+  thumbnailPath: varchar({ length: 500 }),
+  
+  description: text(), // 설명
+  tags: json(), // 태그 배열
+  
+  isPublic: boolean().default(true),
+  displayOrder: integer().default(0), // 표시 순서
+  
+  // 포트폴리오 연결 (optional)
+  portfolioId: integer().references(() => portfoliosTable.id),
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// 알림 테이블
+export const notificationsTable = pgTable("notifications", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  recipientClerkUserId: varchar({ length: 255 }).notNull(),
+  
+  type: varchar({ length: 100 }).notNull(), // quote_received, contract_signed, review_posted 등
+  title: varchar({ length: 255 }).notNull(),
+  message: text().notNull(),
+  
+  relatedId: integer(), // 관련 레코드 ID (견적, 계약 등)
+  relatedType: varchar({ length: 100 }), // quote, contract, review 등
+  
+  isRead: boolean().default(false),
+  readAt: timestamp(),
+  
+  createdAt: timestamp().notNull().defaultNow(),
+});
