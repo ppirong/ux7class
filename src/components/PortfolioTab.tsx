@@ -33,7 +33,7 @@ export interface Portfolio {
 
 interface PortfolioTabProps {
   contractorId?: number;
-  isEditMode?: boolean; // 수정/삭제 버튼 표시 여부를 제어하는 prop
+  isEditMode?: boolean; // true: contractor-register edit 모드 (수정/삭제 버튼), false: contractor-profile 탭 (상세보기 버튼)
 }
 
 export default function PortfolioTab({ contractorId, isEditMode = false }: PortfolioTabProps) {
@@ -268,22 +268,24 @@ export default function PortfolioTab({ contractorId, isEditMode = false }: Portf
               {/* 액션 버튼 */}
               <div className="pt-3 border-t border-gray-700/50">
                 <div className="flex space-x-2">
-                  {/* 상세보기 버튼 - 항상 표시 */}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 px-3 text-purple-400 border-purple-500/30 hover:bg-purple-500/10 hover:border-purple-400 hover:text-purple-300 transition-all duration-200 flex-1"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      router.push(`/portfolio/detail/${portfolio.id}`);
-                    }}
-                    title="포트폴리오 상세보기"
-                  >
-                    <ExternalLink className="w-3 h-3 mr-1" />
-                    상세보기
-                  </Button>
+                  {/* 상세보기 버튼 - 편집 모드가 아닐 때만 표시 (contractor-profile?tab=포트폴리오) */}
+                  {!isEditMode && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 px-3 text-purple-400 border-purple-500/30 hover:bg-purple-500/10 hover:border-purple-400 hover:text-purple-300 transition-all duration-200 flex-1"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        router.push(`/portfolio/detail/${portfolio.id}`);
+                      }}
+                      title="포트폴리오 상세보기"
+                    >
+                      <ExternalLink className="w-3 h-3 mr-1" />
+                      상세보기
+                    </Button>
+                  )}
 
-                  {/* 수정/삭제 버튼 - 편집 모드일 때만 표시 */}
+                  {/* 수정/삭제 버튼 - 편집 모드일 때만 표시 (contractor-register?mode=edit) */}
                   {isEditMode && (
                     <>
                       {/* 수정 버튼 - 새로운 디자인과 기능 (로딩 상태 포함) */}
@@ -291,7 +293,7 @@ export default function PortfolioTab({ contractorId, isEditMode = false }: Portf
                         size="sm"
                         variant="outline"
                         disabled={editingPortfolioId === portfolio.id}
-                        className="h-8 px-3 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:border-blue-400 hover:text-blue-300 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed"
+                        className="h-8 px-3 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:border-blue-400 hover:text-blue-300 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed flex-1"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleEditPortfolio(portfolio.id);
