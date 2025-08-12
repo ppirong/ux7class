@@ -13,7 +13,8 @@ import {
   Coins,
   Clock,
   Trash2,
-  Edit
+  Edit,
+  ExternalLink
 } from "lucide-react";
 
 // 포트폴리오 데이터 타입 정의
@@ -265,50 +266,68 @@ export default function PortfolioTab({ contractorId, isEditMode = false }: Portf
               </div>
 
               {/* 액션 버튼 */}
-              {isEditMode && (
-                <div className="pt-3 border-t border-gray-700/50">
-                  <div className="flex space-x-2">
-                    {/* 수정 버튼 - 새로운 디자인과 기능 (로딩 상태 포함) */}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={editingPortfolioId === portfolio.id}
-                      className="h-8 px-3 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:border-blue-400 hover:text-blue-300 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEditPortfolio(portfolio.id);
-                      }}
-                      title="포트폴리오 수정하기"
-                    >
-                      {editingPortfolioId === portfolio.id ? (
-                        <>
-                          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-400 mr-1"></div>
-                          이동중...
-                        </>
-                      ) : (
-                        <>
-                          <Edit className="w-3 h-3 mr-1" />
-                          수정
-                        </>
-                      )}
-                    </Button>
-                    {/* 삭제 버튼 */}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 px-3 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:border-red-400 hover:text-red-300 transition-all duration-200"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeletePortfolio(portfolio.id);
-                      }}
-                      title="포트폴리오 삭제하기"
-                    >
-                      <Trash2 className="w-3 h-3 mr-1" />
-                      삭제
-                    </Button>
-                  </div>
+              <div className="pt-3 border-t border-gray-700/50">
+                <div className="flex space-x-2">
+                  {/* 상세보기 버튼 - 항상 표시 */}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 px-3 text-purple-400 border-purple-500/30 hover:bg-purple-500/10 hover:border-purple-400 hover:text-purple-300 transition-all duration-200 flex-1"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      router.push(`/portfolio/detail/${portfolio.id}`);
+                    }}
+                    title="포트폴리오 상세보기"
+                  >
+                    <ExternalLink className="w-3 h-3 mr-1" />
+                    상세보기
+                  </Button>
+
+                  {/* 수정/삭제 버튼 - 편집 모드일 때만 표시 */}
+                  {isEditMode && (
+                    <>
+                      {/* 수정 버튼 - 새로운 디자인과 기능 (로딩 상태 포함) */}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={editingPortfolioId === portfolio.id}
+                        className="h-8 px-3 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:border-blue-400 hover:text-blue-300 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditPortfolio(portfolio.id);
+                        }}
+                        title="포트폴리오 수정하기"
+                      >
+                        {editingPortfolioId === portfolio.id ? (
+                          <>
+                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-400 mr-1"></div>
+                            이동중...
+                          </>
+                        ) : (
+                          <>
+                            <Edit className="w-3 h-3 mr-1" />
+                            수정
+                          </>
+                        )}
+                      </Button>
+                      {/* 삭제 버튼 */}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 px-3 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:border-red-400 hover:text-red-300 transition-all duration-200"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeletePortfolio(portfolio.id);
+                        }}
+                        title="포트폴리오 삭제하기"
+                      >
+                        <Trash2 className="w-3 h-3 mr-1" />
+                        삭제
+                      </Button>
+                    </>
+                  )}
                 </div>
-              )}
+              </div>
             </CardContent>
           </Card>
         ))}

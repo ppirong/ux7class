@@ -37,7 +37,7 @@ export async function GET(
 
     const contractorId = contractor[0].id;
 
-    // 포트폴리오 조회 (자신의 포트폴리오만)
+    // 포트폴리오 조회 (시공업체 정보와 함께)
     const portfolio = await db
       .select({
         id: portfoliosTable.id,
@@ -51,8 +51,15 @@ export async function GET(
         images: portfoliosTable.images,
         isPublic: portfoliosTable.isPublic,
         createdAt: portfoliosTable.createdAt,
+        // 시공업체 정보 추가
+        contractorBusinessName: contractorsTable.businessName,
+        contractorAverageRating: contractorsTable.averageRating,
+        contractorTotalReviews: contractorsTable.totalReviews,
+        contractorIsVerified: contractorsTable.isVerified,
+        contractorResponseTimeHours: contractorsTable.responseTimeHours,
       })
       .from(portfoliosTable)
+      .innerJoin(contractorsTable, eq(portfoliosTable.contractorId, contractorsTable.id))
       .where(
         and(
           eq(portfoliosTable.id, portfolioId),
@@ -65,11 +72,28 @@ export async function GET(
       return NextResponse.json({ error: '포트폴리오를 찾을 수 없습니다.' }, { status: 404 });
     }
 
+    const portfolioData = portfolio[0];
+    
     return NextResponse.json({ 
       portfolio: {
-        ...portfolio[0],
-        projectCost: portfolio[0].projectCost?.toString() || '0',
-        createdAt: portfolio[0].createdAt.toISOString(),
+        id: portfolioData.id,
+        title: portfolioData.title,
+        description: portfolioData.description,
+        serviceType: portfolioData.serviceType,
+        projectDuration: portfolioData.projectDuration,
+        projectCost: portfolioData.projectCost?.toString() || '0',
+        projectYear: portfolioData.projectYear,
+        location: portfolioData.location,
+        images: portfolioData.images,
+        isPublic: portfolioData.isPublic,
+        createdAt: portfolioData.createdAt.toISOString(),
+        contractor: {
+          businessName: portfolioData.contractorBusinessName,
+          averageRating: portfolioData.contractorAverageRating?.toString() || '0',
+          totalReviews: portfolioData.contractorTotalReviews,
+          isVerified: portfolioData.contractorIsVerified,
+          responseTimeHours: portfolioData.contractorResponseTimeHours,
+        }
       }
     });
 
