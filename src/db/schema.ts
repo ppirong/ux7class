@@ -119,7 +119,7 @@ export const portfoliosTable = pgTable("portfolios", {
   description: text(),
   serviceType: varchar({ length: 100 }).notNull(),
   projectDuration: integer(), // 프로젝트 소요 일수
-  projectCost: decimal({ precision: 10, scale: 2 }),
+  projectCost: decimal({ precision: 12, scale: 2 }),
   location: varchar({ length: 255 }),
   
   // 미디어

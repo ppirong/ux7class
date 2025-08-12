@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useUser, UserButton } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SavedMediaFile } from "@/components/MediaUploadTab";
 import MediaGalleryCarousel from "@/components/MediaGalleryCarousel";
+import PortfolioTab from "@/components/PortfolioTab";
 import { 
   Star, 
   MapPin, 
@@ -76,6 +77,7 @@ interface ContractorData {
 
 export default function ContractorPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, isLoaded } = useUser();
   const [contractorData, setContractorData] = useState<ContractorData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -135,6 +137,14 @@ export default function ContractorPage() {
       setIsLoadingMedia(false);
     }
   };
+
+  // URL 쿼리 파라미터에서 탭 설정
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab) {
+      setActiveTab(tab);
+    }
+  }, [searchParams]);
 
   // 시공업체 데이터 로드
   useEffect(() => {
@@ -512,30 +522,7 @@ export default function ContractorPage() {
             )}
 
             {activeTab === "포트폴리오" && (
-              <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
-                <CardHeader>
-                  <CardTitle className="text-xl text-white flex items-center">
-                    <ImageIcon className="w-5 h-5 mr-2 text-green-400" />
-                    포트폴리오
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {Array.from({ length: 6 }).map((_, index) => (
-                      <div key={index} className="group relative aspect-video bg-gray-800 rounded-lg overflow-hidden hover:scale-105 transition-transform duration-300 cursor-pointer">
-                        <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 to-blue-600/20" />
-                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                          <Play className="w-8 h-8 text-white" />
-                        </div>
-                        <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
-                          <h4 className="text-white text-sm font-medium">베란다외벽과 천장...</h4>
-                          <p className="text-gray-300 text-xs">단열/결로 시공</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+              <PortfolioTab contractorId={contractorData?.id} />
             )}
 
             {activeTab === "사진/동영상" && (

@@ -36,6 +36,13 @@
       "when": 1754921585628,
       "tag": "0004_exotic_killer_shrike",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1754965243246,
+      "tag": "0005_next_sleeper",
+      "breakpoints": true
     }
   ]
 }

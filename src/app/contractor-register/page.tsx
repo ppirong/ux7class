@@ -26,6 +26,7 @@ import {
   Award
 } from "lucide-react";
 import MediaUploadTab, { MediaFile, SavedMediaFile } from "@/components/MediaUploadTab";
+import PortfolioTab, { PortfolioData } from "@/components/PortfolioTab";
 
 export default function ContractorRegisterPage() {
   const router = useRouter();
@@ -64,6 +65,10 @@ export default function ContractorRegisterPage() {
   // 미디어 파일 상태 관리
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+
+  // 포트폴리오 상태 관리
+  const [portfolioData, setPortfolioData] = useState<PortfolioData | null>(null);
+  const [isSavingPortfolio, setIsSavingPortfolio] = useState(false);
 
   const locations = [
     "서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", 
@@ -192,6 +197,32 @@ export default function ContractorRegisterPage() {
       ...prev,
       [field]: value
     }));
+  };
+
+  // 포트폴리오 저장 함수
+  const handlePortfolioSave = async (data: PortfolioData) => {
+    setIsSavingPortfolio(true);
+    
+    try {
+      // TODO: 실제 API 호출로 포트폴리오 저장
+      // 현재는 상태만 업데이트
+      setPortfolioData(data);
+      
+      toast.success("포트폴리오가 성공적으로 저장되었습니다!", {
+        description: "변경사항이 저장되었습니다.",
+        duration: 3000,
+      });
+      
+      console.log('Portfolio data saved:', data);
+    } catch (error) {
+      console.error('Portfolio save error:', error);
+      toast.error("포트폴리오 저장 중 오류가 발생했습니다.", {
+        description: "다시 시도해주세요.",
+        duration: 4000,
+      });
+    } finally {
+      setIsSavingPortfolio(false);
+    }
   };
 
 
@@ -610,14 +641,10 @@ export default function ContractorRegisterPage() {
               </TabsContent>
 
               <TabsContent value="포트폴리오" className="space-y-8 mt-8">
-                <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
-                  <CardHeader>
-                    <CardTitle className="text-xl text-white">포트폴리오 관리</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-400">포트폴리오 업로드 및 관리 기능은 추후 추가될 예정입니다.</p>
-                  </CardContent>
-                </Card>
+                <PortfolioTab
+                  onSave={handlePortfolioSave}
+                  isSubmitting={isSavingPortfolio}
+                />
               </TabsContent>
 
               <TabsContent value="사진동영상" className="space-y-8 mt-8">
