@@ -26,7 +26,7 @@ import {
   Award
 } from "lucide-react";
 import MediaUploadTab, { MediaFile, SavedMediaFile } from "@/components/MediaUploadTab";
-import PortfolioTab, { PortfolioData } from "@/components/PortfolioTab";
+import PortfolioTab from "@/components/PortfolioTab";
 
 export default function ContractorRegisterPage() {
   const router = useRouter();
@@ -66,9 +66,7 @@ export default function ContractorRegisterPage() {
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
-  // 포트폴리오 상태 관리
-  const [portfolioData, setPortfolioData] = useState<PortfolioData | null>(null);
-  const [isSavingPortfolio, setIsSavingPortfolio] = useState(false);
+  // 포트폴리오 상태 관리는 이제 PortfolioTab 내부에서 처리됩니다
 
   const locations = [
     "서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", 
@@ -199,31 +197,7 @@ export default function ContractorRegisterPage() {
     }));
   };
 
-  // 포트폴리오 저장 함수
-  const handlePortfolioSave = async (data: PortfolioData) => {
-    setIsSavingPortfolio(true);
-    
-    try {
-      // TODO: 실제 API 호출로 포트폴리오 저장
-      // 현재는 상태만 업데이트
-      setPortfolioData(data);
-      
-      toast.success("포트폴리오가 성공적으로 저장되었습니다!", {
-        description: "변경사항이 저장되었습니다.",
-        duration: 3000,
-      });
-      
-      console.log('Portfolio data saved:', data);
-    } catch (error) {
-      console.error('Portfolio save error:', error);
-      toast.error("포트폴리오 저장 중 오류가 발생했습니다.", {
-        description: "다시 시도해주세요.",
-        duration: 4000,
-      });
-    } finally {
-      setIsSavingPortfolio(false);
-    }
-  };
+  // 포트폴리오 저장 함수는 이제 PortfolioTab 내부에서 처리됩니다
 
 
 
@@ -642,8 +616,7 @@ export default function ContractorRegisterPage() {
 
               <TabsContent value="포트폴리오" className="space-y-8 mt-8">
                 <PortfolioTab
-                  onSave={handlePortfolioSave}
-                  isSubmitting={isSavingPortfolio}
+                  isEditMode={true}
                 />
               </TabsContent>
 

@@ -37,6 +37,7 @@ export async function GET(request: NextRequest) {
         serviceType: portfoliosTable.serviceType,
         projectDuration: portfoliosTable.projectDuration,
         projectCost: portfoliosTable.projectCost,
+        projectYear: portfoliosTable.projectYear,
         location: portfoliosTable.location,
         images: portfoliosTable.images,
         isPublic: portfoliosTable.isPublic,
@@ -87,10 +88,10 @@ export async function POST(request: NextRequest) {
     
     const serviceType = formData.get('serviceType') as string;
     const title = formData.get('title') as string;
-    const region = formData.get('region') as string;
-    const finalPrice = formData.get('finalPrice') as string;
+    const location = formData.get('location') as string;
+    const projectCost = formData.get('projectCost') as string;
     const workYear = formData.get('workYear') as string;
-    const workDuration = formData.get('workDuration') as string;
+    const projectDuration = formData.get('projectDuration') as string;
     const description = formData.get('description') as string;
 
     // 필수 필드 검증
@@ -169,9 +170,10 @@ export async function POST(request: NextRequest) {
           title: title.trim(),
           description: description.trim() || null,
           serviceType: serviceType.trim(),
-          projectDuration: workDuration && workDuration.trim() !== '' ? parseInt(workDuration) : null,
-          projectCost: finalPrice && finalPrice.trim() !== '' ? finalPrice.trim() : null,
-          location: region || null,
+          projectDuration: projectDuration && projectDuration.trim() !== '' ? parseInt(projectDuration) : null,
+          projectCost: projectCost && projectCost.trim() !== '' ? projectCost.trim() : null,
+          projectYear: workYear && workYear.trim() !== '' ? parseInt(workYear) : null,
+          location: location || null,
           images: imageUrls,
           isPublic: true,
         })

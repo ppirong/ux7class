@@ -522,7 +522,7 @@ export default function ContractorPage() {
             )}
 
             {activeTab === "포트폴리오" && (
-              <PortfolioTab contractorId={contractorData?.id} />
+              <PortfolioTab contractorId={contractorData?.id} isEditMode={false} />
             )}
 
             {activeTab === "사진/동영상" && (

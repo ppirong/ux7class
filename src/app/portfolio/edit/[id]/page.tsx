@@ -43,6 +43,7 @@ interface ExistingPortfolio {
   serviceType: string;
   projectDuration: number;
   projectCost: string;
+  projectYear: number;
   location: string;
   images: string[];
   createdAt: string;
@@ -116,7 +117,7 @@ export default function EditPortfolioPage() {
           location: portfolio.location || "",
           projectCost: portfolio.projectCost || "",
           projectDuration: portfolio.projectDuration?.toString() || "",
-          workYear: new Date(portfolio.createdAt).getFullYear().toString(),
+          workYear: portfolio.projectYear?.toString() || new Date(portfolio.createdAt).getFullYear().toString(),
           representativeImage: null,
           detailImages: [],
           existingImages: portfolio.images || []

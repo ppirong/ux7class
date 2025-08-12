@@ -24,17 +24,18 @@ export interface Portfolio {
   serviceType: string;
   projectDuration: number;
   projectCost: string;
+  projectYear: number;
   location: string;
   images: string[];
   createdAt: string;
-  isPublic: boolean;
 }
 
 interface PortfolioTabProps {
   contractorId?: number;
+  isEditMode?: boolean; // 수정/삭제 버튼 표시 여부를 제어하는 prop
 }
 
-export default function PortfolioTab({ contractorId }: PortfolioTabProps) {
+export default function PortfolioTab({ contractorId, isEditMode = false }: PortfolioTabProps) {
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingPortfolioId, setEditingPortfolioId] = useState<number | null>(null);
@@ -263,58 +264,51 @@ export default function PortfolioTab({ contractorId }: PortfolioTabProps) {
                 </div>
               </div>
 
-              {/* 공개 상태 및 액션 버튼 */}
-              <div className="flex justify-between items-center pt-3 border-t border-gray-700/50">
-                <span className={`text-xs px-2 py-1 rounded-full ${
-                  portfolio.isPublic 
-                    ? 'bg-green-600/20 text-green-300' 
-                    : 'bg-gray-600/20 text-gray-400'
-                }`}>
-                  {portfolio.isPublic ? '공개' : '비공개'}
-                </span>
-                
-                {/* 새로 개발된 액션 버튼들 */}
-                <div className="flex space-x-2">
-                  {/* 수정 버튼 - 새로운 디자인과 기능 (로딩 상태 포함) */}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={editingPortfolioId === portfolio.id}
-                    className="h-8 px-3 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:border-blue-400 hover:text-blue-300 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleEditPortfolio(portfolio.id);
-                    }}
-                    title="포트폴리오 수정하기"
-                  >
-                    {editingPortfolioId === portfolio.id ? (
-                      <>
-                        <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-400 mr-1"></div>
-                        이동중...
-                      </>
-                    ) : (
-                      <>
-                        <Edit className="w-3 h-3 mr-1" />
-                        수정
-                      </>
-                    )}
-                  </Button>
-                  {/* 삭제 버튼 */}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 px-3 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:border-red-400 hover:text-red-300 transition-all duration-200"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeletePortfolio(portfolio.id);
-                    }}
-                    title="포트폴리오 삭제하기"
-                  >
-                    <Trash2 className="w-3 h-3 mr-1" />
-                    삭제
-                  </Button>
+              {/* 액션 버튼 */}
+              {isEditMode && (
+                <div className="pt-3 border-t border-gray-700/50">
+                  <div className="flex space-x-2">
+                    {/* 수정 버튼 - 새로운 디자인과 기능 (로딩 상태 포함) */}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={editingPortfolioId === portfolio.id}
+                      className="h-8 px-3 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:border-blue-400 hover:text-blue-300 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEditPortfolio(portfolio.id);
+                      }}
+                      title="포트폴리오 수정하기"
+                    >
+                      {editingPortfolioId === portfolio.id ? (
+                        <>
+                          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-400 mr-1"></div>
+                          이동중...
+                        </>
+                      ) : (
+                        <>
+                          <Edit className="w-3 h-3 mr-1" />
+                          수정
+                        </>
+                      )}
+                    </Button>
+                    {/* 삭제 버튼 */}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 px-3 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:border-red-400 hover:text-red-300 transition-all duration-200"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeletePortfolio(portfolio.id);
+                      }}
+                      title="포트폴리오 삭제하기"
+                    >
+                      <Trash2 className="w-3 h-3 mr-1" />
+                      삭제
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              )}
             </CardContent>
           </Card>
         ))}

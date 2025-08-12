@@ -46,6 +46,7 @@ export async function GET(
         serviceType: portfoliosTable.serviceType,
         projectDuration: portfoliosTable.projectDuration,
         projectCost: portfoliosTable.projectCost,
+        projectYear: portfoliosTable.projectYear,
         location: portfoliosTable.location,
         images: portfoliosTable.images,
         isPublic: portfoliosTable.isPublic,
@@ -129,10 +130,10 @@ export async function PUT(
     
     const serviceType = formData.get('serviceType') as string;
     const title = formData.get('title') as string;
-    const region = formData.get('region') as string;
-    const finalPrice = formData.get('finalPrice') as string;
+    const location = formData.get('location') as string;
+    const projectCost = formData.get('projectCost') as string;
     const workYear = formData.get('workYear') as string;
-    const workDuration = formData.get('workDuration') as string;
+    const projectDuration = formData.get('projectDuration') as string;
     const description = formData.get('description') as string;
     const imagesToDeleteStr = formData.get('imagesToDelete') as string;
 
@@ -220,9 +221,10 @@ export async function PUT(
         title,
         description: description || null,
         serviceType,
-        projectDuration: workDuration ? parseInt(workDuration) : null,
-        projectCost: finalPrice || null,
-        location: region || null,
+        projectDuration: projectDuration ? parseInt(projectDuration) : null,
+        projectCost: projectCost || null,
+        projectYear: workYear ? parseInt(workYear) : null,
+        location: location || null,
         images: newImageUrls,
         updatedAt: new Date(),
       })
