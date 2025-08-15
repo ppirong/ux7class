@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { toast } from "sonner";
+import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -84,6 +85,12 @@ export default function EditPortfolioPage() {
   const [representativePreview, setRepresentativePreview] = useState<string | null>(null);
   const [detailPreviews, setDetailPreviews] = useState<string[]>([]);
   const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
+
+  // 네비게이션 히스토리 관리
+  const { getReturnPath } = useNavigationHistory({
+    pageName: 'portfolio-edit',
+    enableTabTracking: false,
+  });
 
   // 포트폴리오 데이터 로드
   useEffect(() => {
@@ -365,8 +372,18 @@ export default function EditPortfolioPage() {
         duration: 3000,
       });
 
-      // 성공 시 목록으로 이동
-      router.push('/contractor-profile?tab=포트폴리오');
+      // 성공 시 이전 페이지로 이동 (히스토리 복원)
+      const contractorProfilePath = getReturnPath('contractor-profile');
+      const contractorRegisterPath = getReturnPath('contractor-register');
+      
+      if (contractorProfilePath) {
+        router.push(contractorProfilePath);
+      } else if (contractorRegisterPath) {
+        router.push(contractorRegisterPath);
+      } else {
+        // 기본값으로 contractor-profile 포트폴리오 탭으로 이동
+        router.push('/contractor-profile?tab=포트폴리오');
+      }
 
     } catch (error) {
       console.error('포트폴리오 수정 오류:', error);
@@ -380,7 +397,18 @@ export default function EditPortfolioPage() {
   };
 
   const handleBack = () => {
-    router.push('/contractor-profile?tab=포트폴리오');
+    // 히스토리를 확인하여 이전 페이지로 돌아가기
+    const contractorProfilePath = getReturnPath('contractor-profile');
+    const contractorRegisterPath = getReturnPath('contractor-register');
+    
+    if (contractorProfilePath) {
+      router.push(contractorProfilePath);
+    } else if (contractorRegisterPath) {
+      router.push(contractorRegisterPath);
+    } else {
+      // 기본값으로 contractor-profile 포트폴리오 탭으로 이동
+      router.push('/contractor-profile?tab=포트폴리오');
+    }
   };
 
   // 로딩 상태

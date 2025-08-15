@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser, UserButton } from "@clerk/nextjs";
+import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -88,6 +89,19 @@ export default function ContractorPage() {
   const [isLoadingMedia, setIsLoadingMedia] = useState(false);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [galleryInitialIndex, setGalleryInitialIndex] = useState(0);
+  
+  // 네비게이션 히스토리 관리
+  const { handleTabClick, debugHistory } = useNavigationHistory({
+    pageName: 'contractor-profile',
+    enableTabTracking: true,
+  });
+
+  // 개발 환경에서 네비게이션 히스토리 디버그
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+      debugHistory();
+    }
+  }, [debugHistory]);
 
   const toggleLike = (reviewId: number) => {
     const newLiked = new Set(likedReviews);
@@ -412,7 +426,10 @@ export default function ContractorPage() {
                     {tabs.map((tab) => (
                       <button
                         key={tab}
-                        onClick={() => setActiveTab(tab)}
+                        onClick={() => {
+                          setActiveTab(tab);
+                          handleTabClick(tab);
+                        }}
                         className={`px-6 py-4 whitespace-nowrap font-medium transition-all duration-200 border-b-2 ${
                           activeTab === tab
                             ? "border-blue-500 text-blue-400 bg-blue-500/10"

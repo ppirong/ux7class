@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
+import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,6 +66,23 @@ export default function ContractorRegisterPage() {
   // 미디어 파일 상태 관리
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+
+  // 네비게이션 히스토리 관리
+  const { handleTabClick, goBack } = useNavigationHistory({
+    pageName: 'contractor-register',
+    enableTabTracking: true,
+  });
+
+  // 현재 선택된 탭 상태 관리
+  const [currentTab, setCurrentTab] = useState("고수정보");
+
+  // URL 쿼리 파라미터에서 탭 설정
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab) {
+      setCurrentTab(tab);
+    }
+  }, [searchParams]);
 
   // 포트폴리오 상태 관리는 이제 PortfolioTab 내부에서 처리됩니다
 
@@ -233,7 +251,13 @@ export default function ContractorRegisterPage() {
           description: "변경사항이 저장되었습니다.",
           duration: 3000,
         });
-        router.push('/contractor-profile');
+        
+        // 편집 모드인 경우 이전 페이지로 돌아가기, 신규 등록인 경우 프로필 페이지로 이동
+        if (isEditMode) {
+          goBack();
+        } else {
+          router.push('/contractor-profile');
+        }
       } else {
         throw new Error('저장에 실패했습니다.');
       }
@@ -272,7 +296,7 @@ export default function ContractorRegisterPage() {
               <Button 
                 variant="ghost" 
                 size="sm" 
-                onClick={() => router.back()}
+                onClick={goBack}
                 className="text-gray-300 hover:text-white"
               >
                 <ArrowLeft className="w-4 h-4 mr-1" />
@@ -307,7 +331,10 @@ export default function ContractorRegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* 모든 경우에 탭으로 구성 */}
-          <Tabs defaultValue="고수정보" className="w-full">
+          <Tabs value={currentTab} onValueChange={(value) => {
+            setCurrentTab(value);
+            handleTabClick(value);
+          }} className="w-full">
             <TabsList className="grid w-full grid-cols-4 bg-gray-800/50 border border-gray-700">
               <TabsTrigger value="고수정보" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">고수 정보</TabsTrigger>
               <TabsTrigger value="포트폴리오" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">포트폴리오</TabsTrigger>

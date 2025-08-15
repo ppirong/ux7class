@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
+import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +47,12 @@ export default function PortfolioDetailPage() {
   const router = useRouter();
   const params = useParams();
   const { user, isLoaded } = useUser();
+  
+  // 네비게이션 히스토리 관리
+  const { getReturnPath } = useNavigationHistory({
+    pageName: 'portfolio-detail',
+    enableTabTracking: false,
+  });
   const [portfolio, setPortfolio] = useState<PortfolioDetailData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -118,7 +125,18 @@ export default function PortfolioDetailPage() {
 
   // 뒤로가기
   const handleBack = () => {
-    router.back();
+    // 히스토리를 확인하여 이전 페이지로 돌아가기
+    const contractorProfilePath = getReturnPath('contractor-profile');
+    const contractorRegisterPath = getReturnPath('contractor-register');
+    
+    if (contractorProfilePath) {
+      router.push(contractorProfilePath);
+    } else if (contractorRegisterPath) {
+      router.push(contractorRegisterPath);
+    } else {
+      // 기본값으로 contractor-profile 포트폴리오 탭으로 이동
+      router.push('/contractor-profile?tab=포트폴리오');
+    }
   };
 
   // 공유하기

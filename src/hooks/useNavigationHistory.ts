@@ -1,0 +1,107 @@
+/**
+ * 네비게이션 히스토리를 관리하는 React 훅
+ */
+
+import { useCallback, useEffect } from 'react';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import navigationHistory, { parseQueryParams } from '@/lib/navigationHistory';
+
+export interface UseNavigationHistoryOptions {
+  pageName: string; // 현재 페이지 이름
+  enableTabTracking?: boolean; // 탭 추적 활성화 여부
+}
+
+export function useNavigationHistory({ pageName, enableTabTracking = false }: UseNavigationHistoryOptions) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  /**
+   * 현재 페이지 방문 로깅
+   */
+  useEffect(() => {
+    const fullPath = pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '');
+    const queryParams = parseQueryParams(searchParams.toString());
+    
+    // 탭이 있는 페이지의 경우 탭 클릭으로 로깅, 없는 페이지는 페이지 방문으로 로깅
+    const currentTab = searchParams.get('tab');
+    if (enableTabTracking && currentTab) {
+      navigationHistory.logTabClick(pageName, currentTab, fullPath, queryParams);
+    } else {
+      navigationHistory.logPageVisit(pageName, fullPath, queryParams);
+    }
+  }, [pageName, pathname, searchParams, enableTabTracking]);
+
+  /**
+   * 탭 클릭 핸들러
+   */
+  const handleTabClick = useCallback((tabName: string) => {
+    const newSearchParams = new URLSearchParams(searchParams.toString());
+    newSearchParams.set('tab', tabName);
+    const fullPath = pathname + '?' + newSearchParams.toString();
+    const queryParams = parseQueryParams(newSearchParams.toString());
+    
+    // 히스토리에 로깅
+    navigationHistory.logTabClick(pageName, tabName, fullPath, queryParams);
+    
+    // URL 업데이트
+    router.replace(fullPath);
+  }, [pageName, pathname, searchParams, router]);
+
+  /**
+   * 이전 페이지로 돌아가기
+   */
+  const goBack = useCallback(() => {
+    const previousPage = navigationHistory.getPreviousPage(pageName);
+    
+    if (previousPage) {
+      router.push(previousPage.fullPath);
+    } else {
+      // 히스토리가 없으면 기본 뒤로가기
+      router.back();
+    }
+  }, [pageName, router]);
+
+  /**
+   * 특정 페이지로 돌아가기 (탭 상태 복원)
+   */
+  const returnToPage = useCallback((targetPageName: string) => {
+    const returnPath = navigationHistory.getReturnPath(targetPageName);
+    
+    if (returnPath) {
+      router.push(returnPath);
+    } else {
+      console.warn(`${targetPageName} 페이지의 반환 경로를 찾을 수 없습니다.`);
+    }
+  }, [router]);
+
+  /**
+   * 특정 페이지의 마지막 탭 상태 가져오기
+   */
+  const getLastTabState = useCallback((targetPageName: string) => {
+    return navigationHistory.getLastTabState(targetPageName);
+  }, []);
+
+  /**
+   * 특정 페이지의 반환 경로 가져오기
+   */
+  const getReturnPath = useCallback((targetPageName: string) => {
+    return navigationHistory.getReturnPath(targetPageName);
+  }, []);
+
+  /**
+   * 현재 히스토리 디버그 출력
+   */
+  const debugHistory = useCallback(() => {
+    navigationHistory.printHistory();
+  }, []);
+
+  return {
+    handleTabClick,
+    goBack,
+    returnToPage,
+    getLastTabState,
+    getReturnPath,
+    debugHistory,
+  };
+}
