@@ -123,15 +123,15 @@ export default function ContractorRegisterPage() {
               canIssueTaxInvoice: data.contractor.canIssueTaxInvoice || false,
             });
             
-            // 기존 미디어 파일도 로드
-            await loadExistingMediaFiles();
-            
             setIsLoadingData(false);
             setIsCheckingRegistration(false);
           } else {
             // 이미 등록된 경우 프로필 페이지로 리디렉션
             router.push('/contractor-profile');
           }
+          
+          // 편집 모드든 신규 등록이든 미디어 파일 로드
+          await loadExistingMediaFiles();
         } else if (response.status === 404) {
           if (editMode) {
             // 편집 모드인데 등록되지 않은 경우 프로필 페이지로 리디렉션
@@ -139,6 +139,8 @@ export default function ContractorRegisterPage() {
           } else {
             // 등록되지 않은 경우 정상적으로 페이지 표시
             setIsCheckingRegistration(false);
+            // 신규 등록일 때도 기존 미디어 파일이 있으면 로드
+            await loadExistingMediaFiles();
           }
         }
       } catch (error) {
@@ -227,24 +229,17 @@ export default function ContractorRegisterPage() {
       });
 
       if (response.ok) {
-        const successMessage = isEditMode 
-          ? "시공업체 정보가 성공적으로 수정되었습니다!" 
-          : "시공업체 등록이 완료되었습니다!";
-        toast.success(successMessage, {
+        toast.success("업체 정보가 성공적으로 저장되었습니다!", {
           description: "변경사항이 저장되었습니다.",
           duration: 3000,
         });
         router.push('/contractor-profile');
       } else {
-        const errorMessage = isEditMode ? '수정에 실패했습니다.' : '등록에 실패했습니다.';
-        throw new Error(errorMessage);
+        throw new Error('저장에 실패했습니다.');
       }
     } catch (error) {
       console.error('Error:', error);
-      const errorMessage = isEditMode 
-        ? "수정 중 오류가 발생했습니다. 다시 시도해주세요." 
-        : "등록 중 오류가 발생했습니다. 다시 시도해주세요.";
-      toast.error(errorMessage, {
+      toast.error("저장 중 오류가 발생했습니다. 다시 시도해주세요.", {
         description: "문제가 지속되면 고객센터에 문의해주세요.",
         duration: 4000,
       });
@@ -303,23 +298,22 @@ export default function ContractorRegisterPage() {
         {/* Page Title */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-4">
-            {isEditMode ? "시공업체 정보 수정" : "시공업체 정보 입력"}
+            시공업체 정보 입력
           </h1>
           <p className="text-gray-400 text-lg">
-            {isEditMode ? "업체 정보를 수정해주세요" : "고객에게 표시될 업체 정보를 입력해주세요"}
+            업체 정보를 입력해 주세요
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
-          {isEditMode ? (
-            // 편집 모드: 탭으로 구성
-            <Tabs defaultValue="고수정보" className="w-full">
-              <TabsList className="grid w-full grid-cols-4 bg-gray-800/50 border border-gray-700">
-                <TabsTrigger value="고수정보" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">고수 정보</TabsTrigger>
-                <TabsTrigger value="포트폴리오" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">포트폴리오</TabsTrigger>
-                <TabsTrigger value="사진동영상" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">사진/동영상</TabsTrigger>
-                <TabsTrigger value="질문답변" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">질문답변</TabsTrigger>
-              </TabsList>
+          {/* 모든 경우에 탭으로 구성 */}
+          <Tabs defaultValue="고수정보" className="w-full">
+            <TabsList className="grid w-full grid-cols-4 bg-gray-800/50 border border-gray-700">
+              <TabsTrigger value="고수정보" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">고수 정보</TabsTrigger>
+              <TabsTrigger value="포트폴리오" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">포트폴리오</TabsTrigger>
+              <TabsTrigger value="사진동영상" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">사진/동영상</TabsTrigger>
+              <TabsTrigger value="질문답변" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">질문답변</TabsTrigger>
+            </TabsList>
               
               <TabsContent value="고수정보" className="space-y-8 mt-8">
                 {/* 고수 정보 탭 내용 */}
@@ -614,282 +608,32 @@ export default function ContractorRegisterPage() {
           </Card>
               </TabsContent>
 
-              <TabsContent value="포트폴리오" className="space-y-8 mt-8">
-                <PortfolioTab
-                  isEditMode={true}
-                />
-              </TabsContent>
+            <TabsContent value="포트폴리오" className="space-y-8 mt-8">
+              <PortfolioTab
+                isEditMode={isEditMode}
+              />
+            </TabsContent>
 
-              <TabsContent value="사진동영상" className="space-y-8 mt-8">
-                <MediaUploadTab
-                  mediaFiles={mediaFiles}
-                  setMediaFiles={setMediaFiles}
-                  isUploading={isUploading}
-                  setIsUploading={setIsUploading}
-                />
-              </TabsContent>
+            <TabsContent value="사진동영상" className="space-y-8 mt-8">
+              <MediaUploadTab
+                mediaFiles={mediaFiles}
+                setMediaFiles={setMediaFiles}
+                isUploading={isUploading}
+                setIsUploading={setIsUploading}
+              />
+            </TabsContent>
 
-              <TabsContent value="질문답변" className="space-y-8 mt-8">
-                <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
-                  <CardHeader>
-                    <CardTitle className="text-xl text-white">질문답변 관리</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-400">자주 묻는 질문과 답변 관리 기능은 추후 추가될 예정입니다.</p>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
-          ) : (
-            // 신규 등록 모드: 기존 단일 폼
-            <>
-              {/* 기본 정보 */}
+            <TabsContent value="질문답변" className="space-y-8 mt-8">
               <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
                 <CardHeader>
-                  <CardTitle className="text-xl text-white flex items-center">
-                    <Building className="w-5 h-5 mr-2 text-blue-400" />
-                    기본 정보
-                  </CardTitle>
+                  <CardTitle className="text-xl text-white">질문답변 관리</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="businessName" className="text-gray-300">업체명 *</Label>
-                      <Input
-                        id="businessName"
-                        value={formData.businessName}
-                        onChange={(e) => handleInputChange('businessName', e.target.value)}
-                        placeholder="예: 시스템단열"
-                        className="bg-gray-800/50 border-gray-600 text-white"
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-gray-300">연락처 *</Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        value={formData.phone}
-                        onChange={(e) => handleInputChange('phone', e.target.value)}
-                        placeholder="010-1234-5678"
-                        className="bg-gray-800/50 border-gray-600 text-white"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="description" className="text-gray-300">업체 소개 *</Label>
-                    <Textarea
-                      id="description"
-                      value={formData.description}
-                      onChange={(e) => handleInputChange('description', e.target.value)}
-                      placeholder="결로,곰팡이 방지단열시공, 쾌적하고 새로운 집으로 만들어드립니다..."
-                      className="bg-gray-800/50 border-gray-600 text-white min-h-[120px]"
-                      required
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="location" className="text-gray-300">주요 활동 지역 *</Label>
-                      <Select 
-                        value={formData.location}
-                        onValueChange={(value) => handleInputChange('location', value)}
-                      >
-                        <SelectTrigger className="bg-gray-800/50 border-gray-600 text-white">
-                          <SelectValue placeholder="지역을 선택해주세요" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {locations.map((location) => (
-                            <SelectItem key={location} value={location}>
-                              {location}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="serviceRadius" className="text-gray-300">이동 가능 거리 (km)</Label>
-                      <Input
-                        id="serviceRadius"
-                        type="number"
-                        value={formData.serviceRadius}
-                        onChange={(e) => handleInputChange('serviceRadius', parseInt(e.target.value) || 50)}
-                        className="bg-gray-800/50 border-gray-600 text-white"
-                        min="1"
-                        max="200"
-                      />
-                    </div>
-                  </div>
+                <CardContent>
+                  <p className="text-gray-400">자주 묻는 질문과 답변 관리 기능은 추후 추가될 예정입니다.</p>
                 </CardContent>
               </Card>
-
-              {/* 업체 상세 정보 */}
-              <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
-                <CardHeader>
-                  <CardTitle className="text-xl text-white flex items-center">
-                    <Users className="w-5 h-5 mr-2 text-green-400" />
-                    업체 상세 정보
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="totalExperience" className="text-gray-300">총 경력 (년)</Label>
-                      <Input
-                        id="totalExperience"
-                        type="number"
-                        value={formData.totalExperience}
-                        onChange={(e) => handleInputChange('totalExperience', e.target.value)}
-                        placeholder="25"
-                        className="bg-gray-800/50 border-gray-600 text-white"
-                        min="0"
-                        max="50"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="employeeCount" className="text-gray-300">직원수 (명)</Label>
-                      <Input
-                        id="employeeCount"
-                        type="number"
-                        value={formData.employeeCount}
-                        onChange={(e) => handleInputChange('employeeCount', parseInt(e.target.value) || 1)}
-                        className="bg-gray-800/50 border-gray-600 text-white"
-                        min="1"
-                        max="100"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="contactHours" className="text-gray-300">연락 가능 시간</Label>
-                      <Input
-                        id="contactHours"
-                        value={formData.contactHours}
-                        onChange={(e) => handleInputChange('contactHours', e.target.value)}
-                        placeholder="오전 7시 - 오후 10시"
-                        className="bg-gray-800/50 border-gray-600 text-white"
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* 인증 및 자격 */}
-              <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
-                <CardHeader>
-                  <CardTitle className="text-xl text-white flex items-center">
-                    <Shield className="w-5 h-5 mr-2 text-yellow-400" />
-                    인증 및 자격
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                      <Checkbox
-                        id="isVerified"
-                        checked={formData.isVerified}
-                        onCheckedChange={(checked) => handleInputChange('isVerified', checked)}
-                      />
-                      <Label htmlFor="isVerified" className="text-gray-300 flex items-center">
-                        <Shield className="w-4 h-4 mr-2 text-green-400" />
-                        본인인증 완료
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                      <Checkbox
-                        id="hasBusinessLicense"
-                        checked={formData.hasBusinessLicense}
-                        onCheckedChange={(checked) => handleInputChange('hasBusinessLicense', checked)}
-                      />
-                      <Label htmlFor="hasBusinessLicense" className="text-gray-300 flex items-center">
-                        <Building className="w-4 h-4 mr-2 text-yellow-400" />
-                        사업자등록증 보유
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                      <Checkbox
-                        id="isRocketResponse"
-                        checked={formData.isRocketResponse}
-                        onCheckedChange={(checked) => handleInputChange('isRocketResponse', checked)}
-                      />
-                      <Label htmlFor="isRocketResponse" className="text-gray-300 flex items-center">
-                        <Rocket className="w-4 h-4 mr-2 text-blue-400" />
-                        로켓응답 서비스
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                      <Checkbox
-                        id="hasSumgoPayVerification"
-                        checked={formData.hasSumgoPayVerification}
-                        onCheckedChange={(checked) => handleInputChange('hasSumgoPayVerification', checked)}
-                      />
-                      <Label htmlFor="hasSumgoPayVerification" className="text-gray-300 flex items-center">
-                        <Crown className="w-4 h-4 mr-2 text-purple-400" />
-                        아이따셔페이 인증
-                      </Label>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* 결제 설정 */}
-              <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
-                <CardHeader>
-                  <CardTitle className="text-xl text-white flex items-center">
-                    <CreditCard className="w-5 h-5 mr-2 text-pink-400" />
-                    결제 설정
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                      <Checkbox
-                        id="acceptsCash"
-                        checked={formData.acceptsCash}
-                        onCheckedChange={(checked) => handleInputChange('acceptsCash', checked)}
-                      />
-                      <Label htmlFor="acceptsCash" className="text-gray-300">현금결제</Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                      <Checkbox
-                        id="acceptsCard"
-                        checked={formData.acceptsCard}
-                        onCheckedChange={(checked) => handleInputChange('acceptsCard', checked)}
-                      />
-                      <Label htmlFor="acceptsCard" className="text-gray-300">카드결제</Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                      <Checkbox
-                        id="acceptsTransfer"
-                        checked={formData.acceptsTransfer}
-                        onCheckedChange={(checked) => handleInputChange('acceptsTransfer', checked)}
-                      />
-                      <Label htmlFor="acceptsTransfer" className="text-gray-300">계좌이체</Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                      <Checkbox
-                        id="acceptsSumgoPay"
-                        checked={formData.acceptsSumgoPay}
-                        onCheckedChange={(checked) => handleInputChange('acceptsSumgoPay', checked)}
-                      />
-                      <Label htmlFor="acceptsSumgoPay" className="text-gray-300">아이따셔페이</Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg md:col-span-2 lg:col-span-1">
-                      <Checkbox
-                        id="canIssueTaxInvoice"
-                        checked={formData.canIssueTaxInvoice}
-                        onCheckedChange={(checked) => handleInputChange('canIssueTaxInvoice', checked)}
-                      />
-                      <Label htmlFor="canIssueTaxInvoice" className="text-gray-300 flex items-center">
-                        <FileText className="w-4 h-4 mr-2" />
-                        세금계산서 발행
-                      </Label>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </>
-          )}
+            </TabsContent>
+          </Tabs>
 
           {/* Submit Button */}
           <div className="flex justify-center pt-6">
@@ -901,12 +645,12 @@ export default function ContractorRegisterPage() {
               {isSubmitting ? (
                 <div className="flex items-center space-x-2">
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  <span>{isEditMode ? "수정 중..." : "등록 중..."}</span>
+                  <span>저장 중...</span>
                 </div>
               ) : (
                 <div className="flex items-center space-x-2">
                   <Save className="w-5 h-5" />
-                  <span>{isEditMode ? "정보 수정 완료" : "시공업체 등록 완료"}</span>
+                  <span>업체 정보 입력 완료</span>
                 </div>
               )}
             </Button>
