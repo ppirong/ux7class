@@ -139,8 +139,8 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
                   <Award className="w-4 h-4 text-purple-400" />
                   <span className="text-sm font-medium text-purple-400">포트폴리오 목록</span>
                 </div>
-                <div className="space-y-2">
-                  {contractor.portfolioList.slice(0, 2).map((portfolio) => (
+                <div className="max-h-32 overflow-y-auto space-y-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-gray-800 [&::-webkit-scrollbar-thumb]:bg-gray-600 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb:hover]:bg-gray-500">
+                  {contractor.portfolioList.map((portfolio) => (
                     <div key={portfolio.id} className="border-l-2 border-purple-400/30 pl-3 py-1">
                       <h4 className="text-sm font-medium text-white truncate">
                         {portfolio.title}
@@ -174,11 +174,6 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
                       )}
                     </div>
                   ))}
-                  {contractor.portfolioList.length > 2 && (
-                    <div className="text-xs text-gray-400 pt-1 border-t border-gray-700/50">
-                      +{contractor.portfolioList.length - 2}개 더보기
-                    </div>
-                  )}
                 </div>
               </div>
             )}

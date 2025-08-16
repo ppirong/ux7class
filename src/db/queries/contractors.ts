@@ -80,7 +80,7 @@ export async function getContractorsWithSummary(limit: number = 12): Promise<Con
 
       const portfolioCount = portfolioCountResult[0]?.count || 0
 
-      // 포트폴리오 목록 조회 (최대 3개)
+      // 포트폴리오 목록 조회 (최대 10개) - 완성 연도 최신순으로 정렬
       const portfolioListResult = await db
         .select({
           id: portfolios.id,
@@ -98,8 +98,8 @@ export async function getContractorsWithSummary(limit: number = 12): Promise<Con
           eq(portfolios.contractorId, contractor.id),
           eq(portfolios.isPublic, true)
         ))
-        .orderBy(desc(portfolios.featuredOrder), desc(portfolios.createdAt))
-        .limit(3)
+        .orderBy(desc(portfolios.projectYear), desc(portfolios.createdAt))
+        .limit(10)
 
       const portfolioList = portfolioListResult || []
 
@@ -221,4 +221,106 @@ export async function getContractorsByLocation(location: string, radius: number 
     .limit(limit)
 
   return contractorsData
+}
+
+// 업체 등록
+export async function createContractor(data: {
+  clerkUserId: string
+  businessName: string
+  description: string
+  serviceDetails?: string | null
+  experienceDetails?: string | null
+  location: string
+  serviceRadius?: number
+  phone: string
+  totalExperience?: number | null
+  employeeCount?: number
+  contactHours?: string
+  isVerified?: boolean
+  hasBusinessLicense?: boolean
+  hasSumgoPayVerification?: boolean
+  isRocketResponse?: boolean
+  acceptsCard?: boolean
+  acceptsTransfer?: boolean
+  acceptsCash?: boolean
+  acceptsSumgoPay?: boolean
+  canIssueTaxInvoice?: boolean
+}) {
+  const [contractor] = await db
+    .insert(contractors)
+    .values({
+      clerkUserId: data.clerkUserId,
+      businessName: data.businessName,
+      description: data.description,
+      serviceDetails: data.serviceDetails || null,
+      experienceDetails: data.experienceDetails || null,
+      location: data.location,
+      serviceRadius: data.serviceRadius || 50,
+      phone: data.phone,
+      totalExperience: data.totalExperience || null,
+      employeeCount: data.employeeCount || 1,
+      contactHours: data.contactHours || '오전 9시 - 오후 6시',
+      isVerified: data.isVerified || false,
+      hasBusinessLicense: data.hasBusinessLicense || false,
+      hasSumgoPayVerification: data.hasSumgoPayVerification || false,
+      isRocketResponse: data.isRocketResponse || false,
+      acceptsCard: data.acceptsCard || false,
+      acceptsTransfer: data.acceptsTransfer || false,
+      acceptsCash: data.acceptsCash || true,
+      acceptsSumgoPay: data.acceptsSumgoPay || false,
+      canIssueTaxInvoice: data.canIssueTaxInvoice || false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .returning()
+
+  return contractor
+}
+
+// 업체 정보 수정
+export async function updateContractor(
+  clerkUserId: string,
+  data: {
+    businessName?: string
+    description?: string
+    serviceDetails?: string | null
+    experienceDetails?: string | null
+    location?: string
+    serviceRadius?: number
+    phone?: string
+    totalExperience?: number | null
+    employeeCount?: number
+    contactHours?: string
+    isVerified?: boolean
+    hasBusinessLicense?: boolean
+    hasSumgoPayVerification?: boolean
+    isRocketResponse?: boolean
+    acceptsCard?: boolean
+    acceptsTransfer?: boolean
+    acceptsCash?: boolean
+    acceptsSumgoPay?: boolean
+    canIssueTaxInvoice?: boolean
+  }
+) {
+  const [contractor] = await db
+    .update(contractors)
+    .set({
+      ...data,
+      updatedAt: new Date(),
+    })
+    .where(eq(contractors.clerkUserId, clerkUserId))
+    .returning()
+
+  return contractor
+}
+
+// 업체 중복 확인
+export async function checkContractorExists(clerkUserId: string): Promise<boolean> {
+  const result = await db
+    .select({ id: contractors.id })
+    .from(contractors)
+    .where(eq(contractors.clerkUserId, clerkUserId))
+    .limit(1)
+
+  return result.length > 0
 }

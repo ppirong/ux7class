@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser, UserButton } from "@clerk/nextjs";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
+import { getCurrentContractorAction } from "@/app/actions/contractor-actions";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -171,13 +172,12 @@ export default function ContractorPage() {
       }
 
       try {
-        const response = await fetch('/api/contractor/register');
-        if (response.ok) {
-          const data = await response.json();
-          setContractorData(data.contractor);
+        const result = await getCurrentContractorAction();
+        if (result.success) {
+          setContractorData(result.contractor);
           // 시공업체 데이터 로드 후 미디어 파일도 로드
           await loadMediaFiles();
-        } else if (response.status === 404) {
+        } else {
           // 등록되지 않은 경우 등록 페이지로 리디렉션
           router.push('/contractor-register');
           return;

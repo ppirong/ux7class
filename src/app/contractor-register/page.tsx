@@ -5,6 +5,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { toast } from "sonner";
+import { 
+  registerContractorAction, 
+  updateContractorAction, 
+  getCurrentContractorAction,
+  checkContractorExistsAction 
+} from "@/app/actions/contractor-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -108,37 +114,38 @@ export default function ContractorRegisterPage() {
       setIsEditMode(editMode);
 
       try {
-        const response = await fetch('/api/contractor/register');
-        if (response.ok) {
-          const data = await response.json();
+        const contractorResult = await getCurrentContractorAction();
+        
+        if (contractorResult.success) {
+          const contractor = contractorResult.contractor;
           
           if (editMode) {
             // 편집 모드일 때 기존 데이터로 폼 채우기
             setIsLoadingData(true);
             setFormData({
-              businessName: data.contractor.businessName || "",
-              description: data.contractor.description || "",
-              serviceDetails: data.contractor.serviceDetails || "",
-              experienceDetails: data.contractor.experienceDetails || "",
-              location: data.contractor.location || "",
-              serviceRadius: data.contractor.serviceRadius || 50,
-              phone: data.contractor.phone || "",
-              totalExperience: data.contractor.totalExperience?.toString() || "",
-              employeeCount: data.contractor.employeeCount || 1,
-              contactHours: data.contractor.contactHours || "오전 9시 - 오후 6시",
+              businessName: contractor.businessName || "",
+              description: contractor.description || "",
+              serviceDetails: contractor.serviceDetails || "",
+              experienceDetails: contractor.experienceDetails || "",
+              location: contractor.location || "",
+              serviceRadius: contractor.serviceRadius || 50,
+              phone: contractor.phone || "",
+              totalExperience: contractor.totalExperience?.toString() || "",
+              employeeCount: contractor.employeeCount || 1,
+              contactHours: contractor.contactHours || "오전 9시 - 오후 6시",
               
               // 인증 및 자격
-              isVerified: data.contractor.isVerified || false,
-              hasBusinessLicense: data.contractor.hasBusinessLicense || false,
-              hasSumgoPayVerification: data.contractor.hasSumgoPayVerification || false,
-              isRocketResponse: data.contractor.isRocketResponse || false,
+              isVerified: contractor.isVerified || false,
+              hasBusinessLicense: contractor.hasBusinessLicense || false,
+              hasSumgoPayVerification: contractor.hasSumgoPayVerification || false,
+              isRocketResponse: contractor.isRocketResponse || false,
               
               // 결제 설정
-              acceptsCard: data.contractor.acceptsCard || false,
-              acceptsTransfer: data.contractor.acceptsTransfer || false,
-              acceptsCash: data.contractor.acceptsCash || true,
-              acceptsSumgoPay: data.contractor.acceptsSumgoPay || false,
-              canIssueTaxInvoice: data.contractor.canIssueTaxInvoice || false,
+              acceptsCard: contractor.acceptsCard || false,
+              acceptsTransfer: contractor.acceptsTransfer || false,
+              acceptsCash: contractor.acceptsCash || true,
+              acceptsSumgoPay: contractor.acceptsSumgoPay || false,
+              canIssueTaxInvoice: contractor.canIssueTaxInvoice || false,
             });
             
             setIsLoadingData(false);
@@ -150,7 +157,8 @@ export default function ContractorRegisterPage() {
           
           // 편집 모드든 신규 등록이든 미디어 파일 로드
           await loadExistingMediaFiles();
-        } else if (response.status === 404) {
+        } else {
+          // 등록되지 않은 경우
           if (editMode) {
             // 편집 모드인데 등록되지 않은 경우 프로필 페이지로 리디렉션
             router.push('/contractor-profile');
@@ -234,20 +242,18 @@ export default function ContractorRegisterPage() {
     setIsSubmitting(true);
     
     try {
-      const method = isEditMode ? 'PUT' : 'POST';
-      const response = await fetch('/api/contractor/register', {
-        method: method,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          clerkUserId: user.id,
-        }),
-      });
+      // totalExperience를 number로 변환
+      const formDataForSubmit = {
+        ...formData,
+        totalExperience: formData.totalExperience ? parseInt(formData.totalExperience) : null,
+      };
 
-      if (response.ok) {
-        toast.success("업체 정보가 성공적으로 저장되었습니다!", {
+      const result = isEditMode 
+        ? await updateContractorAction(formDataForSubmit)
+        : await registerContractorAction(formDataForSubmit);
+
+      if (result.success) {
+        toast.success(result.message || "업체 정보가 성공적으로 저장되었습니다!", {
           description: "변경사항이 저장되었습니다.",
           duration: 3000,
         });
@@ -259,11 +265,12 @@ export default function ContractorRegisterPage() {
           router.push('/contractor-profile');
         }
       } else {
-        throw new Error('저장에 실패했습니다.');
+        throw new Error(result.error || '저장에 실패했습니다.');
       }
     } catch (error) {
       console.error('Error:', error);
-      toast.error("저장 중 오류가 발생했습니다. 다시 시도해주세요.", {
+      const errorMessage = error instanceof Error ? error.message : '저장 중 오류가 발생했습니다.';
+      toast.error(errorMessage, {
         description: "문제가 지속되면 고객센터에 문의해주세요.",
         duration: 4000,
       });

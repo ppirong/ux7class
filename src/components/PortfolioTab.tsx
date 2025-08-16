@@ -261,7 +261,7 @@ export default function PortfolioTab({ contractorId, isEditMode = false }: Portf
                 
                 <div className="flex items-center space-x-1">
                   <Calendar className="w-3 h-3" />
-                  <span>{new Date(portfolio.createdAt).toLocaleDateString('ko-KR')}</span>
+                  <span>{portfolio.projectYear}년 완료</span>
                 </div>
               </div>
 
