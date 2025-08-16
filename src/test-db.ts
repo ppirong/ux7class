@@ -2,15 +2,15 @@ import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { sql } from 'drizzle-orm';
 import { 
-  contractorsTable,
-  quoteRequestsTable,
-  quotesTable,
-  portfoliosTable,
-  reviewsTable,
-  contractsTable,
-  commissionsTable,
-  qaItemsTable,
-  notificationsTable
+  contractors,
+  quoteRequests,
+  quotes,
+  portfolios,
+  reviews,
+  contracts,
+  commissions,
+  qaItems,
+  notifications
 } from './db/schema';
 
 const db = drizzle(process.env.DATABASE_URL!);

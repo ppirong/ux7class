@@ -1,7 +1,7 @@
 'use server'
 
 import { z } from 'zod'
-import { auth } from '@clerk/nextjs'
+import { auth, currentUser } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { 
   createContractor, 
@@ -11,6 +11,25 @@ import {
 } from '@/db/queries/contractors'
 
 
+// 전화번호 정규화 함수
+const normalizePhoneNumber = (phone: string): string => {
+  // 숫자만 추출
+  const digits = phone.replace(/\D/g, '');
+  
+  // 010으로 시작하는 11자리 숫자인 경우 하이픈 추가
+  if (digits.length === 11 && digits.startsWith('010')) {
+    return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+  }
+  
+  // 이미 올바른 형식인 경우 그대로 반환
+  if (/^010-\d{4}-\d{4}$/.test(phone)) {
+    return phone;
+  }
+  
+  // 형식이 맞지 않는 경우 원본 반환 (유효성 검사에서 걸러짐)
+  return phone;
+};
+
 // Contractor 등록/수정 스키마
 const ContractorSchema = z.object({
   businessName: z.string().min(1, '사업자명은 필수입니다'),
@@ -19,7 +38,12 @@ const ContractorSchema = z.object({
   experienceDetails: z.string().optional(),
   location: z.string().min(1, '지역은 필수입니다'),
   serviceRadius: z.number().min(1).max(500).optional(),
-  phone: z.string().regex(/^010-\d{4}-\d{4}$/, '올바른 전화번호 형식이 아닙니다'),
+  phone: z.string()
+    .transform(normalizePhoneNumber)
+    .refine(
+      (phone) => /^010-\d{4}-\d{4}$/.test(phone),
+      '올바른 전화번호 형식이 아닙니다 (010-1234-5678)'
+    ),
   totalExperience: z.number().min(0).max(50).nullable().optional(),
   employeeCount: z.number().min(1).max(1000).optional(),
   contactHours: z.string().optional(),
@@ -39,9 +63,26 @@ export type ContractorInput = z.infer<typeof ContractorSchema>
 // 업체 등록 액션
 export async function registerContractorAction(data: ContractorInput) {
   try {
-    // 1. 인증 확인
-    const { userId } = auth()
+    console.log('🔐 registerContractorAction 시작')
+    
+    // 1. 인증 확인 - 여러 방법 시도
+    const authResult = auth()
+    console.log('🔑 auth() 결과:', authResult)
+    
+    let userId = authResult?.userId
+    console.log('👤 auth()에서 받은 userId:', userId)
+    
+    // auth()에서 userId가 없으면 currentUser() 시도
     if (!userId) {
+      console.log('🔄 currentUser() 시도 중...')
+      const user = await currentUser()
+      console.log('👤 currentUser() 결과:', user)
+      userId = user?.id
+      console.log('👤 currentUser()에서 받은 userId:', userId)
+    }
+    
+    if (!userId) {
+      console.log('❌ 모든 방법으로 userId를 가져올 수 없음 - 인증 실패')
       throw new Error('로그인이 필요합니다')
     }
 
@@ -96,21 +137,51 @@ export async function registerContractorAction(data: ContractorInput) {
 // 업체 정보 수정 액션
 export async function updateContractorAction(data: Partial<ContractorInput>) {
   try {
-    // 1. 인증 확인
-    const { userId } = auth()
+    console.log('🔐 updateContractorAction 시작')
+    
+    // 1. 인증 확인 - 여러 방법 시도
+    const authResult = auth()
+    console.log('🔑 auth() 결과:', authResult)
+    
+    let userId = authResult?.userId
+    console.log('👤 auth()에서 받은 userId:', userId)
+    
+    // auth()에서 userId가 없으면 currentUser() 시도
     if (!userId) {
-      throw new Error('로그인이 필요합니다')
+      console.log('🔄 currentUser() 시도 중...')
+      const user = await currentUser()
+      console.log('👤 currentUser() 결과:', user)
+      userId = user?.id
+      console.log('👤 currentUser()에서 받은 userId:', userId)
+    }
+    
+    if (!userId) {
+      console.log('❌ 모든 방법으로 userId를 가져올 수 없음 - 인증 실패')
+      return {
+        success: false,
+        error: '로그인이 필요합니다'
+      }
     }
 
+    console.log('📞 checkContractorExists 호출')
     // 2. 기존 업체 확인
     const exists = await checkContractorExists(userId)
+    console.log('📄 업체 존재 여부:', exists)
+    
     if (!exists) {
-      throw new Error('등록된 시공업체 정보가 없습니다')
+      console.log('❌ 등록된 업체 정보 없음')
+      return {
+        success: false,
+        error: '등록된 시공업체 정보가 없습니다'
+      }
     }
 
+    console.log('✅ 데이터 검증 시작')
     // 3. 데이터 검증 (부분 검증)
     const validatedData = ContractorSchema.partial().parse(data)
+    console.log('📋 검증된 데이터:', validatedData)
 
+    console.log('💾 업체 정보 수정 시작')
     // 4. 업체 정보 수정
     const contractor = await updateContractor(userId, {
       businessName: validatedData.businessName,
@@ -133,6 +204,8 @@ export async function updateContractorAction(data: Partial<ContractorInput>) {
       acceptsSumgoPay: validatedData.acceptsSumgoPay,
       canIssueTaxInvoice: validatedData.canIssueTaxInvoice,
     })
+    
+    console.log('✅ 업체 정보 수정 완료:', contractor)
 
     // 5. 성공 처리
     return {
@@ -141,7 +214,7 @@ export async function updateContractorAction(data: Partial<ContractorInput>) {
       message: '시공업체 정보가 성공적으로 수정되었습니다'
     }
   } catch (error) {
-    console.error('시공업체 정보 수정 오류:', error)
+    console.error('❌ 시공업체 정보 수정 오류:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : '수정 중 오류가 발생했습니다'
@@ -152,16 +225,39 @@ export async function updateContractorAction(data: Partial<ContractorInput>) {
 // 현재 사용자의 업체 정보 조회 액션
 export async function getCurrentContractorAction() {
   try {
-    // 1. 인증 확인
-    const { userId } = auth()
+    console.log('🔐 getCurrentContractorAction 시작')
+    
+    // 1. 인증 확인 - 여러 방법 시도
+    const authResult = auth()
+    console.log('🔑 auth() 결과:', authResult)
+    
+    let userId = authResult?.userId
+    console.log('👤 auth()에서 받은 userId:', userId)
+    
+    // auth()에서 userId가 없으면 currentUser() 시도
     if (!userId) {
-      throw new Error('로그인이 필요합니다')
+      console.log('🔄 currentUser() 시도 중...')
+      const user = await currentUser()
+      console.log('👤 currentUser() 결과:', user)
+      userId = user?.id
+      console.log('👤 currentUser()에서 받은 userId:', userId)
+    }
+    
+    if (!userId) {
+      console.log('❌ 모든 방법으로 userId를 가져올 수 없음')
+      return {
+        success: false,
+        error: '로그인이 필요합니다'
+      }
     }
 
+    console.log('📞 getContractorByUserId 호출:', userId)
     // 2. 업체 정보 조회
     const contractor = await getContractorByUserId(userId)
+    console.log('📄 contractor 조회 결과:', contractor)
 
     if (!contractor) {
+      console.log('❌ contractor 정보 없음')
       return {
         success: false,
         error: '등록된 시공업체 정보가 없습니다'
@@ -169,12 +265,13 @@ export async function getCurrentContractorAction() {
     }
 
     // 3. 성공 처리
+    console.log('✅ contractor 정보 반환 성공')
     return {
       success: true,
       contractor
     }
   } catch (error) {
-    console.error('시공업체 정보 조회 오류:', error)
+    console.error('❌ 시공업체 정보 조회 오류:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : '정보 조회 중 오류가 발생했습니다'
@@ -185,9 +282,26 @@ export async function getCurrentContractorAction() {
 // 업체 등록 여부 확인 액션
 export async function checkContractorExistsAction() {
   try {
-    // 1. 인증 확인
-    const { userId } = auth()
+    console.log('🔐 checkContractorExistsAction 시작')
+    
+    // 1. 인증 확인 - 여러 방법 시도
+    const authResult = auth()
+    console.log('🔑 auth() 결과:', authResult)
+    
+    let userId = authResult?.userId
+    console.log('👤 auth()에서 받은 userId:', userId)
+    
+    // auth()에서 userId가 없으면 currentUser() 시도
     if (!userId) {
+      console.log('🔄 currentUser() 시도 중...')
+      const user = await currentUser()
+      console.log('👤 currentUser() 결과:', user)
+      userId = user?.id
+      console.log('👤 currentUser()에서 받은 userId:', userId)
+    }
+    
+    if (!userId) {
+      console.log('❌ 모든 방법으로 userId를 가져올 수 없음')
       return {
         success: false,
         exists: false,
@@ -232,4 +346,45 @@ export async function updateContractorWithRedirectAction(data: Partial<Contracto
   }
   
   return result
+}
+
+// userId를 매개변수로 받는 업체 정보 조회 액션
+export async function getCurrentContractorActionWithUserId(clerkUserId: string) {
+  try {
+    console.log('🔐 getCurrentContractorActionWithUserId 시작, userId:', clerkUserId)
+    
+    if (!clerkUserId) {
+      console.log('❌ clerkUserId가 없음')
+      return {
+        success: false,
+        error: '사용자 ID가 필요합니다'
+      }
+    }
+
+    console.log('📞 getContractorByUserId 호출:', clerkUserId)
+    // 업체 정보 조회
+    const contractor = await getContractorByUserId(clerkUserId)
+    console.log('📄 contractor 조회 결과:', contractor)
+
+    if (!contractor) {
+      console.log('❌ contractor 정보 없음')
+      return {
+        success: false,
+        error: '등록된 시공업체 정보가 없습니다'
+      }
+    }
+
+    // 성공 처리
+    console.log('✅ contractor 정보 반환 성공')
+    return {
+      success: true,
+      contractor
+    }
+  } catch (error) {
+    console.error('❌ 시공업체 정보 조회 오류:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : '정보 조회 중 오류가 발생했습니다'
+    }
+  }
 }

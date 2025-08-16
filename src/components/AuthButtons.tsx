@@ -8,7 +8,7 @@ import {
   UserButton,
 } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
-import { Building } from "lucide-react";
+import { Building, Settings } from "lucide-react";
 import ClientOnly from "./ClientOnly";
 
 export default function AuthButtons() {
@@ -47,7 +47,15 @@ export default function AuthButtons() {
           </SignUpButton>
         </SignedOut>
         <SignedIn>
-          <UserButton />
+          <UserButton>
+            <UserButton.MenuItems>
+              <UserButton.Action
+                label="업체 프로필 수정"
+                labelIcon={<Settings className="w-4 h-4" />}
+                onClick={() => window.location.href = '/contractor-register?mode=edit'}
+              />
+            </UserButton.MenuItems>
+          </UserButton>
         </SignedIn>
       </div>
     </ClientOnly>

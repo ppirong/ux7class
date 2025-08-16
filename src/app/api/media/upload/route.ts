@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db";
-import { contractorsTable, mediaFilesTable } from "@/db/schema";
+import { contractors, mediaFiles } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
@@ -18,8 +18,8 @@ export async function POST(request: NextRequest) {
     // 시공업체 정보 확인
     const contractor = await db
       .select()
-      .from(contractorsTable)
-      .where(eq(contractorsTable.clerkUserId, userId))
+      .from(contractors)
+      .where(eq(contractors.clerkUserId, userId))
       .limit(1);
 
     if (contractor.length === 0) {
@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
 
     // 데이터베이스에 파일 정보 저장
     const [savedFile] = await db
-      .insert(mediaFilesTable)
+      .insert(mediaFiles)
       .values({
         contractorId,
         originalFileName: file.name,

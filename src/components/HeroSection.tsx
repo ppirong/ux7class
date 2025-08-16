@@ -24,7 +24,7 @@ export default function HeroSection() {
           </h1>
           
           <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-12 leading-relaxed">
-            단열, 결로, 인테리어 전문가들과 함께하세요. 
+            단열 전문가들과 함께하세요. 
             검증된 업체의 포트폴리오를 확인하고 맞춤 견적을 받아보세요.
           </p>
 

@@ -52,12 +52,20 @@ export function useNavigationHistory({ pageName, enableTabTracking = false }: Us
    * 이전 페이지로 돌아가기
    */
   const goBack = useCallback(() => {
-    const previousPage = navigationHistory.getPreviousPage(pageName);
-    
-    if (previousPage) {
-      router.push(previousPage.fullPath);
-    } else {
-      // 히스토리가 없으면 기본 뒤로가기
+    try {
+      const previousPage = navigationHistory.getPreviousPage(pageName);
+      
+      if (previousPage) {
+        console.log('네비게이션 히스토리로 이전 페이지 이동:', previousPage.fullPath);
+        router.push(previousPage.fullPath);
+      } else {
+        console.log('히스토리가 없어 기본 뒤로가기 실행');
+        // 히스토리가 없으면 기본 뒤로가기
+        router.back();
+      }
+    } catch (error) {
+      console.error('뒤로가기 실행 중 오류:', error);
+      // 에러 발생 시 기본 뒤로가기
       router.back();
     }
   }, [pageName, router]);

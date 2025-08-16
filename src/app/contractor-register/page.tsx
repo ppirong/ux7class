@@ -9,6 +9,7 @@ import {
   registerContractorAction, 
   updateContractorAction, 
   getCurrentContractorAction,
+  getCurrentContractorActionWithUserId,
   checkContractorExistsAction 
 } from "@/app/actions/contractor-actions";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,9 @@ export default function ContractorRegisterPage() {
 
   // 현재 선택된 탭 상태 관리
   const [currentTab, setCurrentTab] = useState("고수정보");
+  
+  // 데이터 로딩 완료 상태
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   // URL 쿼리 파라미터에서 탭 설정
   useEffect(() => {
@@ -102,6 +106,8 @@ export default function ContractorRegisterPage() {
   // 기존 등록 여부 확인 및 편집 모드 처리
   useEffect(() => {
     async function checkExistingRegistration() {
+      console.log('🔍 checkExistingRegistration 시작', { isLoaded, user: !!user });
+      
       if (!isLoaded) return;
       
       if (!user) {
@@ -111,18 +117,25 @@ export default function ContractorRegisterPage() {
 
       const mode = searchParams.get('mode');
       const editMode = mode === 'edit';
+      console.log('📝 모드 확인:', { mode, editMode });
       setIsEditMode(editMode);
 
       try {
-        const contractorResult = await getCurrentContractorAction();
+        console.log('📞 getCurrentContractorAction 호출 중... userId:', user.id);
+        const contractorResult = await getCurrentContractorActionWithUserId(user.id);
+        console.log('📄 업체 정보 조회 결과:', contractorResult);
         
-        if (contractorResult.success) {
+        if (contractorResult.success && contractorResult.contractor) {
           const contractor = contractorResult.contractor;
+          console.log('✅ 업체 정보 로드 성공:', contractor);
           
           if (editMode) {
             // 편집 모드일 때 기존 데이터로 폼 채우기
+            console.log('🔧 편집 모드 - 데이터 로딩 시작');
             setIsLoadingData(true);
-            setFormData({
+            
+            // 새로운 폼 데이터 객체 생성
+            const newFormData = {
               businessName: contractor.businessName || "",
               description: contractor.description || "",
               serviceDetails: contractor.serviceDetails || "",
@@ -143,40 +156,56 @@ export default function ContractorRegisterPage() {
               // 결제 설정
               acceptsCard: contractor.acceptsCard || false,
               acceptsTransfer: contractor.acceptsTransfer || false,
-              acceptsCash: contractor.acceptsCash || true,
+              acceptsCash: contractor.acceptsCash !== null ? (contractor.acceptsCash || false) : true,
               acceptsSumgoPay: contractor.acceptsSumgoPay || false,
               canIssueTaxInvoice: contractor.canIssueTaxInvoice || false,
-            });
+            };
             
-            setIsLoadingData(false);
-            setIsCheckingRegistration(false);
+            console.log('📋 새로운 폼 데이터:', newFormData);
+            
+            // 기존 데이터로 폼 상태 업데이트
+            setFormData(newFormData);
+            setIsDataLoaded(true);
           } else {
             // 이미 등록된 경우 프로필 페이지로 리디렉션
+            console.log('🔄 이미 등록됨 - 프로필로 리디렉션');
             router.push('/contractor-profile');
           }
           
           // 편집 모드든 신규 등록이든 미디어 파일 로드
           await loadExistingMediaFiles();
         } else {
+          console.log('❌ 업체 정보 없음:', contractorResult.error);
           // 등록되지 않은 경우
           if (editMode) {
             // 편집 모드인데 등록되지 않은 경우 프로필 페이지로 리디렉션
+            console.log('🔄 편집 모드인데 등록 안됨 - 프로필로 리디렉션');
             router.push('/contractor-profile');
           } else {
             // 등록되지 않은 경우 정상적으로 페이지 표시
-            setIsCheckingRegistration(false);
+            console.log('📝 신규 등록 모드');
+            setIsDataLoaded(true); // 신규 등록은 기본값으로 초기화 완료
             // 신규 등록일 때도 기존 미디어 파일이 있으면 로드
             await loadExistingMediaFiles();
           }
         }
       } catch (error) {
-        console.error('등록 상태 확인 오류:', error);
+        console.error('❌ 등록 상태 확인 오류:', error);
         setIsCheckingRegistration(false);
       }
     }
 
     checkExistingRegistration();
   }, [user, isLoaded, router, searchParams]);
+
+  // 데이터 로딩 완료 시 로딩 상태 해제
+  useEffect(() => {
+    if (isDataLoaded) {
+      console.log('✅ 데이터 로딩 완료 - 로딩 상태 해제');
+      setIsLoadingData(false);
+      setIsCheckingRegistration(false);
+    }
+  }, [isDataLoaded]);
 
   // 기존 미디어 파일 로드
   const loadExistingMediaFiles = async () => {
@@ -218,7 +247,37 @@ export default function ContractorRegisterPage() {
     }
   };
 
+  // 전화번호 포맷팅 함수
+  const formatPhoneNumber = (value: string) => {
+    // 숫자만 추출
+    const phoneNumber = value.replace(/\D/g, '');
+    
+    // 010으로 시작하는 11자리 숫자인 경우 포맷팅
+    if (phoneNumber.length === 11 && phoneNumber.startsWith('010')) {
+      return `${phoneNumber.slice(0, 3)}-${phoneNumber.slice(3, 7)}-${phoneNumber.slice(7)}`;
+    }
+    
+    // 포맷팅 중인 경우 (4자리 이상 입력 시)
+    if (phoneNumber.length >= 4 && phoneNumber.startsWith('010')) {
+      if (phoneNumber.length <= 7) {
+        return `${phoneNumber.slice(0, 3)}-${phoneNumber.slice(3)}`;
+      } else {
+        return `${phoneNumber.slice(0, 3)}-${phoneNumber.slice(3, 7)}-${phoneNumber.slice(7)}`;
+      }
+    }
+    
+    // 아직 포맷팅할 수 없는 경우 원본 반환
+    return phoneNumber;
+  };
+
   const handleInputChange = (field: string, value: string | number | boolean) => {
+    console.log('🔄 폼 데이터 변경:', { field, value });
+    
+    // 전화번호 필드인 경우 자동 포맷팅 적용
+    if (field === 'phone' && typeof value === 'string') {
+      value = formatPhoneNumber(value);
+    }
+    
     setFormData(prev => ({
       ...prev,
       [field]: value
@@ -253,8 +312,8 @@ export default function ContractorRegisterPage() {
         : await registerContractorAction(formDataForSubmit);
 
       if (result.success) {
-        toast.success(result.message || "업체 정보가 성공적으로 저장되었습니다!", {
-          description: "변경사항이 저장되었습니다.",
+        toast.success("업체 정보가 성공적으로 저장되었습니다!", {
+          description: "정보가 저장되었습니다.",
           duration: 3000,
         });
         
@@ -270,17 +329,27 @@ export default function ContractorRegisterPage() {
     } catch (error) {
       console.error('Error:', error);
       const errorMessage = error instanceof Error ? error.message : '저장 중 오류가 발생했습니다.';
-      toast.error(errorMessage, {
-        description: "문제가 지속되면 고객센터에 문의해주세요.",
-        duration: 4000,
-      });
+      
+      // 인증 관련 에러인지 확인
+      if (errorMessage.includes('로그인')) {
+        toast.error("로그인이 필요합니다", {
+          description: "로그인 후 다시 시도해주세요.",
+          duration: 4000,
+        });
+      } else {
+        toast.error(errorMessage, {
+          description: "문제가 지속되면 고객센터에 문의해주세요.",
+          duration: 4000,
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
   // 로딩 상태 표시
-  if (!isLoaded || isCheckingRegistration || isLoadingData) {
+  console.log('🔄 로딩 상태 체크:', { isLoaded, isCheckingRegistration, isLoadingData, isDataLoaded });
+  if (!isLoaded || isCheckingRegistration || (isEditMode && !isDataLoaded)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
@@ -329,7 +398,7 @@ export default function ContractorRegisterPage() {
         {/* Page Title */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-4">
-            시공업체 정보 입력
+            업체 정보 입력
           </h1>
           <p className="text-gray-400 text-lg">
             업체 정보를 입력해 주세요
@@ -350,7 +419,6 @@ export default function ContractorRegisterPage() {
             </TabsList>
               
               <TabsContent value="고수정보" className="space-y-8 mt-8">
-                {/* 고수 정보 탭 내용 */}
                 {/* 기본 정보 */}
           <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
             <CardHeader>
@@ -379,10 +447,12 @@ export default function ContractorRegisterPage() {
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => handleInputChange('phone', e.target.value)}
-                    placeholder="010-1234-5678"
+                    placeholder="01012345678 또는 010-1234-5678"
                     className="bg-gray-800/50 border-gray-600 text-white"
+                    maxLength={13}
                     required
                   />
+                  <p className="text-xs text-gray-500">숫자만 입력하시면 자동으로 하이픈이 추가됩니다</p>
                 </div>
               </div>
 
@@ -644,7 +714,7 @@ export default function ContractorRegisterPage() {
 
             <TabsContent value="포트폴리오" className="space-y-8 mt-8">
               <PortfolioTab
-                isEditMode={isEditMode}
+                isEditMode={true}
               />
             </TabsContent>
 
@@ -684,7 +754,7 @@ export default function ContractorRegisterPage() {
               ) : (
                 <div className="flex items-center space-x-2">
                   <Save className="w-5 h-5" />
-                  <span>업체 정보 입력 완료</span>
+                  <span>정보 입력 완료</span>
                 </div>
               )}
             </Button>
