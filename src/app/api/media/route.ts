@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db";
 import { contractors, mediaFiles } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export async function GET(request: NextRequest) {
   try {
@@ -42,33 +42,34 @@ export async function GET(request: NextRequest) {
       contractorId = contractor[0].id;
     }
 
-    // 미디어 파일 조회
-    let query = db
-      .select()
-      .from(mediaFilesTable)
-      .where(eq(mediaFilesTable.contractorId, contractorId))
-      .orderBy(desc(mediaFilesTable.createdAt));
+    // 조건들을 모아서 where 절 구성
+    const conditions = [eq(mediaFiles.contractorId, contractorId)];
 
     // 특정 업체 조회인 경우 공개된 것만 조회
     if (requestedContractorId) {
-      query = query.where(eq(mediaFilesTable.isPublic, true));
+      conditions.push(eq(mediaFiles.isPublic, true));
     }
 
     // 카테고리 필터
     if (category !== 'all') {
-      query = query.where(eq(mediaFilesTable.category, category));
+      conditions.push(eq(mediaFiles.category, category));
     }
 
     // 타입 필터
     if (type && (type === 'image' || type === 'video')) {
-      query = query.where(eq(mediaFilesTable.type, type));
+      conditions.push(eq(mediaFiles.type, type));
     }
 
-    const mediaFiles = await query;
+    // 미디어 파일 조회
+    const mediaFilesResult = await db
+      .select()
+      .from(mediaFiles)
+      .where(and(...conditions))
+      .orderBy(desc(mediaFiles.createdAt));
 
     return NextResponse.json({
       success: true,
-      mediaFiles: mediaFiles.map(file => ({
+      mediaFiles: mediaFilesResult.map(file => ({
         id: file.id,
         originalFileName: file.originalFileName,
         fileName: file.fileName,
@@ -109,8 +110,8 @@ export async function DELETE(request: NextRequest) {
     // 시공업체 정보 확인
     const contractor = await db
       .select()
-      .from(contractorsTable)
-      .where(eq(contractorsTable.clerkUserId, userId))
+      .from(contractors)
+      .where(eq(contractors.clerkUserId, userId))
       .limit(1);
 
     if (contractor.length === 0) {
@@ -129,8 +130,8 @@ export async function DELETE(request: NextRequest) {
     // 파일 존재 여부 및 소유권 확인
     const existingFile = await db
       .select()
-      .from(mediaFilesTable)
-      .where(eq(mediaFilesTable.id, fileId))
+      .from(mediaFiles)
+      .where(eq(mediaFiles.id, fileId))
       .limit(1);
 
     if (existingFile.length === 0) {
@@ -143,8 +144,8 @@ export async function DELETE(request: NextRequest) {
 
     // 데이터베이스에서 파일 정보 삭제
     await db
-      .delete(mediaFilesTable)
-      .where(eq(mediaFilesTable.id, fileId));
+      .delete(mediaFiles)
+      .where(eq(mediaFiles.id, fileId));
 
     // TODO: 실제 파일 시스템에서도 파일 삭제
     // const fs = require('fs').promises;

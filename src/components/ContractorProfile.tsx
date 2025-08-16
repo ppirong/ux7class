@@ -152,12 +152,17 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
   const loadMediaFiles = async () => {
     setIsLoadingMedia(true);
     try {
+      console.log(`미디어 파일 로드 시작: contractorId=${contractor.id}`);
       const response = await fetch(`/api/media?contractorId=${contractor.id}&category=gallery`);
+      console.log('응답 상태:', response.status);
+      
       if (response.ok) {
         const data = await response.json();
+        console.log('로드된 미디어 파일:', data.mediaFiles);
         setMediaFiles(data.mediaFiles || []);
       } else {
-        console.error('미디어 파일 로드 실패');
+        const errorText = await response.text();
+        console.error('미디어 파일 로드 실패:', response.status, errorText);
       }
     } catch (error) {
       console.error('미디어 파일 로드 오류:', error);
@@ -523,8 +528,12 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
                                 src={media.filePath}
                                 alt={media.originalFileName}
                                 className="w-full h-full object-cover"
+                                onLoad={() => {
+                                  console.log('이미지 로드 성공:', media.filePath);
+                                }}
                                 onError={(e) => {
                                   const target = e.target as HTMLImageElement;
+                                  console.error('이미지 로드 실패:', media.filePath);
                                   target.style.display = 'none';
                                   const errorDiv = document.createElement('div');
                                   errorDiv.className = 'w-full h-full bg-gradient-to-br from-purple-600/20 to-blue-600/20 flex items-center justify-center';

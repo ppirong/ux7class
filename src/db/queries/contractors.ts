@@ -81,6 +81,7 @@ export async function getContractorsWithSummary(limit: number = 12): Promise<Con
       const portfolioCount = portfolioCountResult[0]?.count || 0
 
       // 포트폴리오 목록 조회 (최대 10개) - 완성 연도 최신순으로 정렬
+      // projectYear가 있는 것을 우선하고, 그 다음에 연도 최신순, 마지막으로 생성일 최신순
       const portfolioListResult = await db
         .select({
           id: portfolios.id,
@@ -98,7 +99,12 @@ export async function getContractorsWithSummary(limit: number = 12): Promise<Con
           eq(portfolios.contractorId, contractor.id),
           eq(portfolios.isPublic, true)
         ))
-        .orderBy(desc(portfolios.projectYear), desc(portfolios.createdAt))
+        .orderBy(
+          // projectYear가 null이 아닌 것을 우선 정렬
+          sql`CASE WHEN ${portfolios.projectYear} IS NOT NULL THEN 0 ELSE 1 END`,
+          desc(portfolios.projectYear),
+          desc(portfolios.createdAt)
+        )
         .limit(10)
 
       const portfolioList = portfolioListResult || []

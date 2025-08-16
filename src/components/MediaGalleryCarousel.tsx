@@ -323,8 +323,12 @@ export default function MediaGalleryCarousel({
                             cursor: isZoomed ? 'grab' : 'default'
                           }}
                           draggable={false}
+                          onLoad={() => {
+                            console.log('갤러리 이미지 로드 성공:', media.filePath);
+                          }}
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
+                            console.error('갤러리 이미지 로드 실패:', media.filePath);
                             target.style.display = 'none';
                           }}
                         />
@@ -389,8 +393,12 @@ export default function MediaGalleryCarousel({
                           src={media.filePath}
                           alt={media.originalFileName}
                           className="w-full h-full object-cover"
+                          onLoad={() => {
+                            console.log('썸네일 이미지 로드 성공:', media.filePath);
+                          }}
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
+                            console.error('썸네일 이미지 로드 실패:', media.filePath);
                             target.style.display = 'none';
                           }}
                         />
