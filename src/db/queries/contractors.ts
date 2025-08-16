@@ -1,0 +1,224 @@
+import { db } from '@/db'
+import { 
+  contractors, 
+  portfolios, 
+  mediaFiles 
+} from '@/db/schema'
+import { eq, desc, sql, and, isNotNull } from 'drizzle-orm'
+
+export interface ContractorWithSummary {
+  id: number
+  businessName: string
+  description: string | null
+  location: string
+  serviceRadius: number
+  totalExperience: number | null
+  averageRating: string
+  totalReviews: number
+  totalJobs: number
+  responseTimeHours: number
+  isVerified: boolean
+  hasBusinessLicense: boolean
+  hasSumgoPayVerification: boolean
+  isRocketResponse: boolean
+  portfolioCount: number
+  mediaCount: number
+  portfolioList: Array<{
+    id: number
+    title: string
+    description: string | null
+    serviceType: string
+    projectCost: string | null
+    location: string | null
+    projectYear: number | null
+    customerSatisfaction: number | null
+    images: any
+  }>
+  recentMedia: Array<{
+    id: number
+    filePath: string
+    type: string
+    originalFileName: string
+  }>
+}
+
+// 홈페이지용 업체 목록 조회 (포트폴리오 및 미디어 요약 포함)
+export async function getContractorsWithSummary(limit: number = 12): Promise<ContractorWithSummary[]> {
+  // 기본 업체 정보 조회
+  const contractorsData = await db
+    .select({
+      id: contractors.id,
+      businessName: contractors.businessName,
+      description: contractors.description,
+      location: contractors.location,
+      serviceRadius: contractors.serviceRadius,
+      totalExperience: contractors.totalExperience,
+      averageRating: contractors.averageRating,
+      totalReviews: contractors.totalReviews,
+      totalJobs: contractors.totalJobs,
+      responseTimeHours: contractors.responseTimeHours,
+      isVerified: contractors.isVerified,
+      hasBusinessLicense: contractors.hasBusinessLicense,
+      hasSumgoPayVerification: contractors.hasSumgoPayVerification,
+      isRocketResponse: contractors.isRocketResponse,
+    })
+    .from(contractors)
+    .orderBy(desc(contractors.totalJobs), desc(contractors.averageRating))
+    .limit(limit)
+
+  // 각 업체별로 포트폴리오 및 미디어 정보 조회
+  const contractorsWithSummary = await Promise.all(
+    contractorsData.map(async (contractor) => {
+      // 포트폴리오 개수 조회
+      const portfolioCountResult = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(portfolios)
+        .where(and(
+          eq(portfolios.contractorId, contractor.id),
+          eq(portfolios.isPublic, true)
+        ))
+
+      const portfolioCount = portfolioCountResult[0]?.count || 0
+
+      // 포트폴리오 목록 조회 (최대 3개)
+      const portfolioListResult = await db
+        .select({
+          id: portfolios.id,
+          title: portfolios.title,
+          description: portfolios.description,
+          serviceType: portfolios.serviceType,
+          projectCost: portfolios.projectCost,
+          location: portfolios.location,
+          projectYear: portfolios.projectYear,
+          customerSatisfaction: portfolios.customerSatisfaction,
+          images: portfolios.images,
+        })
+        .from(portfolios)
+        .where(and(
+          eq(portfolios.contractorId, contractor.id),
+          eq(portfolios.isPublic, true)
+        ))
+        .orderBy(desc(portfolios.featuredOrder), desc(portfolios.createdAt))
+        .limit(3)
+
+      const portfolioList = portfolioListResult || []
+
+      // 미디어 파일 개수 조회
+      const mediaCountResult = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(mediaFiles)
+        .where(and(
+          eq(mediaFiles.contractorId, contractor.id),
+          eq(mediaFiles.isPublic, true)
+        ))
+
+      const mediaCount = mediaCountResult[0]?.count || 0
+
+      // 최근 미디어 파일 조회 (최대 3개)
+      const recentMediaResult = await db
+        .select({
+          id: mediaFiles.id,
+          filePath: mediaFiles.filePath,
+          type: mediaFiles.type,
+          originalFileName: mediaFiles.originalFileName,
+        })
+        .from(mediaFiles)
+        .where(and(
+          eq(mediaFiles.contractorId, contractor.id),
+          eq(mediaFiles.isPublic, true)
+        ))
+        .orderBy(desc(mediaFiles.createdAt))
+        .limit(3)
+
+      return {
+        ...contractor,
+        portfolioCount,
+        mediaCount,
+        portfolioList,
+        recentMedia: recentMediaResult,
+      }
+    })
+  )
+
+  return contractorsWithSummary
+}
+
+// 개별 업체 상세 정보 조회 (프로필 페이지용)
+export async function getContractorById(contractorId: number) {
+  const result = await db
+    .select()
+    .from(contractors)
+    .where(eq(contractors.id, contractorId))
+    .limit(1)
+
+  return result[0] || null
+}
+
+// 사용자별 업체 정보 조회 (현재 로그인한 사용자의 업체 정보)
+export async function getContractorByUserId(clerkUserId: string) {
+  const result = await db
+    .select()
+    .from(contractors)
+    .where(eq(contractors.clerkUserId, clerkUserId))
+    .limit(1)
+
+  return result[0] || null
+}
+
+// 업체 검색 (이름, 지역, 서비스 타입으로 검색)
+export async function searchContractors(searchTerm: string, limit: number = 12) {
+  const contractorsData = await db
+    .select({
+      id: contractors.id,
+      businessName: contractors.businessName,
+      description: contractors.description,
+      location: contractors.location,
+      serviceRadius: contractors.serviceRadius,
+      totalExperience: contractors.totalExperience,
+      averageRating: contractors.averageRating,
+      totalReviews: contractors.totalReviews,
+      totalJobs: contractors.totalJobs,
+      responseTimeHours: contractors.responseTimeHours,
+      isVerified: contractors.isVerified,
+      hasBusinessLicense: contractors.hasBusinessLicense,
+      hasSumgoPayVerification: contractors.hasSumgoPayVerification,
+      isRocketResponse: contractors.isRocketResponse,
+    })
+    .from(contractors)
+    .where(
+      sql`${contractors.businessName} ILIKE ${`%${searchTerm}%`} OR ${contractors.location} ILIKE ${`%${searchTerm}%`} OR ${contractors.description} ILIKE ${`%${searchTerm}%`}`
+    )
+    .orderBy(desc(contractors.totalJobs), desc(contractors.averageRating))
+    .limit(limit)
+
+  return contractorsData
+}
+
+// 위치 기반 업체 조회
+export async function getContractorsByLocation(location: string, radius: number = 50, limit: number = 12) {
+  const contractorsData = await db
+    .select({
+      id: contractors.id,
+      businessName: contractors.businessName,
+      description: contractors.description,
+      location: contractors.location,
+      serviceRadius: contractors.serviceRadius,
+      totalExperience: contractors.totalExperience,
+      averageRating: contractors.averageRating,
+      totalReviews: contractors.totalReviews,
+      totalJobs: contractors.totalJobs,
+      responseTimeHours: contractors.responseTimeHours,
+      isVerified: contractors.isVerified,
+      hasBusinessLicense: contractors.hasBusinessLicense,
+      hasSumgoPayVerification: contractors.hasSumgoPayVerification,
+      isRocketResponse: contractors.isRocketResponse,
+    })
+    .from(contractors)
+    .where(
+      sql`${contractors.location} ILIKE ${`%${location}%`} AND ${contractors.serviceRadius} >= ${radius}`
+    )
+    .orderBy(desc(contractors.totalJobs), desc(contractors.averageRating))
+    .limit(limit)
+
+  return contractorsData
+}

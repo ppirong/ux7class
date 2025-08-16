@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { portfoliosTable, contractorsTable } from '@/db/schema';
+import { portfolios, contractors } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 
 // 공개 포트폴리오 조회 (GET) - 인증 없이 접근 가능
@@ -17,30 +17,30 @@ export async function GET(
     // 공개 포트폴리오 조회 (시공업체 정보와 함께)
     const portfolio = await db
       .select({
-        id: portfoliosTable.id,
-        title: portfoliosTable.title,
-        description: portfoliosTable.description,
-        serviceType: portfoliosTable.serviceType,
-        projectDuration: portfoliosTable.projectDuration,
-        projectCost: portfoliosTable.projectCost,
-        projectYear: portfoliosTable.projectYear,
-        location: portfoliosTable.location,
-        images: portfoliosTable.images,
-        isPublic: portfoliosTable.isPublic,
-        createdAt: portfoliosTable.createdAt,
+        id: portfolios.id,
+        title: portfolios.title,
+        description: portfolios.description,
+        serviceType: portfolios.serviceType,
+        projectDuration: portfolios.projectDuration,
+        projectCost: portfolios.projectCost,
+        projectYear: portfolios.projectYear,
+        location: portfolios.location,
+        images: portfolios.images,
+        isPublic: portfolios.isPublic,
+        createdAt: portfolios.createdAt,
         // 시공업체 정보 추가
-        contractorBusinessName: contractorsTable.businessName,
-        contractorAverageRating: contractorsTable.averageRating,
-        contractorTotalReviews: contractorsTable.totalReviews,
-        contractorIsVerified: contractorsTable.isVerified,
-        contractorResponseTimeHours: contractorsTable.responseTimeHours,
+        contractorBusinessName: contractors.businessName,
+        contractorAverageRating: contractors.averageRating,
+        contractorTotalReviews: contractors.totalReviews,
+        contractorIsVerified: contractors.isVerified,
+        contractorResponseTimeHours: contractors.responseTimeHours,
       })
-      .from(portfoliosTable)
-      .innerJoin(contractorsTable, eq(portfoliosTable.contractorId, contractorsTable.id))
+      .from(portfolios)
+      .innerJoin(contractors, eq(portfolios.contractorId, contractors.id))
       .where(
         and(
-          eq(portfoliosTable.id, portfolioId),
-          eq(portfoliosTable.isPublic, true) // 공개 포트폴리오만 조회
+          eq(portfolios.id, portfolioId),
+          eq(portfolios.isPublic, true) // 공개 포트폴리오만 조회
         )
       )
       .limit(1);

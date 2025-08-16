@@ -3,14 +3,14 @@ import {
   pgTable, 
   varchar, 
   text, 
-  decimal, 
+  numeric, 
   timestamp, 
   boolean, 
   json
 } from "drizzle-orm/pg-core";
 
 // 시공업체 테이블
-export const contractorsTable = pgTable("contractors", {
+export const contractors = pgTable("contractors", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   clerkUserId: varchar({ length: 255 }).notNull().unique(), // Clerk user ID
   businessName: varchar({ length: 255 }).notNull(),
@@ -32,7 +32,7 @@ export const contractorsTable = pgTable("contractors", {
   
   // 통계
   totalJobs: integer().default(0), // 총 고용 횟수
-  averageRating: decimal({ precision: 3, scale: 2 }).default('0.00'),
+  averageRating: numeric({ precision: 3, scale: 2 }).default('0.00'),
   totalReviews: integer().default(0),
   responseTimeHours: integer().default(24), // 평균 응답 시간
   completionRate: integer().default(0), // 완료율 (%)
@@ -50,14 +50,14 @@ export const contractorsTable = pgTable("contractors", {
 });
 
 // 견적 요청서 테이블
-export const quoteRequestsTable = pgTable("quote_requests", {
+export const quoteRequests = pgTable("quote_requests", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   clerkUserId: varchar({ length: 255 }).notNull(), // 요청 고객 Clerk ID
   title: varchar({ length: 255 }).notNull(),
   description: text().notNull(),
   location: varchar({ length: 255 }).notNull(),
   serviceType: varchar({ length: 100 }).notNull(), // 단열/결로 시공 등
-  budget: decimal({ precision: 10, scale: 2 }), // 예산
+  budget: numeric({ precision: 10, scale: 2 }), // 예산
   preferredStartDate: timestamp(),
   preferredEndDate: timestamp(),
   urgency: varchar({ length: 50 }).default('normal'), // urgent, normal, flexible
@@ -75,20 +75,20 @@ export const quoteRequestsTable = pgTable("quote_requests", {
 });
 
 // 견적서 테이블
-export const quotesTable = pgTable("quotes", {
+export const quotes = pgTable("quotes", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  contractorId: integer().notNull().references(() => contractorsTable.id),
-  quoteRequestId: integer().references(() => quoteRequestsTable.id), // null이면 직접 요청
+  contractorId: integer().notNull().references(() => contractors.id),
+  quoteRequestId: integer().references(() => quoteRequests.id), // null이면 직접 요청
   customerClerkUserId: varchar({ length: 255 }).notNull(), // 고객 Clerk ID
   
   title: varchar({ length: 255 }).notNull(),
   description: text().notNull(),
-  totalAmount: decimal({ precision: 10, scale: 2 }).notNull(),
+  totalAmount: numeric({ precision: 10, scale: 2 }).notNull(),
   
   // 세부 비용
-  materialCost: decimal({ precision: 10, scale: 2 }),
-  laborCost: decimal({ precision: 10, scale: 2 }),
-  additionalCost: decimal({ precision: 10, scale: 2 }),
+  materialCost: numeric({ precision: 10, scale: 2 }),
+  laborCost: numeric({ precision: 10, scale: 2 }),
+  additionalCost: numeric({ precision: 10, scale: 2 }),
   
   // 일정
   estimatedDuration: integer(), // 예상 소요 일수
@@ -111,15 +111,15 @@ export const quotesTable = pgTable("quotes", {
 });
 
 // 포트폴리오 테이블
-export const portfoliosTable = pgTable("portfolios", {
+export const portfolios = pgTable("portfolios", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  contractorId: integer().notNull().references(() => contractorsTable.id),
+  contractorId: integer().notNull().references(() => contractors.id),
   
   title: varchar({ length: 255 }).notNull(),
   description: text(),
   serviceType: varchar({ length: 100 }).notNull(),
   projectDuration: integer(), // 프로젝트 소요 일수
-  projectCost: decimal({ precision: 12, scale: 2 }),
+  projectCost: numeric({ precision: 12, scale: 2 }),
   projectYear: integer(), // 작업 연도
   location: varchar({ length: 255 }),
   
@@ -139,13 +139,13 @@ export const portfoliosTable = pgTable("portfolios", {
 });
 
 // 리뷰 테이블
-export const reviewsTable = pgTable("reviews", {
+export const reviews = pgTable("reviews", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  contractorId: integer().notNull().references(() => contractorsTable.id),
+  contractorId: integer().notNull().references(() => contractors.id),
   customerClerkUserId: varchar({ length: 255 }).notNull(),
   contractId: integer(), // 계약과 연결 (optional)
   
-  rating: decimal({ precision: 3, scale: 2 }).notNull(), // 1.00 - 5.00
+  rating: numeric({ precision: 3, scale: 2 }).notNull(), // 1.00 - 5.00
   title: varchar({ length: 255 }),
   content: text().notNull(),
   
@@ -179,14 +179,14 @@ export const reviewsTable = pgTable("reviews", {
 });
 
 // 계약 테이블
-export const contractsTable = pgTable("contracts", {
+export const contracts = pgTable("contracts", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  quoteId: integer().notNull().references(() => quotesTable.id),
-  contractorId: integer().notNull().references(() => contractorsTable.id),
+  quoteId: integer().notNull().references(() => quotes.id),
+  contractorId: integer().notNull().references(() => contractors.id),
   customerClerkUserId: varchar({ length: 255 }).notNull(),
   
   contractNumber: varchar({ length: 100 }).notNull().unique(),
-  totalAmount: decimal({ precision: 10, scale: 2 }).notNull(),
+  totalAmount: numeric({ precision: 10, scale: 2 }).notNull(),
   
   // 일정
   startDate: timestamp().notNull(),
@@ -211,14 +211,14 @@ export const contractsTable = pgTable("contracts", {
 });
 
 // 수수료 테이블
-export const commissionsTable = pgTable("commissions", {
+export const commissions = pgTable("commissions", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  contractId: integer().notNull().references(() => contractsTable.id),
-  contractorId: integer().notNull().references(() => contractorsTable.id),
+  contractId: integer().notNull().references(() => contracts.id),
+  contractorId: integer().notNull().references(() => contractors.id),
   
-  contractAmount: decimal({ precision: 10, scale: 2 }).notNull(),
-  commissionRate: decimal({ precision: 5, scale: 4 }).default('0.1500'), // 15%
-  commissionAmount: decimal({ precision: 10, scale: 2 }).notNull(),
+  contractAmount: numeric({ precision: 10, scale: 2 }).notNull(),
+  commissionRate: numeric({ precision: 5, scale: 4 }).default('0.1500'), // 15%
+  commissionAmount: numeric({ precision: 10, scale: 2 }).notNull(),
   
   status: varchar({ length: 50 }).default('pending'), // pending, paid, waived
   dueDate: timestamp().notNull(),
@@ -234,9 +234,9 @@ export const commissionsTable = pgTable("commissions", {
 });
 
 // Q&A 테이블
-export const qaItemsTable = pgTable("qa_items", {
+export const qaItems = pgTable("qa_items", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  contractorId: integer().notNull().references(() => contractorsTable.id),
+  contractorId: integer().notNull().references(() => contractors.id),
   
   question: text().notNull(),
   answer: text().notNull(),
@@ -250,9 +250,9 @@ export const qaItemsTable = pgTable("qa_items", {
 });
 
 // 미디어 파일 테이블
-export const mediaFilesTable = pgTable("media_files", {
+export const mediaFiles = pgTable("media_files", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  contractorId: integer().notNull().references(() => contractorsTable.id),
+  contractorId: integer().notNull().references(() => contractors.id),
   
   originalFileName: varchar({ length: 255 }).notNull(),
   fileName: varchar({ length: 255 }).notNull(), // 서버에 저장된 파일명
@@ -278,14 +278,14 @@ export const mediaFilesTable = pgTable("media_files", {
   displayOrder: integer().default(0), // 표시 순서
   
   // 포트폴리오 연결 (optional)
-  portfolioId: integer().references(() => portfoliosTable.id),
+  portfolioId: integer().references(() => portfolios.id),
   
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp().notNull().defaultNow(),
 });
 
 // 알림 테이블
-export const notificationsTable = pgTable("notifications", {
+export const notifications = pgTable("notifications", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   recipientClerkUserId: varchar({ length: 255 }).notNull(),
   

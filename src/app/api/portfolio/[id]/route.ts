@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { db } from '@/db';
-import { portfoliosTable, contractorsTable } from '@/db/schema';
+import { portfolios, contractors } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { writeFile, mkdir, unlink } from 'fs/promises';
 import { join } from 'path';
@@ -27,8 +27,8 @@ export async function GET(
     // 현재 사용자의 contractor 정보 조회
     const contractor = await db
       .select()
-      .from(contractorsTable)
-      .where(eq(contractorsTable.clerkUserId, userId))
+      .from(contractors)
+      .where(eq(contractors.clerkUserId, userId))
       .limit(1);
 
     if (contractor.length === 0) {
@@ -40,30 +40,30 @@ export async function GET(
     // 포트폴리오 조회 (시공업체 정보와 함께)
     const portfolio = await db
       .select({
-        id: portfoliosTable.id,
-        title: portfoliosTable.title,
-        description: portfoliosTable.description,
-        serviceType: portfoliosTable.serviceType,
-        projectDuration: portfoliosTable.projectDuration,
-        projectCost: portfoliosTable.projectCost,
-        projectYear: portfoliosTable.projectYear,
-        location: portfoliosTable.location,
-        images: portfoliosTable.images,
-        isPublic: portfoliosTable.isPublic,
-        createdAt: portfoliosTable.createdAt,
+        id: portfolios.id,
+        title: portfolios.title,
+        description: portfolios.description,
+        serviceType: portfolios.serviceType,
+        projectDuration: portfolios.projectDuration,
+        projectCost: portfolios.projectCost,
+        projectYear: portfolios.projectYear,
+        location: portfolios.location,
+        images: portfolios.images,
+        isPublic: portfolios.isPublic,
+        createdAt: portfolios.createdAt,
         // 시공업체 정보 추가
-        contractorBusinessName: contractorsTable.businessName,
-        contractorAverageRating: contractorsTable.averageRating,
-        contractorTotalReviews: contractorsTable.totalReviews,
-        contractorIsVerified: contractorsTable.isVerified,
-        contractorResponseTimeHours: contractorsTable.responseTimeHours,
+        contractorBusinessName: contractors.businessName,
+        contractorAverageRating: contractors.averageRating,
+        contractorTotalReviews: contractors.totalReviews,
+        contractorIsVerified: contractors.isVerified,
+        contractorResponseTimeHours: contractors.responseTimeHours,
       })
-      .from(portfoliosTable)
-      .innerJoin(contractorsTable, eq(portfoliosTable.contractorId, contractorsTable.id))
+      .from(portfolios)
+      .innerJoin(contractors, eq(portfolios.contractorId, contractors.id))
       .where(
         and(
-          eq(portfoliosTable.id, portfolioId),
-          eq(portfoliosTable.contractorId, contractorId)
+          eq(portfolios.id, portfolioId),
+          eq(portfolios.contractorId, contractorId)
         )
       )
       .limit(1);
@@ -123,8 +123,8 @@ export async function PUT(
     // 현재 사용자의 contractor 정보 조회
     const contractor = await db
       .select()
-      .from(contractorsTable)
-      .where(eq(contractorsTable.clerkUserId, userId))
+      .from(contractors)
+      .where(eq(contractors.clerkUserId, userId))
       .limit(1);
 
     if (contractor.length === 0) {
@@ -136,11 +136,11 @@ export async function PUT(
     // 기존 포트폴리오 조회 (권한 확인)
     const existingPortfolio = await db
       .select()
-      .from(portfoliosTable)
+      .from(portfolios)
       .where(
         and(
-          eq(portfoliosTable.id, portfolioId),
-          eq(portfoliosTable.contractorId, contractorId)
+          eq(portfolios.id, portfolioId),
+          eq(portfolios.contractorId, contractorId)
         )
       )
       .limit(1);
@@ -240,7 +240,7 @@ export async function PUT(
 
     // 데이터베이스 업데이트
     const updatedPortfolio = await db
-      .update(portfoliosTable)
+      .update(portfolios)
       .set({
         title,
         description: description || null,
@@ -252,7 +252,7 @@ export async function PUT(
         images: newImageUrls,
         updatedAt: new Date(),
       })
-      .where(eq(portfoliosTable.id, portfolioId))
+      .where(eq(portfolios.id, portfolioId))
       .returning();
 
     return NextResponse.json({ 
@@ -289,8 +289,8 @@ export async function DELETE(
     // 현재 사용자의 contractor 정보 조회
     const contractor = await db
       .select()
-      .from(contractorsTable)
-      .where(eq(contractorsTable.clerkUserId, userId))
+      .from(contractors)
+      .where(eq(contractors.clerkUserId, userId))
       .limit(1);
 
     if (contractor.length === 0) {
@@ -302,11 +302,11 @@ export async function DELETE(
     // 삭제할 포트폴리오 조회 (권한 확인)
     const portfolioToDelete = await db
       .select()
-      .from(portfoliosTable)
+      .from(portfolios)
       .where(
         and(
-          eq(portfoliosTable.id, portfolioId),
-          eq(portfoliosTable.contractorId, contractorId)
+          eq(portfolios.id, portfolioId),
+          eq(portfolios.contractorId, contractorId)
         )
       )
       .limit(1);
@@ -330,8 +330,8 @@ export async function DELETE(
 
     // 데이터베이스에서 포트폴리오 삭제
     await db
-      .delete(portfoliosTable)
-      .where(eq(portfoliosTable.id, portfolioId));
+      .delete(portfolios)
+      .where(eq(portfolios.id, portfolioId));
 
     return NextResponse.json({ success: true });
 

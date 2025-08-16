@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { db } from '@/db';
-import { portfoliosTable, contractorsTable } from '@/db/schema';
+import { portfolios, contractors } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
@@ -18,8 +18,8 @@ export async function GET(request: NextRequest) {
     // 현재 사용자의 contractor 정보 조회
     const contractor = await db
       .select()
-      .from(contractorsTable)
-      .where(eq(contractorsTable.clerkUserId, userId))
+      .from(contractors)
+      .where(eq(contractors.clerkUserId, userId))
       .limit(1);
 
     if (contractor.length === 0) {
@@ -29,26 +29,26 @@ export async function GET(request: NextRequest) {
     const contractorId = contractor[0].id;
 
     // 포트폴리오 목록 조회
-    const portfolios = await db
+    const portfolioList = await db
       .select({
-        id: portfoliosTable.id,
-        title: portfoliosTable.title,
-        description: portfoliosTable.description,
-        serviceType: portfoliosTable.serviceType,
-        projectDuration: portfoliosTable.projectDuration,
-        projectCost: portfoliosTable.projectCost,
-        projectYear: portfoliosTable.projectYear,
-        location: portfoliosTable.location,
-        images: portfoliosTable.images,
-        isPublic: portfoliosTable.isPublic,
-        createdAt: portfoliosTable.createdAt,
+        id: portfolios.id,
+        title: portfolios.title,
+        description: portfolios.description,
+        serviceType: portfolios.serviceType,
+        projectDuration: portfolios.projectDuration,
+        projectCost: portfolios.projectCost,
+        projectYear: portfolios.projectYear,
+        location: portfolios.location,
+        images: portfolios.images,
+        isPublic: portfolios.isPublic,
+        createdAt: portfolios.createdAt,
       })
-      .from(portfoliosTable)
-      .where(eq(portfoliosTable.contractorId, contractorId))
-      .orderBy(portfoliosTable.createdAt);
+      .from(portfolios)
+      .where(eq(portfolios.contractorId, contractorId))
+      .orderBy(portfolios.createdAt);
 
     return NextResponse.json({ 
-      portfolios: portfolios.map(portfolio => ({
+      portfolios: portfolioList.map(portfolio => ({
         ...portfolio,
         projectCost: portfolio.projectCost?.toString() || '0',
         createdAt: portfolio.createdAt.toISOString(),
@@ -73,8 +73,8 @@ export async function POST(request: NextRequest) {
     // 현재 사용자의 contractor 정보 조회
     const contractor = await db
       .select()
-      .from(contractorsTable)
-      .where(eq(contractorsTable.clerkUserId, userId))
+      .from(contractors)
+      .where(eq(contractors.clerkUserId, userId))
       .limit(1);
 
     if (contractor.length === 0) {
@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
     // 데이터베이스에 포트폴리오 저장
     try {
       const newPortfolio = await db
-        .insert(portfoliosTable)
+        .insert(portfolios)
         .values({
           contractorId,
           title: title.trim(),

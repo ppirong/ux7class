@@ -1,70 +1,88 @@
-import { SignedIn, SignedOut } from "@clerk/nextjs";
+import { Suspense } from "react";
+import { getContractorsWithSummary } from "@/db/queries/contractors";
+import { getFeaturedPortfolios } from "@/db/queries/portfolios";
+import ContractorGrid from "@/components/ContractorGrid";
+import HeroSection from "@/components/HeroSection";
+import FeaturedPortfolios from "@/components/FeaturedPortfolios";
+import LoadingGrid from "@/components/LoadingGrid";
 
-export default function Home() {
+async function getHomePageData() {
+  const [contractors, featuredPortfolios] = await Promise.all([
+    getContractorsWithSummary(12),
+    getFeaturedPortfolios(6)
+  ]);
+
+  return { contractors, featuredPortfolios };
+}
+
+export default async function Home() {
+  const { contractors, featuredPortfolios } = await getHomePageData();
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="text-center space-y-8">
-        <SignedOut>
-          <div className="space-y-6">
-            <h1 className="text-4xl font-bold">아이따셔 에 오신 것을 환영합니다</h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              실시간 날씨 정보를 확인하고 즐겨찾는 지역을 저장해보세요. 
-              로그인하시면 개인화된 날씨 업데이트를 받으실 수 있습니다.
-            </p>
-            <div className="bg-card border rounded-lg p-6 max-w-md mx-auto">
-              <p className="text-sm text-muted-foreground text-center mb-4">
-                날씨 대시보드에 접근하고 즐겨찾는 지역을 저장하려면 로그인해 주세요.
-              </p>
-              <p className="text-xs text-muted-foreground text-center">
-                💡 오른쪽 상단의 로그인 또는 회원가입 버튼을 클릭하세요
-              </p>
-            </div>
-          </div>
-        </SignedOut>
+    <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e]">
+      {/* Hero Section */}
+      <HeroSection />
 
-        <SignedIn>
-          <div className="space-y-6">
-            <h1 className="text-4xl font-bold">날씨 대시보드</h1>
-            <p className="text-lg text-muted-foreground">
-              다시 오신 것을 환영합니다! 개인화된 날씨 정보를 확인해보세요.
+      {/* Featured Contractors Section */}
+      <section className="py-16 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+              검증된 전문 업체
+            </h2>
+            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+              고객 만족도와 전문성을 인정받은 시공업체들을 만나보세요
             </p>
-            
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
-              <div className="bg-card border rounded-lg p-6">
-                <h3 className="text-lg font-semibold mb-2">현재 위치</h3>
-                <p className="text-2xl font-bold">22°C</p>
-                <p className="text-sm text-muted-foreground">부분적으로 흐림</p>
-              </div>
-              
-              <div className="bg-card border rounded-lg p-6">
-                <h3 className="text-lg font-semibold mb-2">뉴욕</h3>
-                <p className="text-2xl font-bold">18°C</p>
-                <p className="text-sm text-muted-foreground">비</p>
-              </div>
-              
-              <div className="bg-card border rounded-lg p-6">
-                <h3 className="text-lg font-semibold mb-2">런던</h3>
-                <p className="text-2xl font-bold">15°C</p>
-                <p className="text-sm text-muted-foreground">흐림</p>
-              </div>
+          </div>
+
+          <Suspense fallback={<LoadingGrid />}>
+            <ContractorGrid contractors={contractors} />
+          </Suspense>
+        </div>
+      </section>
+
+      {/* Featured Portfolios Section */}
+      {featuredPortfolios.length > 0 && (
+        <section className="py-16 px-6 bg-gradient-to-r from-gray-900/50 to-gray-800/50">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+                주요 시공 사례
+              </h2>
+              <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+                전문 업체들의 대표적인 시공 사례를 확인해보세요
+              </p>
             </div>
 
-            <div className="bg-card border rounded-lg p-6 max-w-2xl mx-auto">
-              <h3 className="text-lg font-semibold mb-4">새 지역 추가</h3>
-              <div className="flex gap-2">
-                <input 
-                  type="text" 
-                  placeholder="도시 이름을 입력하세요..."
-                  className="flex-1 px-3 py-2 border border-input bg-background rounded-md text-sm"
-                />
-                <button className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90">
-                  추가
-                </button>
-              </div>
+            <Suspense fallback={<LoadingGrid />}>
+              <FeaturedPortfolios portfolios={featuredPortfolios} />
+            </Suspense>
+          </div>
+        </section>
+      )}
+
+      {/* CTA Section */}
+      <section className="py-20 px-6">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="bg-gradient-to-br from-purple-600/20 via-blue-600/20 to-teal-600/20 rounded-3xl p-12 border border-gray-700/50 backdrop-blur-sm">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+              견적 요청하기
+            </h2>
+            <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">
+              간편하게 견적을 요청하고 여러 업체의 제안을 비교해보세요. 
+              무료로 상담받고 최적의 업체를 선택하실 수 있습니다.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl">
+                무료 견적 요청
+              </button>
+              <button className="border border-gray-600 text-gray-300 hover:bg-gray-800/50 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 hover:scale-105">
+                업체 등록하기
+              </button>
             </div>
           </div>
-        </SignedIn>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

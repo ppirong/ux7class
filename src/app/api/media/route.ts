@@ -1,34 +1,46 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db";
-import { contractorsTable, mediaFilesTable } from "@/db/schema";
+import { contractors, mediaFiles } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 
 export async function GET(request: NextRequest) {
   try {
-    const { userId } = await auth();
-    
-    if (!userId) {
-      return NextResponse.json({ error: "인증이 필요합니다" }, { status: 401 });
-    }
-
-    // 시공업체 정보 확인
-    const contractor = await db
-      .select()
-      .from(contractorsTable)
-      .where(eq(contractorsTable.clerkUserId, userId))
-      .limit(1);
-
-    if (contractor.length === 0) {
-      return NextResponse.json({ error: "시공업체 정보를 찾을 수 없습니다" }, { status: 404 });
-    }
-
-    const contractorId = contractor[0].id;
-
-    // URL 파라미터에서 category 추출
+    // URL 파라미터에서 필요한 정보 추출
     const { searchParams } = new URL(request.url);
+    const requestedContractorId = searchParams.get('contractorId');
     const category = searchParams.get('category') || 'gallery';
     const type = searchParams.get('type'); // 'image' or 'video'
+
+    let contractorId: number;
+
+    if (requestedContractorId) {
+      // 특정 업체의 미디어 조회 (공개된 것만)
+      contractorId = parseInt(requestedContractorId, 10);
+      if (isNaN(contractorId)) {
+        return NextResponse.json({ error: "유효하지 않은 업체 ID입니다" }, { status: 400 });
+      }
+    } else {
+      // 자신의 미디어 조회 (인증 필요)
+      const { userId } = await auth();
+      
+      if (!userId) {
+        return NextResponse.json({ error: "인증이 필요합니다" }, { status: 401 });
+      }
+
+      // 시공업체 정보 확인
+      const contractor = await db
+        .select()
+        .from(contractors)
+        .where(eq(contractors.clerkUserId, userId))
+        .limit(1);
+
+      if (contractor.length === 0) {
+        return NextResponse.json({ error: "시공업체 정보를 찾을 수 없습니다" }, { status: 404 });
+      }
+
+      contractorId = contractor[0].id;
+    }
 
     // 미디어 파일 조회
     let query = db
@@ -36,6 +48,11 @@ export async function GET(request: NextRequest) {
       .from(mediaFilesTable)
       .where(eq(mediaFilesTable.contractorId, contractorId))
       .orderBy(desc(mediaFilesTable.createdAt));
+
+    // 특정 업체 조회인 경우 공개된 것만 조회
+    if (requestedContractorId) {
+      query = query.where(eq(mediaFilesTable.isPublic, true));
+    }
 
     // 카테고리 필터
     if (category !== 'all') {
