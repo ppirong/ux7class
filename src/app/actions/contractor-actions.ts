@@ -89,7 +89,7 @@ export async function registerContractorAction(data: ContractorInput) {
     // 2. 데이터 검증
     const validationResult = ContractorSchema.safeParse(data)
     if (!validationResult.success) {
-      const errorMessages = validationResult.error.errors.map(err => err.message).join(', ')
+      const errorMessages = validationResult.error.issues.map(err => err.message).join(', ')
       throw new Error(`입력 정보를 확인해주세요: ${errorMessages}`)
     }
     const validatedData = validationResult.data
@@ -185,7 +185,7 @@ export async function updateContractorAction(data: Partial<ContractorInput>) {
     // 3. 데이터 검증 (부분 검증)
     const validationResult = ContractorSchema.partial().safeParse(data)
     if (!validationResult.success) {
-      const errorMessages = validationResult.error.errors.map(err => err.message).join(', ')
+      const errorMessages = validationResult.error.issues.map(err => err.message).join(', ')
       console.log('❌ 데이터 검증 실패:', errorMessages)
       return {
         success: false,
