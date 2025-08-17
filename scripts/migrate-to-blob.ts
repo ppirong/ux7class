@@ -1,6 +1,6 @@
 // .env 파일을 가장 먼저 로드
 import { config } from 'dotenv';
-config();
+config({ path: '.env' });
 
 import { put } from '@vercel/blob';
 import { readFile, readdir, stat } from 'fs/promises';
