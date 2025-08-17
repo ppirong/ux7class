@@ -186,7 +186,7 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
                   <span className="text-sm font-medium text-pink-400">최근 작업 사진</span>
                 </div>
                 <div className="flex space-x-2">
-                  {contractor.recentMedia.slice(0, 3).map((media, index) => (
+                  {contractor.recentMedia.slice(0, 3).map((media) => (
                     <div 
                       key={media.id} 
                       className="w-16 h-16 bg-gray-800 rounded-lg overflow-hidden"

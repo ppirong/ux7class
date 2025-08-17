@@ -6,16 +6,17 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 interface ContractorPageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
-  searchParams: {
+  }>;
+  searchParams: Promise<{
     tab?: string;
-  };
+  }>;
 }
 
 export default async function ContractorPage({ params, searchParams }: ContractorPageProps) {
-  const contractorId = parseInt(params.id, 10);
+  const resolvedParams = await params;
+  const contractorId = parseInt(resolvedParams.id, 10);
   
   if (isNaN(contractorId)) {
     notFound();
@@ -59,7 +60,7 @@ export default async function ContractorPage({ params, searchParams }: Contracto
       <ContractorProfile 
         contractor={contractor} 
         portfolios={portfolios}
-        initialTab={searchParams.tab || "질문답변"}
+        initialTab={(await searchParams).tab || "질문답변"}
       />
     </div>
   );

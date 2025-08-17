@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
@@ -8,9 +8,7 @@ import { toast } from "sonner";
 import { 
   registerContractorAction, 
   updateContractorAction, 
-  getCurrentContractorAction,
-  getCurrentContractorActionWithUserId,
-  checkContractorExistsAction 
+  getCurrentContractorActionWithUserId
 } from "@/app/actions/contractor-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,7 +34,7 @@ import {
 import MediaUploadTab, { MediaFile, SavedMediaFile } from "@/components/MediaUploadTab";
 import PortfolioTab from "@/components/PortfolioTab";
 
-export default function ContractorRegisterPage() {
+function ContractorRegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isLoaded } = useUser();
@@ -762,5 +760,20 @@ export default function ContractorRegisterPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function ContractorRegisterPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+          <p className="text-gray-400">로딩 중...</p>
+        </div>
+      </div>
+    }>
+      <ContractorRegisterContent />
+    </Suspense>
   );
 }

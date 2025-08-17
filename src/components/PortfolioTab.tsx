@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   PlusCircle,
   Eye,
@@ -20,15 +20,21 @@ import {
 // 포트폴리오 데이터 타입 정의
 export interface Portfolio {
   id: number;
+  contractorId: number;
   title: string;
-  description: string;
+  description: string | null;
   serviceType: string;
-  projectDuration: number;
-  projectCost: string;
-  projectYear: number;
-  location: string;
-  images: string[];
-  createdAt: string;
+  projectDuration: number | null;
+  projectCost: string | null;
+  projectYear: number | null;
+  location: string | null;
+  images: unknown;
+  videos: unknown;
+  customerSatisfaction: number | null;
+  customerTestimonial: string | null;
+  isPublic: boolean | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 interface PortfolioTabProps {
@@ -36,7 +42,7 @@ interface PortfolioTabProps {
   isEditMode?: boolean; // true: contractor-register edit 모드 (수정/삭제 버튼), false: contractor-profile 탭 (상세보기 버튼)
 }
 
-export default function PortfolioTab({ contractorId, isEditMode = false }: PortfolioTabProps) {
+export default function PortfolioTab({ isEditMode = false }: PortfolioTabProps) {
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingPortfolioId, setEditingPortfolioId] = useState<number | null>(null);
@@ -203,9 +209,9 @@ export default function PortfolioTab({ contractorId, isEditMode = false }: Portf
           <Card key={portfolio.id} className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl hover:shadow-2xl transition-all duration-200 overflow-hidden">
             {/* 포트폴리오 이미지 */}
             <div className="aspect-video bg-gray-800 relative overflow-hidden">
-              {portfolio.images && portfolio.images.length > 0 ? (
+              {portfolio.images && Array.isArray(portfolio.images) && portfolio.images.length > 0 ? (
                 <img
-                  src={portfolio.images[0]}
+                  src={(portfolio.images as string[])[0]}
                   alt={portfolio.title}
                   className="w-full h-full object-cover"
                 />

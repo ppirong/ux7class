@@ -1,17 +1,17 @@
 import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { sql } from 'drizzle-orm';
-import { 
-  contractors,
-  quoteRequests,
-  quotes,
-  portfolios,
-  reviews,
-  contracts,
-  commissions,
-  qaItems,
-  notifications
-} from './db/schema';
+// import { 
+//   contractors,
+//   quoteRequests,
+//   quotes,
+//   portfolios,
+//   reviews,
+//   contracts,
+//   commissions,
+//   qaItems,
+//   notifications
+// } from './db/schema';
 
 const db = drizzle(process.env.DATABASE_URL!);
 
@@ -60,7 +60,7 @@ async function main() {
       `);
       
       console.log(`\n📊 ${tableName} 테이블 (${columns.rows.length}개 컬럼):`);
-      columns.rows.forEach((col: any) => {
+      (columns.rows as { column_name: string; data_type: string; is_nullable: string }[]).forEach((col) => {
         console.log(`  - ${col.column_name}: ${col.data_type} ${col.is_nullable === 'NO' ? '(NOT NULL)' : '(NULL)'}`);
       });
     }
@@ -85,7 +85,7 @@ async function main() {
       ORDER BY tc.table_name, kcu.column_name
     `);
     
-    foreignKeys.rows.forEach((fk: any) => {
+    (foreignKeys.rows as { table_name: string; column_name: string; foreign_table_name: string; foreign_column_name: string }[]).forEach((fk) => {
       console.log(`  ↳ ${fk.table_name}.${fk.column_name} → ${fk.foreign_table_name}.${fk.foreign_column_name}`);
     });
     

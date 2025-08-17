@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
@@ -11,7 +11,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import {
-  Upload,
   X,
   MapPin,
   Calendar,
@@ -47,7 +46,7 @@ const regions = [
 
 const workYears = Array.from({ length: 11 }, (_, i) => (2024 - i).toString());
 
-export default function CreatePortfolioPage() {
+function CreatePortfolioContent() {
   const router = useRouter();
   
   // 네비게이션 히스토리 관리
@@ -73,7 +72,7 @@ export default function CreatePortfolioPage() {
   const [representativeImagePreview, setRepresentativeImagePreview] = useState<string | null>(null);
   const [detailImagePreviews, setDetailImagePreviews] = useState<string[]>([]);
 
-  const handleInputChange = (field: keyof PortfolioData, value: any) => {
+  const handleInputChange = (field: keyof PortfolioData, value: string | File[] | File | null) => {
     setPortfolioData(prev => ({
       ...prev,
       [field]: value
@@ -152,7 +151,7 @@ export default function CreatePortfolioPage() {
     const newPreviews = [...detailImagePreviews];
     let loadedCount = 0;
 
-    validFiles.forEach((file, index) => {
+    validFiles.forEach((file) => {
       const reader = new FileReader();
       reader.onload = (event) => {
         newPreviews.push(event.target?.result as string);
@@ -675,5 +674,20 @@ export default function CreatePortfolioPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function CreatePortfolioPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+          <p className="text-gray-400">로딩 중...</p>
+        </div>
+      </div>
+    }>
+      <CreatePortfolioContent />
+    </Suspense>
   );
 }

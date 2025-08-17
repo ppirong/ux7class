@@ -10,7 +10,7 @@ import { existsSync } from 'fs';
 // 단일 포트폴리오 조회 (GET)
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { userId } = await auth();
@@ -19,7 +19,8 @@ export async function GET(
       return NextResponse.json({ error: '로그인이 필요합니다.' }, { status: 401 });
     }
 
-    const portfolioId = parseInt(params.id);
+    const { id } = await params;
+    const portfolioId = parseInt(id);
     if (isNaN(portfolioId)) {
       return NextResponse.json({ error: '올바르지 않은 포트폴리오 ID입니다.' }, { status: 400 });
     }
@@ -106,7 +107,7 @@ export async function GET(
 // 포트폴리오 수정 (PUT)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { userId } = await auth();
@@ -115,7 +116,8 @@ export async function PUT(
       return NextResponse.json({ error: '로그인이 필요합니다.' }, { status: 401 });
     }
 
-    const portfolioId = parseInt(params.id);
+    const { id } = await params;
+    const portfolioId = parseInt(id);
     if (isNaN(portfolioId)) {
       return NextResponse.json({ error: '올바르지 않은 포트폴리오 ID입니다.' }, { status: 400 });
     }
@@ -175,7 +177,7 @@ export async function PUT(
     }
 
     // 기존 이미지에서 삭제할 이미지들 제거
-    const currentImages = existingPortfolio[0].images || [];
+    const currentImages = (existingPortfolio[0].images as string[]) || [];
     const remainingImages = currentImages.filter(img => !imagesToDelete.includes(img));
 
     // 삭제할 파일들을 실제로 파일시스템에서 삭제
@@ -272,7 +274,7 @@ export async function PUT(
 // 포트폴리오 삭제 (DELETE)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { userId } = await auth();
@@ -281,7 +283,8 @@ export async function DELETE(
       return NextResponse.json({ error: '로그인이 필요합니다.' }, { status: 401 });
     }
 
-    const portfolioId = parseInt(params.id);
+    const { id } = await params;
+    const portfolioId = parseInt(id);
     if (isNaN(portfolioId)) {
       return NextResponse.json({ error: '올바르지 않은 포트폴리오 ID입니다.' }, { status: 400 });
     }
@@ -316,7 +319,7 @@ export async function DELETE(
     }
 
     // 관련 이미지 파일들 삭제
-    const images = portfolioToDelete[0].images || [];
+    const images = (portfolioToDelete[0].images as string[]) || [];
     for (const imagePath of images) {
       try {
         const fullPath = join(process.cwd(), 'public', imagePath);

@@ -4,23 +4,23 @@ import {
   portfolios, 
   mediaFiles 
 } from '@/db/schema'
-import { eq, desc, sql, and, isNotNull } from 'drizzle-orm'
+import { eq, desc, sql, and } from 'drizzle-orm'
 
 export interface ContractorWithSummary {
   id: number
   businessName: string
   description: string | null
   location: string
-  serviceRadius: number
+  serviceRadius: number | null
   totalExperience: number | null
-  averageRating: string
-  totalReviews: number
-  totalJobs: number
-  responseTimeHours: number
-  isVerified: boolean
-  hasBusinessLicense: boolean
-  hasSumgoPayVerification: boolean
-  isRocketResponse: boolean
+  averageRating: string | null
+  totalReviews: number | null
+  totalJobs: number | null
+  responseTimeHours: number | null
+  isVerified: boolean | null
+  hasBusinessLicense: boolean | null
+  hasSumgoPayVerification: boolean | null
+  isRocketResponse: boolean | null
   portfolioCount: number
   mediaCount: number
   portfolioList: Array<{
@@ -32,7 +32,7 @@ export interface ContractorWithSummary {
     location: string | null
     projectYear: number | null
     customerSatisfaction: number | null
-    images: any
+    images: unknown
   }>
   recentMedia: Array<{
     id: number

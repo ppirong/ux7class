@@ -7,7 +7,7 @@ import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 
 // 포트폴리오 목록 조회 (GET)
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const { userId } = await auth();
     

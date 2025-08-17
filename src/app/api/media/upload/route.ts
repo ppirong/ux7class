@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
     // 디렉토리가 없으면 생성
     try {
       await mkdir(uploadDir, { recursive: true });
-    } catch (error) {
+    } catch {
       // 디렉토리가 이미 존재하는 경우 무시
     }
 

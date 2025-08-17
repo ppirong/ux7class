@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/button";
 import { 
   Star, 
   MapPin, 
-  Calendar,
-  Award,
   ChevronRight,
   Image as ImageIcon,
   DollarSign
@@ -20,17 +18,21 @@ interface Portfolio {
   title: string;
   description: string | null;
   serviceType: string;
+  projectDuration: number | null;
   projectCost: string | null;
   location: string | null;
-  images: any;
-  videos: any;
+  images: unknown;
+  videos: unknown;
   customerSatisfaction: number | null;
+  customerTestimonial: string | null;
   projectYear: number | null;
-  createdAt: string;
+  isPublic: boolean | null;
+  createdAt: Date;
+  updatedAt: Date;
   businessName: string;
   contractorLocation: string;
-  averageRating: string;
-  totalReviews: number;
+  averageRating: string | null;
+  totalReviews: number | null;
 }
 
 interface FeaturedPortfoliosProps {
@@ -56,7 +58,7 @@ export default function FeaturedPortfolios({ portfolios }: FeaturedPortfoliosPro
           <div className="relative h-48 bg-gradient-to-br from-purple-600/20 to-blue-600/20">
             {portfolio.images && Array.isArray(portfolio.images) && portfolio.images.length > 0 ? (
               <img
-                src={portfolio.images[0]}
+                src={(portfolio.images as string[])[0]}
                 alt={portfolio.title}
                 className="w-full h-full object-cover"
                 onError={(e) => {

@@ -156,7 +156,7 @@ export default function EditPortfolioPage() {
   }, [portfolioId]);
 
   // 입력 값 변경 핸들러
-  const handleInputChange = (field: keyof PortfolioFormData, value: any) => {
+  const handleInputChange = (field: keyof PortfolioFormData, value: string | File[] | File | null) => {
     setFormData(prev => ({
       ...prev,
       [field]: value

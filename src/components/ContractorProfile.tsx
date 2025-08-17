@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { Button } from "@/components/ui/button";
@@ -46,45 +46,48 @@ interface ContractorData {
   id: number;
   businessName: string;
   description: string | null;
-  serviceDetails?: string | null;
-  experienceDetails?: string | null;
+  serviceDetails: string | null;
+  experienceDetails: string | null;
   location: string;
-  serviceRadius: number;
+  serviceRadius: number | null;
   phone: string | null;
   totalExperience: number | null;
-  employeeCount: number;
+  employeeCount: number | null;
   contactHours: string | null;
-  isVerified: boolean;
-  hasBusinessLicense: boolean;
-  hasSumgoPayVerification: boolean;
-  isRocketResponse: boolean;
-  totalJobs: number;
-  averageRating: string;
-  totalReviews: number;
-  responseTimeHours: number;
-  completionRate: number;
-  rehireRate: number;
-  acceptsCard: boolean;
-  acceptsTransfer: boolean;
-  acceptsCash: boolean;
-  acceptsSumgoPay: boolean;
-  canIssueTaxInvoice: boolean;
+  isVerified: boolean | null;
+  hasBusinessLicense: boolean | null;
+  hasSumgoPayVerification: boolean | null;
+  isRocketResponse: boolean | null;
+  totalJobs: number | null;
+  averageRating: string | null;
+  totalReviews: number | null;
+  responseTimeHours: number | null;
+  completionRate: number | null;
+  rehireRate: number | null;
+  acceptsCard: boolean | null;
+  acceptsTransfer: boolean | null;
+  acceptsCash: boolean | null;
+  acceptsSumgoPay: boolean | null;
+  canIssueTaxInvoice: boolean | null;
 }
 
 interface Portfolio {
   id: number;
+  contractorId: number;
   title: string;
   description: string | null;
   serviceType: string;
   projectDuration: number | null;
   projectCost: string | null;
   location: string | null;
-  images: any;
-  videos: any;
+  images: unknown;
+  videos: unknown;
   customerSatisfaction: number | null;
   customerTestimonial: string | null;
   projectYear: number | null;
-  createdAt: string;
+  isPublic: boolean | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 interface ContractorProfileProps {
@@ -93,7 +96,7 @@ interface ContractorProfileProps {
   initialTab?: string;
 }
 
-export default function ContractorProfile({ contractor, portfolios, initialTab = "질문답변" }: ContractorProfileProps) {
+export default function ContractorProfile({ contractor, initialTab = "질문답변" }: ContractorProfileProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -149,7 +152,7 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
   };
 
   // 미디어 파일 로드
-  const loadMediaFiles = async () => {
+  const loadMediaFiles = useCallback(async () => {
     setIsLoadingMedia(true);
     try {
       console.log(`미디어 파일 로드 시작: contractorId=${contractor.id}`);
@@ -169,7 +172,7 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
     } finally {
       setIsLoadingMedia(false);
     }
-  };
+  }, [contractor.id]);
 
   // URL 쿼리 파라미터에서 탭 설정
   useEffect(() => {
@@ -182,7 +185,7 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
   // 미디어 파일 로드
   useEffect(() => {
     loadMediaFiles();
-  }, [contractor.id]);
+  }, [loadMediaFiles]);
 
   const tabs = ["고수 정보", "포트폴리오", "사진/동영상", "리뷰 69", "질문답변"];
 

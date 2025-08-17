@@ -6,10 +6,11 @@ import { eq, and } from 'drizzle-orm';
 // 공개 포트폴리오 조회 (GET) - 인증 없이 접근 가능
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const portfolioId = parseInt(params.id);
+    const { id } = await params;
+    const portfolioId = parseInt(id);
     if (isNaN(portfolioId)) {
       return NextResponse.json({ error: '올바르지 않은 포트폴리오 ID입니다.' }, { status: 400 });
     }

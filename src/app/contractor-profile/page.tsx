@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser, UserButton } from "@clerk/nextjs";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
@@ -18,7 +18,6 @@ import {
   Clock, 
   CreditCard, 
   FileText, 
-  ArrowRight, 
   Phone, 
   Shield, 
   CheckCircle,
@@ -27,17 +26,14 @@ import {
   MessageCircle,
   User,
   Rocket,
-  Badge as BadgeIcon,
   Building,
   Camera,
   Award,
   TrendingUp,
   Calendar,
-  Filter,
   ChevronDown,
   ChevronRight,
   Image as ImageIcon,
-  Play,
   MoreHorizontal,
   ThumbsUp,
   Verified,
@@ -51,33 +47,33 @@ import {
 interface ContractorData {
   id: number;
   businessName: string;
-  description: string;
-  serviceDetails?: string;
-  experienceDetails?: string;
+  description: string | null;
+  serviceDetails: string | null;
+  experienceDetails: string | null;
   location: string;
-  serviceRadius: number;
-  phone: string;
+  serviceRadius: number | null;
+  phone: string | null;
   totalExperience: number | null;
-  employeeCount: number;
-  contactHours: string;
-  isVerified: boolean;
-  hasBusinessLicense: boolean;
-  hasSumgoPayVerification: boolean;
-  isRocketResponse: boolean;
-  totalJobs: number;
-  averageRating: string;
-  totalReviews: number;
-  responseTimeHours: number;
-  completionRate: number;
-  rehireRate: number;
-  acceptsCard: boolean;
-  acceptsTransfer: boolean;
-  acceptsCash: boolean;
-  acceptsSumgoPay: boolean;
-  canIssueTaxInvoice: boolean;
+  employeeCount: number | null;
+  contactHours: string | null;
+  isVerified: boolean | null;
+  hasBusinessLicense: boolean | null;
+  hasSumgoPayVerification: boolean | null;
+  isRocketResponse: boolean | null;
+  totalJobs: number | null;
+  averageRating: string | null;
+  totalReviews: number | null;
+  responseTimeHours: number | null;
+  completionRate: number | null;
+  rehireRate: number | null;
+  acceptsCard: boolean | null;
+  acceptsTransfer: boolean | null;
+  acceptsCash: boolean | null;
+  acceptsSumgoPay: boolean | null;
+  canIssueTaxInvoice: boolean | null;
 }
 
-export default function ContractorPage() {
+function ContractorProfileContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isLoaded } = useUser();
@@ -173,8 +169,8 @@ export default function ContractorPage() {
 
       try {
         const result = await getCurrentContractorAction();
-        if (result.success) {
-          setContractorData(result.contractor);
+        if (result.success && result.contractor) {
+          setContractorData(result.contractor as ContractorData);
           // 시공업체 데이터 로드 후 미디어 파일도 로드
           await loadMediaFiles();
         } else {
@@ -986,5 +982,20 @@ export default function ContractorPage() {
         initialIndex={galleryInitialIndex}
       />
     </div>
+  );
+}
+
+export default function ContractorPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+          <p className="text-gray-400">로딩 중...</p>
+        </div>
+      </div>
+    }>
+      <ContractorProfileContent />
+    </Suspense>
   );
 }

@@ -62,7 +62,9 @@ export default function MediaGalleryCarousel({
     };
 
     api.on("select", onSelect);
-    return () => api?.off("select", onSelect);
+    return () => {
+      api?.off("select", onSelect);
+    };
   }, [api]);
 
   // 키보드 네비게이션
@@ -100,7 +102,7 @@ export default function MediaGalleryCarousel({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, api]);
+  }, [isOpen, api, onClose]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 모달이 열릴 때 상태 리셋
   useEffect(() => {
@@ -310,7 +312,7 @@ export default function MediaGalleryCarousel({
               }}
             >
               <CarouselContent className="h-full">
-                {mediaFiles.map((media, index) => (
+                {mediaFiles.map((media) => (
                   <CarouselItem key={media.id} className="h-full flex items-center justify-center">
                     <div className="w-full h-full flex items-center justify-center p-8">
                       {media.type === 'image' ? (

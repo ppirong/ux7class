@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
@@ -18,8 +18,7 @@ import {
   Star,
   Share2,
   Heart,
-  Eye,
-  Download,
+
   ZoomIn,
   ChevronLeft,
   ChevronRight,
@@ -28,7 +27,7 @@ import {
   Award,
   TrendingUp,
   CheckCircle,
-  Image as ImageIcon,
+
   ExternalLink
 } from "lucide-react";
 import { Portfolio } from "@/components/PortfolioTab";
@@ -46,7 +45,7 @@ interface PortfolioDetailData extends Portfolio {
 export default function PortfolioDetailPage() {
   const router = useRouter();
   const params = useParams();
-  const { user, isLoaded } = useUser();
+  useUser();
   
   // 네비게이션 히스토리 관리
   const { getReturnPath } = useNavigationHistory({
@@ -62,7 +61,7 @@ export default function PortfolioDetailPage() {
   const portfolioId = Array.isArray(params.id) ? params.id[0] : params.id;
 
   // 포트폴리오 데이터 로드
-  const fetchPortfolio = async () => {
+  const fetchPortfolio = useCallback(async () => {
     try {
       setIsLoading(true);
       // 공개 API를 사용하여 인증 없이도 접근 가능하게 함
@@ -92,13 +91,13 @@ export default function PortfolioDetailPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [portfolioId, router]);
 
   useEffect(() => {
     if (portfolioId) {
       fetchPortfolio();
     }
-  }, [portfolioId]);
+  }, [portfolioId, fetchPortfolio]);
 
   // 갤러리 열기
   const openGallery = (index: number) => {
@@ -113,9 +112,10 @@ export default function PortfolioDetailPage() {
 
   // 이전/다음 이미지
   const navigateImage = (direction: 'prev' | 'next') => {
-    if (!portfolio?.images?.length) return;
+    const images = portfolio?.images;
+    if (!images || !Array.isArray(images) || images.length === 0) return;
     
-    const totalImages = portfolio.images.length;
+    const totalImages = images.length;
     if (direction === 'next') {
       setSelectedImageIndex((prev) => (prev + 1) % totalImages);
     } else {
@@ -164,7 +164,7 @@ export default function PortfolioDetailPage() {
   };
 
   // 가격 포맷팅
-  const formatPrice = (price: string) => {
+  const formatPrice = (price: string | null) => {
     if (!price || price === '0') return '가격 협의';
     const numPrice = parseInt(price);
     return numPrice.toLocaleString() + '원';
@@ -254,33 +254,33 @@ export default function PortfolioDetailPage() {
                   <Calendar className="w-3 h-3 md:w-4 md:h-4 mr-1" />
                   {portfolio.projectYear || new Date(portfolio.createdAt).getFullYear()}년
                 </div>
-                {portfolio.location && (
+                {portfolio.location ? (
                   <div className="flex items-center text-gray-400 text-xs md:text-sm">
                     <MapPin className="w-3 h-3 md:w-4 md:h-4 mr-1" />
                     {portfolio.location}
                   </div>
-                )}
+                ) : null}
               </div>
               
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-3 md:mb-4 leading-tight">
                 {portfolio.title}
               </h1>
               
-              {portfolio.description && (
+              {portfolio.description ? (
                 <p className="text-gray-300 text-base md:text-lg leading-relaxed">
                   {portfolio.description}
                 </p>
-              )}
+              ) : null}
             </div>
 
             {/* 이미지 갤러리 */}
-            {portfolio.images && portfolio.images.length > 0 && (
+            {portfolio.images && Array.isArray(portfolio.images) && portfolio.images.length > 0 ? (
               <Card className="mb-8 bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-2xl overflow-hidden">
                 <CardContent className="p-0">
                   {/* 메인 이미지 */}
                   <div className="relative aspect-video bg-gray-800 overflow-hidden cursor-pointer group">
                     <img
-                      src={portfolio.images[selectedImageIndex]}
+                      src={(portfolio.images as string[])[selectedImageIndex]}
                       alt={`${portfolio.title} - 이미지 ${selectedImageIndex + 1}`}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       onClick={() => openGallery(selectedImageIndex)}
@@ -296,7 +296,7 @@ export default function PortfolioDetailPage() {
                     </div>
 
                     {/* 이미지 네비게이션 버튼 */}
-                    {portfolio.images.length > 1 && (
+                    {Array.isArray(portfolio.images) && portfolio.images.length > 1 ? (
                       <>
                         <button
                           onClick={(e) => {
@@ -317,21 +317,21 @@ export default function PortfolioDetailPage() {
                           <ChevronRight className="w-5 h-5 text-white" />
                         </button>
                       </>
-                    )}
+                    ) : null}
 
                     {/* 이미지 카운터 */}
                     <div className="absolute bottom-4 right-4 bg-black/70 rounded-lg px-3 py-1">
                       <span className="text-white text-sm font-medium">
-                        {selectedImageIndex + 1} / {portfolio.images.length}
+                        {selectedImageIndex + 1} / {Array.isArray(portfolio.images) ? portfolio.images.length : 0}
                       </span>
                     </div>
                   </div>
 
                   {/* 썸네일 갤러리 */}
-                  {portfolio.images.length > 1 && (
+                  {Array.isArray(portfolio.images) && portfolio.images.length > 1 ? (
                     <div className="p-4">
                       <div className="flex space-x-3 overflow-x-auto scrollbar-hide">
-                        {portfolio.images.map((image, index) => (
+                        {(portfolio.images as string[]).map((image, index) => (
                           <button
                             key={index}
                             onClick={() => setSelectedImageIndex(index)}
@@ -350,10 +350,10 @@ export default function PortfolioDetailPage() {
                         ))}
                       </div>
                     </div>
-                  )}
+                  ) : null}
                 </CardContent>
               </Card>
-            )}
+            ) : null}
 
             {/* 프로젝트 세부 정보 */}
             <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-2xl">
@@ -366,7 +366,7 @@ export default function PortfolioDetailPage() {
               <CardContent className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {/* 작업 기간 */}
-                  {portfolio.projectDuration && (
+                  {portfolio.projectDuration ? (
                     <div className="space-y-2">
                       <div className="flex items-center text-gray-400">
                         <Clock className="w-4 h-4 mr-2" />
@@ -376,7 +376,7 @@ export default function PortfolioDetailPage() {
                         {portfolio.projectDuration}개월
                       </p>
                     </div>
-                  )}
+                  ) : null}
 
                   {/* 프로젝트 비용 */}
                   <div className="space-y-2">
@@ -402,7 +402,7 @@ export default function PortfolioDetailPage() {
                 </div>
 
                 {/* 위치 정보 */}
-                {portfolio.location && (
+                {portfolio.location ? (
                   <div className="pt-4 border-t border-gray-700/50">
                     <div className="flex items-start space-x-3">
                       <MapPin className="w-5 h-5 text-gray-400 mt-1" />
@@ -412,7 +412,7 @@ export default function PortfolioDetailPage() {
                       </div>
                     </div>
                   </div>
-                )}
+                ) : null}
               </CardContent>
             </Card>
           </div>
@@ -431,7 +431,7 @@ export default function PortfolioDetailPage() {
                       <h3 className="text-lg font-semibold text-white">
                         {portfolio.contractor?.businessName || '시공업체'}
                       </h3>
-                      {portfolio.contractor?.averageRating && (
+                      {portfolio.contractor?.averageRating ? (
                         <div className="flex items-center space-x-1">
                           <Star className="w-4 h-4 text-yellow-400 fill-current" />
                           <span className="text-yellow-400 font-medium">
@@ -441,19 +441,19 @@ export default function PortfolioDetailPage() {
                             ({portfolio.contractor.totalReviews}개 리뷰)
                           </span>
                         </div>
-                      )}
+                      ) : null}
                     </div>
                   </div>
 
                   {/* 인증 뱃지 */}
-                  {portfolio.contractor?.isVerified && (
+                  {portfolio.contractor?.isVerified ? (
                     <div className="flex flex-wrap gap-2 mb-6">
                       <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
                         <CheckCircle className="w-3 h-3 mr-1" />
                         인증업체
                       </Badge>
                     </div>
-                  )}
+                  ) : null}
 
                   {/* 연락하기 버튼 */}
                   <div className="space-y-3">
@@ -471,14 +471,14 @@ export default function PortfolioDetailPage() {
                   </div>
 
                   {/* 응답 시간 */}
-                  {portfolio.contractor?.responseTimeHours && (
+                  {portfolio.contractor?.responseTimeHours ? (
                     <div className="mt-4 pt-4 border-t border-gray-700/50">
                       <div className="flex items-center text-sm text-gray-400">
                         <TrendingUp className="w-4 h-4 mr-2" />
                         평균 {portfolio.contractor.responseTimeHours}시간 내 응답
                       </div>
                     </div>
-                  )}
+                  ) : null}
                 </CardContent>
               </Card>
 
@@ -500,7 +500,7 @@ export default function PortfolioDetailPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-gray-400">이미지 수</span>
                     <span className="text-white font-medium">
-                      {portfolio.images?.length || 0}개
+                      {Array.isArray(portfolio.images) ? portfolio.images.length : 0}개
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
@@ -517,7 +517,7 @@ export default function PortfolioDetailPage() {
       </div>
 
       {/* 이미지 갤러리 모달 */}
-      {isGalleryOpen && portfolio.images && (
+      {isGalleryOpen && portfolio.images && Array.isArray(portfolio.images) ? (
         <div className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center">
           <div className="relative w-full h-full flex items-center justify-center p-4">
             {/* 닫기 버튼 */}
@@ -531,13 +531,13 @@ export default function PortfolioDetailPage() {
             {/* 이미지 */}
             <div className="relative max-w-5xl max-h-full">
               <img
-                src={portfolio.images[selectedImageIndex]}
+                src={(portfolio.images as string[])[selectedImageIndex]}
                 alt={`${portfolio.title} - 이미지 ${selectedImageIndex + 1}`}
                 className="max-w-full max-h-full object-contain"
               />
 
               {/* 네비게이션 버튼 */}
-              {portfolio.images.length > 1 && (
+              {Array.isArray(portfolio.images) && portfolio.images.length > 1 ? (
                 <>
                   <button
                     onClick={() => navigateImage('prev')}
@@ -552,18 +552,18 @@ export default function PortfolioDetailPage() {
                     <ChevronRight className="w-6 h-6 text-white" />
                   </button>
                 </>
-              )}
+              ) : null}
 
               {/* 이미지 카운터 */}
               <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/70 rounded-lg px-4 py-2">
                 <span className="text-white font-medium">
-                  {selectedImageIndex + 1} / {portfolio.images.length}
+                  {selectedImageIndex + 1} / {Array.isArray(portfolio.images) ? portfolio.images.length : 0}
                 </span>
               </div>
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

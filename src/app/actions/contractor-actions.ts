@@ -66,7 +66,7 @@ export async function registerContractorAction(data: ContractorInput) {
     console.log('🔐 registerContractorAction 시작')
     
     // 1. 인증 확인 - 여러 방법 시도
-    const authResult = auth()
+    const authResult = await auth()
     console.log('🔑 auth() 결과:', authResult)
     
     let userId = authResult?.userId
@@ -77,7 +77,7 @@ export async function registerContractorAction(data: ContractorInput) {
       console.log('🔄 currentUser() 시도 중...')
       const user = await currentUser()
       console.log('👤 currentUser() 결과:', user)
-      userId = user?.id
+      userId = user?.id || null
       console.log('👤 currentUser()에서 받은 userId:', userId)
     }
     
@@ -140,7 +140,7 @@ export async function updateContractorAction(data: Partial<ContractorInput>) {
     console.log('🔐 updateContractorAction 시작')
     
     // 1. 인증 확인 - 여러 방법 시도
-    const authResult = auth()
+    const authResult = await auth()
     console.log('🔑 auth() 결과:', authResult)
     
     let userId = authResult?.userId
@@ -151,7 +151,7 @@ export async function updateContractorAction(data: Partial<ContractorInput>) {
       console.log('🔄 currentUser() 시도 중...')
       const user = await currentUser()
       console.log('👤 currentUser() 결과:', user)
-      userId = user?.id
+      userId = user?.id || null
       console.log('👤 currentUser()에서 받은 userId:', userId)
     }
     
@@ -228,7 +228,7 @@ export async function getCurrentContractorAction() {
     console.log('🔐 getCurrentContractorAction 시작')
     
     // 1. 인증 확인 - 여러 방법 시도
-    const authResult = auth()
+    const authResult = await auth()
     console.log('🔑 auth() 결과:', authResult)
     
     let userId = authResult?.userId
@@ -239,7 +239,7 @@ export async function getCurrentContractorAction() {
       console.log('🔄 currentUser() 시도 중...')
       const user = await currentUser()
       console.log('👤 currentUser() 결과:', user)
-      userId = user?.id
+      userId = user?.id || null
       console.log('👤 currentUser()에서 받은 userId:', userId)
     }
     
@@ -285,7 +285,7 @@ export async function checkContractorExistsAction() {
     console.log('🔐 checkContractorExistsAction 시작')
     
     // 1. 인증 확인 - 여러 방법 시도
-    const authResult = auth()
+    const authResult = await auth()
     console.log('🔑 auth() 결과:', authResult)
     
     let userId = authResult?.userId
@@ -296,7 +296,7 @@ export async function checkContractorExistsAction() {
       console.log('🔄 currentUser() 시도 중...')
       const user = await currentUser()
       console.log('👤 currentUser() 결과:', user)
-      userId = user?.id
+      userId = user?.id || null
       console.log('👤 currentUser()에서 받은 userId:', userId)
     }
     
