@@ -334,6 +334,12 @@ function ContractorRegisterContent() {
           description: "로그인 후 다시 시도해주세요.",
           duration: 4000,
         });
+      } else if (errorMessage.includes('입력 정보를 확인해주세요')) {
+        // 유효성 검증 에러인 경우
+        toast.error("입력 정보를 확인해주세요", {
+          description: errorMessage.replace('입력 정보를 확인해주세요: ', ''),
+          duration: 5000,
+        });
       } else {
         toast.error(errorMessage, {
           description: "문제가 지속되면 고객센터에 문의해주세요.",
@@ -455,15 +461,27 @@ function ContractorRegisterContent() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description" className="text-gray-300">업체 소개 *</Label>
+                <Label htmlFor="description" className="text-gray-300">
+                  업체 소개 * 
+                  <span className={`ml-2 text-sm ${formData.description.length < 10 ? 'text-red-400' : 'text-green-400'}`}>
+                    ({formData.description.length}/10자 이상)
+                  </span>
+                </Label>
                 <Textarea
                   id="description"
                   value={formData.description}
                   onChange={(e) => handleInputChange('description', e.target.value)}
                   placeholder="결로,곰팡이 방지단열시공, 쾌적하고 새로운 집으로 만들어드립니다..."
-                  className="bg-gray-800/50 border-gray-600 text-white min-h-[120px]"
+                  className={`bg-gray-800/50 border-gray-600 text-white min-h-[120px] ${
+                    formData.description.length > 0 && formData.description.length < 10 
+                      ? 'border-red-500 focus:border-red-500' 
+                      : 'border-gray-600'
+                  }`}
                   required
                 />
+                {formData.description.length > 0 && formData.description.length < 10 && (
+                  <p className="text-xs text-red-400">업체 소개는 최소 10자 이상 입력해주세요.</p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -741,7 +759,7 @@ function ContractorRegisterContent() {
           <div className="flex justify-center pt-6">
             <Button
               type="submit"
-              disabled={isSubmitting || !formData.businessName || !formData.description || !formData.location || !formData.phone}
+              disabled={isSubmitting || !formData.businessName || !formData.description || formData.description.length < 10 || !formData.location || !formData.phone}
               className="w-full max-w-md bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 rounded-lg font-medium shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (

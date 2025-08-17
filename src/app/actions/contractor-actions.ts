@@ -87,7 +87,12 @@ export async function registerContractorAction(data: ContractorInput) {
     }
 
     // 2. 데이터 검증
-    const validatedData = ContractorSchema.parse(data)
+    const validationResult = ContractorSchema.safeParse(data)
+    if (!validationResult.success) {
+      const errorMessages = validationResult.error.errors.map(err => err.message).join(', ')
+      throw new Error(`입력 정보를 확인해주세요: ${errorMessages}`)
+    }
+    const validatedData = validationResult.data
 
     // 3. 중복 확인
     const exists = await checkContractorExists(userId)
@@ -178,7 +183,16 @@ export async function updateContractorAction(data: Partial<ContractorInput>) {
 
     console.log('✅ 데이터 검증 시작')
     // 3. 데이터 검증 (부분 검증)
-    const validatedData = ContractorSchema.partial().parse(data)
+    const validationResult = ContractorSchema.partial().safeParse(data)
+    if (!validationResult.success) {
+      const errorMessages = validationResult.error.errors.map(err => err.message).join(', ')
+      console.log('❌ 데이터 검증 실패:', errorMessages)
+      return {
+        success: false,
+        error: `입력 정보를 확인해주세요: ${errorMessages}`
+      }
+    }
+    const validatedData = validationResult.data
     console.log('📋 검증된 데이터:', validatedData)
 
     console.log('💾 업체 정보 수정 시작')
