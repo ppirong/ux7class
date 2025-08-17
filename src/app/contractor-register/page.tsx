@@ -79,7 +79,7 @@ function ContractorRegisterContent() {
   });
 
   // 현재 선택된 탭 상태 관리
-  const [currentTab, setCurrentTab] = useState("고수정보");
+  const [currentTab, setCurrentTab] = useState("업체정보");
   
   // 데이터 로딩 완료 상태
   const [isDataLoaded, setIsDataLoaded] = useState(false);
@@ -416,13 +416,13 @@ function ContractorRegisterContent() {
             handleTabClick(value);
           }} className="w-full">
             <TabsList className="grid w-full grid-cols-4 bg-gray-800/50 border border-gray-700">
-              <TabsTrigger value="고수정보" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">고수 정보</TabsTrigger>
+              <TabsTrigger value="업체정보" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">업체 정보</TabsTrigger>
               <TabsTrigger value="포트폴리오" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">포트폴리오</TabsTrigger>
               <TabsTrigger value="사진동영상" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">사진/동영상</TabsTrigger>
               <TabsTrigger value="질문답변" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">질문답변</TabsTrigger>
             </TabsList>
               
-              <TabsContent value="고수정보" className="space-y-8 mt-8">
+              <TabsContent value="업체정보" className="space-y-8 mt-8">
                 {/* 기본 정보 */}
           <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
             <CardHeader>

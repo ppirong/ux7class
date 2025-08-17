@@ -33,7 +33,7 @@ export function useNavigationHistory({ pageName, enableTabTracking = false }: Us
   }, [pageName, pathname, searchParams, enableTabTracking]);
 
   /**
-   * 탭 클릭 핸들러
+   * 탭 클릭 핸들러 (스크롤 위치 보존)
    */
   const handleTabClick = useCallback((tabName: string) => {
     const newSearchParams = new URLSearchParams(searchParams.toString());
@@ -44,9 +44,12 @@ export function useNavigationHistory({ pageName, enableTabTracking = false }: Us
     // 히스토리에 로깅
     navigationHistory.logTabClick(pageName, tabName, fullPath, queryParams);
     
-    // URL 업데이트
-    router.replace(fullPath);
-  }, [pageName, pathname, searchParams, router]);
+    // URL 업데이트 (스크롤 위치 보존을 위해 window.history.replaceState 사용)
+    // router.replace 대신 직접 browser history API 사용
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(window.history.state, '', fullPath);
+    }
+  }, [pageName, pathname, searchParams]);
 
   /**
    * 이전 페이지로 돌아가기

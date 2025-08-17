@@ -188,7 +188,7 @@ function ContractorProfileContent() {
     loadContractorData();
   }, [user, isLoaded, router]);
 
-  const tabs = ["고수 정보", "포트폴리오", "사진/동영상", "리뷰 69", "질문답변"];
+  const tabs = ["업체 정보", "포트폴리오", "사진/동영상", "리뷰 69", "질문답변"];
 
   // 로딩 상태 표시
   if (!isLoaded || isLoading) {
@@ -441,14 +441,14 @@ function ContractorProfileContent() {
             </div>
 
             {/* Tab Content */}
-            {activeTab === "고수 정보" && (
+            {activeTab === "업체 정보" && (
               <div className="space-y-8">
                 {/* Professional Info */}
                 <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
                   <CardHeader>
                     <CardTitle className="text-xl text-white flex items-center">
                       <User className="w-5 h-5 mr-2 text-blue-400" />
-                      고수 정보
+                      업체 정보
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">

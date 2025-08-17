@@ -113,6 +113,31 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
     enableTabTracking: true,
   });
 
+  // 탭 클릭 시 스크롤 위치 보존을 위한 핸들러
+  const handleTabClickWithScrollPreservation = useCallback((tab: string) => {
+    // 현재 스크롤 위치 저장
+    const scrollY = window.scrollY;
+    
+    // 탭 변경
+    setActiveTab(tab);
+    
+    // URL 업데이트 (스크롤 방지를 위해 shallow routing 사용)
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set('tab', tab);
+    const newUrl = `${window.location.pathname}?${newSearchParams.toString()}`;
+    
+    // 스크롤 위치 유지하면서 URL 업데이트
+    window.history.replaceState(window.history.state, '', newUrl);
+    
+    // 네비게이션 히스토리 로깅
+    handleTabClick(tab);
+    
+    // 스크롤 위치 복원 (Next.js의 자동 스크롤 방지)
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollY);
+    });
+  }, [searchParams, setActiveTab, handleTabClick]);
+
   // 개발 환경에서 네비게이션 히스토리 디버그
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
@@ -187,7 +212,7 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
     loadMediaFiles();
   }, [loadMediaFiles]);
 
-  const tabs = ["고수 정보", "포트폴리오", "사진/동영상", "리뷰 69", "질문답변"];
+  const tabs = ["업체 정보", "포트폴리오", "사진/동영상", "리뷰 69", "질문답변"];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white">
@@ -371,10 +396,7 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
                     {tabs.map((tab) => (
                       <button
                         key={tab}
-                        onClick={() => {
-                          setActiveTab(tab);
-                          handleTabClick(tab);
-                        }}
+                        onClick={() => handleTabClickWithScrollPreservation(tab)}
                         className={`px-6 py-4 whitespace-nowrap font-medium transition-all duration-200 border-b-2 ${
                           activeTab === tab
                             ? "border-blue-500 text-blue-400 bg-blue-500/10"
@@ -390,14 +412,14 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
             </div>
 
             {/* Tab Content */}
-            {activeTab === "고수 정보" && (
+            {activeTab === "업체 정보" && (
               <div className="space-y-8">
                 {/* Professional Info */}
                 <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
                   <CardHeader>
                     <CardTitle className="text-xl text-white flex items-center">
                       <User className="w-5 h-5 mr-2 text-blue-400" />
-                      고수 정보
+                      업체 정보
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
