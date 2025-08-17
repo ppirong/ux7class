@@ -3,8 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { db } from '@/db';
 import { portfolios, contractors } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
+import { put } from '@vercel/blob';
 
 // 포트폴리오 목록 조회 (GET)
 export async function GET() {
@@ -119,18 +118,16 @@ export async function POST(request: NextRequest) {
 
     if (representativeImage) {
       try {
-        // 업로드 디렉토리 확인/생성
-        const uploadDir = join(process.cwd(), 'public', 'uploads', 'portfolios');
-        await mkdir(uploadDir, { recursive: true });
-
-        // 대표 이미지 저장
-        const repImageBuffer = await representativeImage.arrayBuffer();
+        // 대표 이미지를 Blob Storage에 업로드
         const repImageExtension = representativeImage.name.split('.').pop();
-        const repImageFilename = `rep_${Date.now()}_${Math.random().toString(36).substring(7)}.${repImageExtension}`;
-        const repImagePath = join(uploadDir, repImageFilename);
+        const repImageFilename = `portfolios/rep_${Date.now()}_${Math.random().toString(36).substring(7)}.${repImageExtension}`;
         
-        await writeFile(repImagePath, Buffer.from(repImageBuffer));
-        imageUrls.push(`/uploads/portfolios/${repImageFilename}`);
+        const blob = await put(repImageFilename, representativeImage, {
+          access: 'public',
+          contentType: representativeImage.type,
+        });
+        
+        imageUrls.push(blob.url);
       } catch (fileError) {
         console.error('대표 이미지 업로드 오류:', fileError);
         return NextResponse.json({ error: '대표 이미지 업로드에 실패했습니다.' }, { status: 500 });
@@ -144,16 +141,16 @@ export async function POST(request: NextRequest) {
       const detailImage = formData.get(key) as File;
       if (detailImage) {
         try {
-          const uploadDir = join(process.cwd(), 'public', 'uploads', 'portfolios');
-          await mkdir(uploadDir, { recursive: true });
-          
-          const detailImageBuffer = await detailImage.arrayBuffer();
+          // 상세 이미지를 Blob Storage에 업로드
           const detailImageExtension = detailImage.name.split('.').pop();
-          const detailImageFilename = `detail_${Date.now()}_${Math.random().toString(36).substring(7)}.${detailImageExtension}`;
-          const detailImagePath = join(uploadDir, detailImageFilename);
+          const detailImageFilename = `portfolios/detail_${Date.now()}_${Math.random().toString(36).substring(7)}.${detailImageExtension}`;
           
-          await writeFile(detailImagePath, Buffer.from(detailImageBuffer));
-          imageUrls.push(`/uploads/portfolios/${detailImageFilename}`);
+          const blob = await put(detailImageFilename, detailImage, {
+            access: 'public',
+            contentType: detailImage.type,
+          });
+          
+          imageUrls.push(blob.url);
         } catch (fileError) {
           console.error('상세 이미지 업로드 오류:', fileError);
           return NextResponse.json({ error: '상세 이미지 업로드에 실패했습니다.' }, { status: 500 });

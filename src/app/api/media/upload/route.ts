@@ -3,8 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db";
 import { contractors, mediaFiles } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { writeFile, mkdir } from "fs/promises";
-import { join } from "path";
+import { put } from "@vercel/blob";
 import { v4 as uuidv4 } from "uuid";
 
 export async function POST(request: NextRequest) {
@@ -61,24 +60,11 @@ export async function POST(request: NextRequest) {
     const fileExtension = file.name.split('.').pop() || '';
     const uniqueFileName = `${uuidv4()}.${fileExtension}`;
 
-    // 업로드 디렉토리 경로
-    const uploadDir = join(process.cwd(), 'public', 'uploads');
-    
-    // 디렉토리가 없으면 생성
-    try {
-      await mkdir(uploadDir, { recursive: true });
-    } catch {
-      // 디렉토리가 이미 존재하는 경우 무시
-    }
-
-    // 파일 저장 경로
-    const filePath = join(uploadDir, uniqueFileName);
-    const relativePath = `/uploads/${uniqueFileName}`;
-
-    // 파일을 서버에 저장
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    await writeFile(filePath, buffer);
+    // Blob Storage에 파일 업로드
+    const blob = await put(uniqueFileName, file, {
+      access: 'public',
+      contentType: file.type,
+    });
 
     // 데이터베이스에 파일 정보 저장
     const [savedFile] = await db
@@ -87,7 +73,7 @@ export async function POST(request: NextRequest) {
         contractorId,
         originalFileName: file.name,
         fileName: uniqueFileName,
-        filePath: relativePath,
+        filePath: blob.url, // Blob Storage URL 저장
         fileSize: file.size,
         mimeType: file.type,
         type: fileType,
