@@ -39,10 +39,11 @@ export interface Portfolio {
 
 interface PortfolioTabProps {
   contractorId?: number;
+  portfolios?: Portfolio[]; // 이미 가져온 포트폴리오 데이터 (contractor-profile에서 사용)
   isEditMode?: boolean; // true: contractor-register edit 모드 (수정/삭제 버튼), false: contractor-profile 탭 (상세보기 버튼)
 }
 
-export default function PortfolioTab({ isEditMode = false }: PortfolioTabProps) {
+export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = false }: PortfolioTabProps) {
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingPortfolioId, setEditingPortfolioId] = useState<number | null>(null);
@@ -70,8 +71,15 @@ export default function PortfolioTab({ isEditMode = false }: PortfolioTabProps) 
   };
 
   useEffect(() => {
-    fetchPortfolios();
-  }, []);
+    // 이미 포트폴리오 데이터가 prop으로 전달된 경우 (contractor-profile에서 사용)
+    if (propPortfolios && !isEditMode) {
+      setPortfolios(propPortfolios);
+      setIsLoading(false);
+    } else {
+      // 편집 모드이거나 prop으로 데이터가 없는 경우 API 호출
+      fetchPortfolios();
+    }
+  }, [propPortfolios, isEditMode]);
 
   // 새 포트폴리오 추가 페이지로 이동
   const handleAddPortfolio = () => {

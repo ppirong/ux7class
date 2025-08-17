@@ -96,7 +96,7 @@ interface ContractorProfileProps {
   initialTab?: string;
 }
 
-export default function ContractorProfile({ contractor, initialTab = "질문답변" }: ContractorProfileProps) {
+export default function ContractorProfile({ contractor, portfolios, initialTab = "질문답변" }: ContractorProfileProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -483,7 +483,7 @@ export default function ContractorProfile({ contractor, initialTab = "질문답�
             )}
 
             {activeTab === "포트폴리오" && (
-              <PortfolioTab contractorId={contractor.id} isEditMode={false} />
+              <PortfolioTab contractorId={contractor.id} portfolios={portfolios} isEditMode={false} />
             )}
 
             {activeTab === "사진/동영상" && (
