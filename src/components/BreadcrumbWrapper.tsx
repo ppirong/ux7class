@@ -4,6 +4,7 @@ import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import Breadcrumb from "./Breadcrumb";
 import { BreadcrumbItem } from "@/lib/breadcrumb-items";
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 interface BreadcrumbWrapperProps {
   pageName: string;
@@ -26,7 +27,13 @@ export default function BreadcrumbWrapper({
     breadcrumbItem 
   });
 
-  const breadcrumbItems = getBreadcrumbPath();
+  const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
+
+  // 브레드크럼 경로 업데이트
+  useEffect(() => {
+    const items = getBreadcrumbPath();
+    setBreadcrumbItems(items);
+  }, [getBreadcrumbPath, breadcrumbItem]);
 
   return (
     <div className={cn("space-y-4", className)}>

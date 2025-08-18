@@ -176,9 +176,10 @@ class NavigationHistoryManager {
   /**
    * 특정 페이지로 돌아가기 경로 생성
    * @param targetPageName 대상 페이지 이름
+   * @param preferredTab 선호하는 탭 (선택사항)
    * @returns 복원할 경로
    */
-  getReturnPath(targetPageName: string): string | null {
+  getReturnPath(targetPageName: string, preferredTab?: string): string | null {
     const entry = this.history.find(h => h.pageName === targetPageName);
     
     if (entry) {
@@ -186,13 +187,21 @@ class NavigationHistoryManager {
       return entry.fullPath;
     }
 
-    // 기본 경로 반환
+    // 기본 경로 반환 (preferredTab이 있으면 포함)
     const defaultPaths: Record<string, string> = {
       'contractor-profile': '/contractor-profile',
       'contractor-register': '/contractor-register?mode=edit',
     };
 
-    const defaultPath = defaultPaths[targetPageName];
+    let defaultPath = defaultPaths[targetPageName];
+    
+    // preferredTab이 있고 contractor-register인 경우 탭 정보 추가
+    if (preferredTab && targetPageName === 'contractor-register') {
+      const url = new URL(defaultPath, 'http://localhost'); // 임시 base URL
+      url.searchParams.set('tab', preferredTab);
+      defaultPath = url.pathname + url.search;
+    }
+
     console.log(`${targetPageName} 히스토리 없음, 기본 경로 사용:`, defaultPath);
     return defaultPath || null;
   }

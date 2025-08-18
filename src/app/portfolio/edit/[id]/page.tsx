@@ -383,15 +383,16 @@ export default function EditPortfolioPage() {
 
       // 성공 시 이전 페이지로 이동 (히스토리 복원)
       const contractorProfilePath = getReturnPath('contractor-profile');
-      const contractorRegisterPath = getReturnPath('contractor-register');
+      const contractorRegisterPath = getReturnPath('contractor-register', '포트폴리오');
       
-      if (contractorProfilePath) {
-        router.push(contractorProfilePath);
-      } else if (contractorRegisterPath) {
+      if (contractorRegisterPath) {
+        // contractor-register 페이지의 포트폴리오 탭으로 우선 이동
         router.push(contractorRegisterPath);
+      } else if (contractorProfilePath) {
+        router.push(contractorProfilePath);
       } else {
-        // 기본값으로 contractor-profile 포트폴리오 탭으로 이동
-        router.push('/contractor-profile?tab=포트폴리오');
+        // 기본값으로 contractor-register 포트폴리오 탭으로 이동
+        router.push('/contractor-register?mode=edit&tab=포트폴리오');
       }
 
     } catch (error) {
@@ -407,16 +408,17 @@ export default function EditPortfolioPage() {
 
   const handleBack = () => {
     // 히스토리를 확인하여 이전 페이지로 돌아가기
+    const contractorRegisterPath = getReturnPath('contractor-register', '포트폴리오');
     const contractorProfilePath = getReturnPath('contractor-profile');
-    const contractorRegisterPath = getReturnPath('contractor-register');
     
-    if (contractorProfilePath) {
-      router.push(contractorProfilePath);
-    } else if (contractorRegisterPath) {
+    if (contractorRegisterPath) {
+      // contractor-register 페이지의 포트폴리오 탭으로 우선 이동
       router.push(contractorRegisterPath);
+    } else if (contractorProfilePath) {
+      router.push(contractorProfilePath);
     } else {
-      // 기본값으로 contractor-profile 포트폴리오 탭으로 이동
-      router.push('/contractor-profile?tab=포트폴리오');
+      // 기본값으로 contractor-register 포트폴리오 탭으로 이동
+      router.push('/contractor-register?mode=edit&tab=포트폴리오');
     }
   };
 

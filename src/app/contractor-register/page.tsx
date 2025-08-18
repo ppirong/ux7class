@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import MediaUploadTab, { MediaFile, SavedMediaFile } from "@/components/MediaUploadTab";
 import PortfolioTab from "@/components/PortfolioTab";
+import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 
 function ContractorRegisterContent() {
   const router = useRouter();
@@ -74,9 +75,16 @@ function ContractorRegisterContent() {
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
-  // 네비게이션 히스토리 관리 (탭 트래킹만 사용)
+  // 네비게이션 히스토리 관리
+  const { handleTabClick: handleTabClickHistory, updateBreadcrumbItem } = useNavigationHistory({
+    pageName: 'contractor-register',
+    enableTabTracking: true,
+    breadcrumbItem: defaultBreadcrumbItems.contractorRegister(isEditMode ? "edit" : undefined),
+  });
+
   const handleTabClick = (tabName: string) => {
-    // 탭 변경시 URL 업데이트 (필요시 구현)
+    // 네비게이션 히스토리에 탭 클릭 로깅
+    handleTabClickHistory(tabName);
     console.log('Tab changed:', tabName);
   };
 
@@ -206,6 +214,22 @@ function ContractorRegisterContent() {
       setIsCheckingRegistration(false);
     }
   }, [isDataLoaded]);
+
+  // isEditMode가 변경될 때마다 브레드크럼 아이템 업데이트
+  useEffect(() => {
+    const breadcrumbItem = defaultBreadcrumbItems.contractorRegister(isEditMode ? "edit" : undefined);
+    updateBreadcrumbItem(breadcrumbItem);
+    console.log('브레드크럼 아이템 업데이트:', { isEditMode, breadcrumbItem });
+  }, [isEditMode, updateBreadcrumbItem]);
+
+  // URL 파라미터가 변경될 때도 브레드크럼 업데이트
+  useEffect(() => {
+    const mode = searchParams.get('mode');
+    const isEdit = mode === 'edit';
+    const breadcrumbItem = defaultBreadcrumbItems.contractorRegister(isEdit ? "edit" : undefined);
+    updateBreadcrumbItem(breadcrumbItem);
+    console.log('URL 파라미터 변경에 따른 브레드크럼 업데이트:', { mode, isEdit, breadcrumbItem });
+  }, [searchParams, updateBreadcrumbItem]);
 
   // 기존 미디어 파일 로드
   const loadExistingMediaFiles = async () => {
@@ -391,6 +415,7 @@ function ContractorRegisterContent() {
       <BreadcrumbWrapper 
         pageName="contractor-register"
         breadcrumbItem={defaultBreadcrumbItems.contractorRegister(isEditMode ? "edit" : undefined)}
+        key={`breadcrumb-${isEditMode ? 'edit' : 'create'}-${searchParams.get('mode')}`}
       />
 
       <div className="max-w-4xl mx-auto px-6 py-8">

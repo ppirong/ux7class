@@ -98,8 +98,8 @@ export function useNavigationHistory({ pageName, enableTabTracking = false, brea
   /**
    * 특정 페이지의 반환 경로 가져오기
    */
-  const getReturnPath = useCallback((targetPageName: string) => {
-    return navigationHistory.getReturnPath(targetPageName);
+  const getReturnPath = useCallback((targetPageName: string, preferredTab?: string) => {
+    return navigationHistory.getReturnPath(targetPageName, preferredTab);
   }, []);
 
   /**

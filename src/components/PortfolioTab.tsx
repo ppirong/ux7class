@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  PlusCircle,
   Eye,
   Calendar,
   MapPin,
@@ -81,18 +80,35 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
     }
   }, [propPortfolios, isEditMode]);
 
-  // 새 포트폴리오 추가 페이지로 이동
-  const handleAddPortfolio = () => {
-    router.push('/portfolio/create');
+
+
+  // 포트폴리오 삭제 확인 (토스트 액션 사용)
+  const handleDeletePortfolio = (portfolioId: number, portfolioTitle: string) => {
+    // 토스트 액션을 통한 삭제 확인
+    toast("⚠️ 포트폴리오 삭제 확인", {
+      description: `"${portfolioTitle}"을(를) 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`,
+      duration: 10000,
+      action: {
+        label: "삭제하기",
+        onClick: () => executeDeletePortfolio(portfolioId)
+      },
+      cancel: {
+        label: "취소",
+        onClick: () => {
+          toast("삭제가 취소되었습니다.", {
+            duration: 2000,
+          });
+        }
+      },
+    });
   };
 
-  // 포트폴리오 삭제
-  const handleDeletePortfolio = async (portfolioId: number) => {
-    // 삭제 확인을 위한 토스트 알림 사용
-    const confirmed = window.confirm('정말로 이 포트폴리오를 삭제하시겠습니까?');
-    if (!confirmed) {
-      return;
-    }
+  // 실제 포트폴리오 삭제 실행
+  const executeDeletePortfolio = async (portfolioId: number) => {
+    // 삭제 진행 중 토스트 표시
+    const loadingToastId = toast.loading("포트폴리오를 삭제하는 중...", {
+      description: "잠시만 기다려주세요.",
+    });
 
     try {
       const response = await fetch(`/api/portfolio/${portfolioId}`, {
@@ -103,16 +119,24 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
         throw new Error('포트폴리오 삭제에 실패했습니다.');
       }
 
-      toast.success("포트폴리오가 삭제되었습니다.", {
+      // 로딩 토스트 해제
+      toast.dismiss(loadingToastId);
+
+      // 성공 토스트 표시
+      toast.success("✅ 포트폴리오가 삭제되었습니다", {
+        description: "포트폴리오가 성공적으로 삭제되었습니다.",
         duration: 3000,
       });
 
       // 목록 새로고침
       fetchPortfolios();
     } catch (error) {
+      // 로딩 토스트 해제
+      toast.dismiss(loadingToastId);
+      
       console.error('포트폴리오 삭제 오류:', error);
-      toast.error("포트폴리오 삭제에 실패했습니다.", {
-        description: "잠시 후 다시 시도해주세요.",
+      toast.error("❌ 포트폴리오 삭제에 실패했습니다", {
+        description: "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
         duration: 4000,
       });
     }
@@ -161,7 +185,7 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
         <div className="space-y-4">
           <h2 className="text-2xl font-bold text-gray-200">등록된 포트폴리오</h2>
           <p className="text-gray-400 text-base leading-relaxed">
-            포트폴리오를 관리하고 새로운 포트폴리오를 추가할 수 있습니다.
+            시공업체가 등록한 포트폴리오를 확인해보세요.
           </p>
         </div>
 
@@ -188,30 +212,12 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
       <div className="space-y-4">
         <h2 className="text-2xl font-bold text-gray-200">등록된 포트폴리오</h2>
         <p className="text-gray-400 text-base leading-relaxed">
-          포트폴리오를 관리하고 새로운 포트폴리오를 추가할 수 있습니다.
+          시공업체가 등록한 포트폴리오를 확인해보세요.
         </p>
       </div>
 
       {/* 포트폴리오 그리드 */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {/* 새 포트폴리오 추가 버튼 */}
-        <Card 
-          className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 border-dashed hover:border-purple-500/50 cursor-pointer transition-all duration-200 hover:shadow-lg"
-          onClick={handleAddPortfolio}
-        >
-          <CardContent className="p-8 flex flex-col items-center justify-center text-center space-y-4 min-h-[280px]">
-            <div className="w-16 h-16 bg-purple-600/20 rounded-full flex items-center justify-center">
-              <PlusCircle className="w-8 h-8 text-purple-400" />
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-white">새 포트폴리오 추가</h3>
-              <p className="text-gray-400 text-sm">
-                새로운 작업 포트폴리오를<br />등록해보세요
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* 등록된 포트폴리오 목록 */}
         {portfolios.map((portfolio) => (
           <Card key={portfolio.id} className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl hover:shadow-2xl transition-all duration-200 overflow-hidden">
@@ -285,10 +291,12 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
                   {/* 상세보기 버튼 - 편집 모드가 아닐 때만 표시 (contractor-profile?tab=포트폴리오) */}
                   {!isEditMode && (
                     <Button
+                      type="button"
                       size="sm"
                       variant="outline"
                       className="h-8 px-3 text-purple-400 border-purple-500/30 hover:bg-purple-500/10 hover:border-purple-400 hover:text-purple-300 transition-all duration-200 flex-1"
                       onClick={(e) => {
+                        e.preventDefault();
                         e.stopPropagation();
                         router.push(`/portfolio/detail/${portfolio.id}`);
                       }}
@@ -304,11 +312,13 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
                     <>
                       {/* 수정 버튼 - 새로운 디자인과 기능 (로딩 상태 포함) */}
                       <Button
+                        type="button"
                         size="sm"
                         variant="outline"
                         disabled={editingPortfolioId === portfolio.id}
                         className="h-8 px-3 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:border-blue-400 hover:text-blue-300 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed flex-1"
                         onClick={(e) => {
+                          e.preventDefault();
                           e.stopPropagation();
                           handleEditPortfolio(portfolio.id);
                         }}
@@ -326,18 +336,20 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
                           </>
                         )}
                       </Button>
-                      {/* 삭제 버튼 */}
+                      {/* 삭제 버튼 - 개선된 위험도 표시 */}
                       <Button
+                        type="button"
                         size="sm"
                         variant="outline"
-                        className="h-8 px-3 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:border-red-400 hover:text-red-300 transition-all duration-200"
+                        className="h-8 px-3 text-red-400 border-red-500/30 hover:bg-red-500/20 hover:border-red-400 hover:text-red-300 hover:shadow-md transition-all duration-200 group"
                         onClick={(e) => {
+                          e.preventDefault();
                           e.stopPropagation();
-                          handleDeletePortfolio(portfolio.id);
+                          handleDeletePortfolio(portfolio.id, portfolio.title);
                         }}
-                        title="포트폴리오 삭제하기"
+                        title="포트폴리오 삭제하기 (복구 불가능)"
                       >
-                        <Trash2 className="w-3 h-3 mr-1" />
+                        <Trash2 className="w-3 h-3 mr-1 group-hover:animate-pulse" />
                         삭제
                       </Button>
                     </>
@@ -353,18 +365,12 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
       {portfolios.length === 0 && !isLoading && (
         <div className="text-center py-16 space-y-4">
           <div className="w-20 h-20 bg-gray-700/50 rounded-full flex items-center justify-center mx-auto">
-            <PlusCircle className="w-10 h-10 text-gray-500" />
+            <Eye className="w-10 h-10 text-gray-500" />
           </div>
           <div className="space-y-2">
             <h3 className="text-xl font-semibold text-gray-300">등록된 포트폴리오가 없습니다</h3>
-            <p className="text-gray-500">첫 번째 포트폴리오를 등록해보세요.</p>
+            <p className="text-gray-500">아직 등록된 포트폴리오가 없습니다.</p>
           </div>
-          <Button
-            onClick={handleAddPortfolio}
-            className="bg-[#320ba5] hover:bg-[#4a1aa8] text-white px-6 py-2 rounded-lg font-semibold"
-          >
-            포트폴리오 추가하기
-          </Button>
         </div>
       )}
     </div>
