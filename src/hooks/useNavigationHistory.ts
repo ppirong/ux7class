@@ -51,7 +51,7 @@ export function useNavigationHistory({ pageName, enableTabTracking = false, brea
     if (typeof window !== 'undefined') {
       window.history.replaceState(window.history.state, '', fullPath);
     }
-  }, [pageName, pathname, searchParams]);
+  }, [pageName, pathname, searchParams, breadcrumbItem]);
 
   /**
    * 이전 페이지로 돌아가기

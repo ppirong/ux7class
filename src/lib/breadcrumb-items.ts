@@ -8,7 +8,7 @@ export interface BreadcrumbItem {
   path: string;
   icon?: string;
   queryParams?: Record<string, string>;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   isClickable?: boolean;
 }
 
@@ -20,7 +20,7 @@ export function createBreadcrumbItem(
   options?: {
     icon?: string;
     queryParams?: Record<string, string>;
-    metadata?: Record<string, any>;
+    metadata?: Record<string, unknown>;
     isClickable?: boolean;
   }
 ): BreadcrumbItem {

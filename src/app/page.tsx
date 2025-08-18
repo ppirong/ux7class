@@ -21,10 +21,11 @@ export default async function Home() {
   const { contractors, featuredPortfolios } = await getHomePageData();
 
   return (
-    <BreadcrumbWrapper 
-      pageName="home" 
-      breadcrumbItem={defaultBreadcrumbItems.home()}
-    >
+    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e]" />}>
+      <BreadcrumbWrapper 
+        pageName="home" 
+        breadcrumbItem={defaultBreadcrumbItems.home()}
+      >
       <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e]">
       {/* Hero Section */}
       <HeroSection />
@@ -90,6 +91,7 @@ export default async function Home() {
         </div>
       </section>
       </div>
-    </BreadcrumbWrapper>
+      </BreadcrumbWrapper>
+    </Suspense>
   );
 }
