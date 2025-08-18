@@ -96,10 +96,9 @@ interface ContractorProfileProps {
   initialTab?: string;
 }
 
-export default function ContractorProfile({ contractor, portfolios, initialTab = "질문답변" }: ContractorProfileProps) {
+export default function ContractorProfile({ contractor, portfolios, initialTab = "업체 정보" }: ContractorProfileProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState(initialTab);
   const [likedReviews, setLikedReviews] = useState<Set<number>>(new Set());
   const [expandedAnswers, setExpandedAnswers] = useState<Set<number>>(new Set());
   const [mediaFiles, setMediaFiles] = useState<SavedMediaFile[]>([]);
@@ -108,10 +107,35 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
   const [galleryInitialIndex, setGalleryInitialIndex] = useState(0);
   
   // 네비게이션 히스토리 관리
-  const { handleTabClick, debugHistory } = useNavigationHistory({
+  const { handleTabClick, debugHistory, getLastTabState } = useNavigationHistory({
     pageName: 'contractor-profile',
     enableTabTracking: true,
   });
+
+  // 탭 상태 결정: URL > 네비게이션 히스토리 > 기본값 순서
+  const determineInitialTab = useCallback(() => {
+    // 1. URL 쿼리 파라미터에 탭이 있으면 우선 사용
+    const urlTab = searchParams.get('tab');
+    if (urlTab) {
+      return urlTab;
+    }
+    
+    // 2. initialTab이 기본값이 아니면 사용 (서버에서 전달된 탭)
+    if (initialTab !== "업체 정보") {
+      return initialTab;
+    }
+    
+    // 3. 네비게이션 히스토리에서 마지막 탭 상태 확인
+    const lastTabState = getLastTabState('contractor-profile');
+    if (lastTabState?.tabName) {
+      return lastTabState.tabName;
+    }
+    
+    // 4. 기본값 사용
+    return "업체 정보";
+  }, [initialTab, searchParams, getLastTabState]);
+
+  const [activeTab, setActiveTab] = useState(determineInitialTab());
 
   // 탭 클릭 시 스크롤 위치 보존을 위한 핸들러
   const handleTabClickWithScrollPreservation = useCallback((tab: string) => {
@@ -199,13 +223,11 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
     }
   }, [contractor.id]);
 
-  // URL 쿼리 파라미터에서 탭 설정
+  // URL 쿼리 파라미터 변경 시 탭 상태 업데이트
   useEffect(() => {
-    const tab = searchParams.get('tab');
-    if (tab) {
-      setActiveTab(tab);
-    }
-  }, [searchParams]);
+    const newTab = determineInitialTab();
+    setActiveTab(newTab);
+  }, [determineInitialTab]);
 
   // 미디어 파일 로드
   useEffect(() => {

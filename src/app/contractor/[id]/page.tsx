@@ -49,7 +49,7 @@ export default async function ContractorPage({ params, searchParams }: Contracto
         <ContractorProfile 
           contractor={contractor} 
           portfolios={portfolios}
-          initialTab={currentTab || "질문답변"}
+          initialTab={currentTab || "업체 정보"}
         />
       </div>
     </BreadcrumbWrapper>
