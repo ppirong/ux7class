@@ -5,13 +5,15 @@
 import { useCallback, useEffect } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import navigationHistory, { parseQueryParams } from '@/lib/navigationHistory';
+import { BreadcrumbItem } from '@/lib/breadcrumb-items';
 
 export interface UseNavigationHistoryOptions {
   pageName: string; // 현재 페이지 이름
   enableTabTracking?: boolean; // 탭 추적 활성화 여부
+  breadcrumbItem?: BreadcrumbItem; // 브레드크럼 정보
 }
 
-export function useNavigationHistory({ pageName, enableTabTracking = false }: UseNavigationHistoryOptions) {
+export function useNavigationHistory({ pageName, enableTabTracking = false, breadcrumbItem }: UseNavigationHistoryOptions) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -26,11 +28,11 @@ export function useNavigationHistory({ pageName, enableTabTracking = false }: Us
     // 탭이 있는 페이지의 경우 탭 클릭으로 로깅, 없는 페이지는 페이지 방문으로 로깅
     const currentTab = searchParams.get('tab');
     if (enableTabTracking && currentTab) {
-      navigationHistory.logTabClick(pageName, currentTab, fullPath, queryParams);
+      navigationHistory.logTabClick(pageName, currentTab, fullPath, queryParams, breadcrumbItem);
     } else {
-      navigationHistory.logPageVisit(pageName, fullPath, queryParams);
+      navigationHistory.logPageVisit(pageName, fullPath, queryParams, breadcrumbItem);
     }
-  }, [pageName, pathname, searchParams, enableTabTracking]);
+  }, [pageName, pathname, searchParams, enableTabTracking, breadcrumbItem]);
 
   /**
    * 탭 클릭 핸들러 (스크롤 위치 보존)
@@ -42,7 +44,7 @@ export function useNavigationHistory({ pageName, enableTabTracking = false }: Us
     const queryParams = parseQueryParams(newSearchParams.toString());
     
     // 히스토리에 로깅
-    navigationHistory.logTabClick(pageName, tabName, fullPath, queryParams);
+    navigationHistory.logTabClick(pageName, tabName, fullPath, queryParams, breadcrumbItem);
     
     // URL 업데이트 (스크롤 위치 보존을 위해 window.history.replaceState 사용)
     // router.replace 대신 직접 browser history API 사용
@@ -101,6 +103,27 @@ export function useNavigationHistory({ pageName, enableTabTracking = false }: Us
   }, []);
 
   /**
+   * 현재 페이지의 브레드크럼 경로 가져오기
+   */
+  const getBreadcrumbPath = useCallback(() => {
+    return navigationHistory.getBreadcrumbPath(pageName);
+  }, [pageName]);
+
+  /**
+   * 브레드크럼 정보 업데이트
+   */
+  const updateBreadcrumbItem = useCallback((newBreadcrumbItem: BreadcrumbItem) => {
+    navigationHistory.updateBreadcrumbItem(pageName, newBreadcrumbItem);
+  }, [pageName]);
+
+  /**
+   * 브레드크럼에서 이전 단계로 돌아갈 때 히스토리 정리
+   */
+  const cleanupHistoryForBreadcrumbNavigation = useCallback((targetPageName: string) => {
+    navigationHistory.cleanupHistoryForBreadcrumbNavigation(targetPageName);
+  }, []);
+
+  /**
    * 현재 히스토리 디버그 출력
    */
   const debugHistory = useCallback(() => {
@@ -113,6 +136,9 @@ export function useNavigationHistory({ pageName, enableTabTracking = false }: Us
     returnToPage,
     getLastTabState,
     getReturnPath,
+    getBreadcrumbPath,
+    updateBreadcrumbItem,
+    cleanupHistoryForBreadcrumbNavigation,
     debugHistory,
   };
 }

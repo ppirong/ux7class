@@ -5,6 +5,8 @@ import ContractorGrid from "@/components/ContractorGrid";
 import HeroSection from "@/components/HeroSection";
 import FeaturedPortfolios from "@/components/FeaturedPortfolios";
 import LoadingGrid from "@/components/LoadingGrid";
+import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
+import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 
 async function getHomePageData() {
   const [contractors, featuredPortfolios] = await Promise.all([
@@ -19,7 +21,11 @@ export default async function Home() {
   const { contractors, featuredPortfolios } = await getHomePageData();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e]">
+    <BreadcrumbWrapper 
+      pageName="home" 
+      breadcrumbItem={defaultBreadcrumbItems.home()}
+    >
+      <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e]">
       {/* Hero Section */}
       <HeroSection />
 
@@ -83,6 +89,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </BreadcrumbWrapper>
   );
 }

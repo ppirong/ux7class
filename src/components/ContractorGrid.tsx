@@ -20,6 +20,8 @@ import {
   User
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import navigationHistory from "@/lib/navigationHistory";
+import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 
 interface ContractorGridProps {
   contractors: ContractorWithSummary[];
@@ -28,8 +30,21 @@ interface ContractorGridProps {
 export default function ContractorGrid({ contractors }: ContractorGridProps) {
   const router = useRouter();
 
-  const handleContractorClick = (contractorId: number) => {
-    router.push(`/contractor/${contractorId}`);
+  const handleContractorClick = (contractor: ContractorWithSummary) => {
+    // 업체 프로필 브레드크럼 정보 미리 저장
+    const contractorBreadcrumb = defaultBreadcrumbItems.contractorProfile(
+      contractor.id, 
+      contractor.businessName
+    );
+    
+    navigationHistory.logPageVisit(
+      "contractor-profile",
+      `/contractor/${contractor.id}`,
+      {},
+      contractorBreadcrumb
+    );
+    
+    router.push(`/contractor/${contractor.id}`);
   };
 
   return (
@@ -38,7 +53,7 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
         <Card 
           key={contractor.id} 
           className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 hover:border-gray-600/50 transition-all duration-300 hover:scale-105 shadow-xl hover:shadow-2xl cursor-pointer"
-          onClick={() => handleContractorClick(contractor.id)}
+          onClick={() => handleContractorClick(contractor)}
         >
           <CardContent className="p-6">
             {/* Header */}
@@ -222,7 +237,7 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
               className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-2 rounded-lg font-medium transition-all duration-200 hover:scale-[1.02] shadow-lg hover:shadow-xl"
               onClick={(e) => {
                 e.stopPropagation();
-                handleContractorClick(contractor.id);
+                handleContractorClick(contractor);
               }}
             >
               프로필 보기

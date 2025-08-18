@@ -5,11 +5,12 @@ import { useRouter, useParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
+import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
+import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  ArrowLeft,
   Calendar,
   MapPin,
   Coins,
@@ -173,44 +174,49 @@ export default function PortfolioDetailPage() {
   // 로딩 상태
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white flex items-center justify-center">
+      <BreadcrumbWrapper 
+        pageName="portfolio-detail"
+        enableTabTracking={false}
+        className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white flex items-center justify-center"
+      >
         <div className="flex flex-col items-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
           <p className="text-gray-400">포트폴리오 로딩 중...</p>
         </div>
-      </div>
+      </BreadcrumbWrapper>
     );
   }
 
   if (!portfolio) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white flex items-center justify-center">
+      <BreadcrumbWrapper 
+        pageName="portfolio-detail"
+        enableTabTracking={false}
+        className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white flex items-center justify-center"
+      >
         <div className="text-center space-y-4">
           <p className="text-gray-400">포트폴리오를 찾을 수 없습니다.</p>
           <Button onClick={handleBack} className="bg-purple-600 hover:bg-purple-700">
             돌아가기
           </Button>
         </div>
-      </div>
+      </BreadcrumbWrapper>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white">
+    <BreadcrumbWrapper 
+      pageName="portfolio-detail"
+      breadcrumbItem={portfolio ? defaultBreadcrumbItems.portfolioDetail(portfolioId!, portfolio.title) : undefined}
+      enableTabTracking={false}
+      className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white"
+    >
       {/* Enhanced Header */}
       <header className="border-b border-gray-800/50 bg-[#0f1012]/95 backdrop-blur-md sticky top-0 z-50 shadow-2xl">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex items-center justify-between h-16">
-            {/* 뒤로가기 버튼 */}
+            {/* 빈 공간 */}
             <div className="flex items-center space-x-4">
-              <Button
-                variant="ghost"
-                onClick={handleBack}
-                className="text-gray-400 hover:text-white hover:bg-gray-800/50"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                포트폴리오 목록
-              </Button>
             </div>
 
             {/* 액션 버튼들 */}
@@ -564,6 +570,6 @@ export default function PortfolioDetailPage() {
           </div>
         </div>
       ) : null}
-    </div>
+    </BreadcrumbWrapper>
   );
 }

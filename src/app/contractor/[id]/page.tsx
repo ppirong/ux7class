@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { getContractorById } from "@/db/queries/contractors";
 import { getPortfoliosByContractorId } from "@/db/queries/portfolios";
 import ContractorProfile from "@/components/ContractorProfile";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
+import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 
 interface ContractorPageProps {
   params: Promise<{
@@ -31,37 +31,27 @@ export default async function ContractorPage({ params, searchParams }: Contracto
     notFound();
   }
 
-  return (
-    <div className="container mx-auto px-4 py-6">
-      {/* 돌아가기 버튼 */}
-      <div className="mb-6">
-        <Link href="/">
-          <Button variant="outline" className="gap-2">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m12 19-7-7 7-7" />
-              <path d="M19 12H5" />
-            </svg>
-            돌아가기
-          </Button>
-        </Link>
-      </div>
+  const resolvedSearchParams = await searchParams;
+  const currentTab = resolvedSearchParams.tab;
 
-      {/* 시공업체 프로필 */}
-      <ContractorProfile 
-        contractor={contractor} 
-        portfolios={portfolios}
-        initialTab={(await searchParams).tab || "질문답변"}
-      />
-    </div>
+  return (
+    <BreadcrumbWrapper 
+      pageName="contractor-profile"
+      breadcrumbItem={defaultBreadcrumbItems.contractorProfile(
+        contractorId, 
+        contractor.businessName, 
+        currentTab
+      )}
+      enableTabTracking={true}
+    >
+      <div className="container mx-auto px-4 py-6">
+        {/* 시공업체 프로필 */}
+        <ContractorProfile 
+          contractor={contractor} 
+          portfolios={portfolios}
+          initialTab={currentTab || "질문답변"}
+        />
+      </div>
+    </BreadcrumbWrapper>
   );
 }

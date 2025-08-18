@@ -3,8 +3,10 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { useNavigationHistory } from "@/hooks/useNavigationHistory";
+
 import { toast } from "sonner";
+import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
+import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 import { 
   registerContractorAction, 
   updateContractorAction, 
@@ -27,7 +29,7 @@ import {
   Rocket,
   Crown,
   Save,
-  ArrowLeft,
+
   User,
   Award
 } from "lucide-react";
@@ -72,11 +74,11 @@ function ContractorRegisterContent() {
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
-  // 네비게이션 히스토리 관리
-  const { handleTabClick, goBack } = useNavigationHistory({
-    pageName: 'contractor-register',
-    enableTabTracking: true,
-  });
+  // 네비게이션 히스토리 관리 (탭 트래킹만 사용)
+  const handleTabClick = (tabName: string) => {
+    // 탭 변경시 URL 업데이트 (필요시 구현)
+    console.log('Tab changed:', tabName);
+  };
 
   // 현재 선택된 탭 상태 관리
   const [currentTab, setCurrentTab] = useState("업체정보");
@@ -315,12 +317,8 @@ function ContractorRegisterContent() {
           duration: 3000,
         });
         
-        // 편집 모드인 경우 이전 페이지로 돌아가기, 신규 등록인 경우 프로필 페이지로 이동
-        if (isEditMode) {
-          goBack();
-        } else {
-          router.push('/contractor-profile');
-        }
+        // 편집 모드든 신규 등록이든 프로필 페이지로 이동
+        router.push('/contractor-profile');
       } else {
         throw new Error(result.error || '저장에 실패했습니다.');
       }
@@ -373,15 +371,6 @@ function ContractorRegisterContent() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={goBack}
-                className="text-gray-300 hover:text-white"
-              >
-                <ArrowLeft className="w-4 h-4 mr-1" />
-                뒤로
-              </Button>
               <div className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
                 아이따셔
               </div>
@@ -398,14 +387,20 @@ function ContractorRegisterContent() {
         </div>
       </header>
 
+      {/* Breadcrumb */}
+      <BreadcrumbWrapper 
+        pageName="contractor-register"
+        breadcrumbItem={defaultBreadcrumbItems.contractorRegister(isEditMode ? "edit" : undefined)}
+      />
+
       <div className="max-w-4xl mx-auto px-6 py-8">
         {/* Page Title */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-4">
-            업체 정보 입력
+            {isEditMode ? "업체 정보 수정" : "업체 정보 입력"}
           </h1>
           <p className="text-gray-400 text-lg">
-            업체 정보를 입력해 주세요
+            {isEditMode ? "업체 정보를 수정해 주세요" : "업체 정보를 입력해 주세요"}
           </p>
         </div>
 
@@ -770,7 +765,7 @@ function ContractorRegisterContent() {
               ) : (
                 <div className="flex items-center space-x-2">
                   <Save className="w-5 h-5" />
-                  <span>정보 입력 완료</span>
+                  <span>{isEditMode ? "정보 수정 완료" : "정보 입력 완료"}</span>
                 </div>
               )}
             </Button>

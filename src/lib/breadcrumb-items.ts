@@ -1,0 +1,86 @@
+/**
+ * 브레드크럼 아이템 정의 및 팩토리 함수들
+ */
+
+export interface BreadcrumbItem {
+  pageName: string;
+  displayName: string;
+  path: string;
+  icon?: string;
+  queryParams?: Record<string, string>;
+  metadata?: Record<string, any>;
+  isClickable?: boolean;
+}
+
+// 편의 함수
+export function createBreadcrumbItem(
+  pageName: string,
+  displayName: string,
+  path: string,
+  options?: {
+    icon?: string;
+    queryParams?: Record<string, string>;
+    metadata?: Record<string, any>;
+    isClickable?: boolean;
+  }
+): BreadcrumbItem {
+  return {
+    pageName,
+    displayName,
+    path,
+    icon: options?.icon,
+    queryParams: options?.queryParams,
+    metadata: options?.metadata,
+    isClickable: options?.isClickable !== false,
+  };
+}
+
+// 기본 브레드크럼 아이템들
+export const defaultBreadcrumbItems = {
+  home: () => createBreadcrumbItem("home", "홈", "/", { icon: "Home" }),
+  
+  contractorProfile: (contractorId: number, contractorName: string, tab?: string) => 
+    createBreadcrumbItem(
+      "contractor-profile", 
+      `${contractorName} 프로필`, 
+      `/contractor/${contractorId}`,
+      { 
+        icon: "User",
+        queryParams: tab ? { tab } : undefined,
+        metadata: { contractorId, contractorName }
+      }
+    ),
+    
+  contractorRegister: (mode?: string) => createBreadcrumbItem(
+    "contractor-register", 
+    mode === "edit" ? "업체 정보 수정" : "업체 등록", 
+    "/contractor-register",
+    { 
+      icon: mode === "edit" ? "Edit" : "Plus",
+      queryParams: mode ? { mode } : undefined
+    }
+  ),
+  
+  portfolioCreate: () => createBreadcrumbItem(
+    "portfolio-create", 
+    "포트폴리오 작성", 
+    "/portfolio/create",
+    { icon: "Plus" }
+  ),
+  
+  portfolioDetail: (portfolioId: string, portfolioTitle: string) =>
+    createBreadcrumbItem(
+      "portfolio-detail",
+      portfolioTitle,
+      `/portfolio/detail/${portfolioId}`,
+      { icon: "Building2" }
+    ),
+
+  portfolioEdit: (portfolioId: string, portfolioTitle: string) =>
+    createBreadcrumbItem(
+      "portfolio-edit",
+      `${portfolioTitle} 수정`,
+      `/portfolio/edit/${portfolioId}`,
+      { icon: "Edit" }
+    ),
+};

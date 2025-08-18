@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { toast } from "sonner";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
+import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
+import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -85,11 +87,15 @@ export default function EditPortfolioPage() {
   const [representativePreview, setRepresentativePreview] = useState<string | null>(null);
   const [detailPreviews, setDetailPreviews] = useState<string[]>([]);
   const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
+  const [portfolioData, setPortfolioData] = useState<ExistingPortfolio | null>(null);
 
-  // 네비게이션 히스토리 관리
+  // 네비게이션 히스토리 관리 - 브레드크럼 포함
   const { getReturnPath } = useNavigationHistory({
     pageName: 'portfolio-edit',
     enableTabTracking: false,
+    breadcrumbItem: portfolioData 
+      ? defaultBreadcrumbItems.portfolioEdit(portfolioData.id.toString(), portfolioData.title)
+      : undefined,
   });
 
   // 포트폴리오 데이터 로드
@@ -115,6 +121,9 @@ export default function EditPortfolioPage() {
         if (!portfolio) {
           throw new Error('포트폴리오 데이터가 없습니다.');
         }
+        
+        // 포트폴리오 데이터 저장 (브레드크럼을 위해)
+        setPortfolioData(portfolio);
         
         // 폼 데이터 설정
         setFormData({
@@ -415,24 +424,29 @@ export default function EditPortfolioPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#0a0b0d] p-6">
-        <div className="max-w-4xl mx-auto space-y-8">
-          <div className="flex items-center space-x-4">
-            <Button
-              variant="ghost"
-              onClick={handleBack}
-              className="text-gray-400 hover:text-white hover:bg-gray-800"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              돌아가기
-            </Button>
+        <BreadcrumbWrapper 
+          pageName="portfolio-edit"
+          className="max-w-4xl mx-auto"
+        >
+          <div className="max-w-4xl mx-auto space-y-8">
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="ghost"
+                onClick={handleBack}
+                className="text-gray-400 hover:text-white hover:bg-gray-800"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                돌아가기
+              </Button>
+            </div>
+            
+            <div className="animate-pulse space-y-4">
+              <div className="h-8 bg-gray-700 rounded w-1/4"></div>
+              <div className="h-6 bg-gray-700 rounded w-1/2"></div>
+              <div className="h-96 bg-gray-700 rounded"></div>
+            </div>
           </div>
-          
-          <div className="animate-pulse space-y-4">
-            <div className="h-8 bg-gray-700 rounded w-1/4"></div>
-            <div className="h-6 bg-gray-700 rounded w-1/2"></div>
-            <div className="h-96 bg-gray-700 rounded"></div>
-          </div>
-        </div>
+        </BreadcrumbWrapper>
       </div>
     );
   }
@@ -441,71 +455,84 @@ export default function EditPortfolioPage() {
   if (loadError) {
     return (
       <div className="min-h-screen bg-[#0a0b0d] p-6">
-        <div className="max-w-4xl mx-auto space-y-8">
-          <div className="flex items-center space-x-4">
-            <Button
-              variant="ghost"
-              onClick={handleBack}
-              className="text-gray-400 hover:text-white hover:bg-gray-800"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              돌아가기
-            </Button>
+        <BreadcrumbWrapper 
+          pageName="portfolio-edit"
+          className="max-w-4xl mx-auto"
+        >
+          <div className="max-w-4xl mx-auto space-y-8">
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="ghost"
+                onClick={handleBack}
+                className="text-gray-400 hover:text-white hover:bg-gray-800"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                돌아가기
+              </Button>
+            </div>
+            
+            <Card className="bg-gradient-to-br from-red-900/95 to-red-800/95 border-red-700/50 shadow-xl">
+              <CardContent className="p-8 text-center space-y-4">
+                <div className="w-16 h-16 bg-red-600/20 rounded-full flex items-center justify-center mx-auto">
+                  <AlertCircle className="w-8 h-8 text-red-400" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-xl font-semibold text-white">포트폴리오를 불러올 수 없습니다</h3>
+                  <p className="text-red-200 text-base">{loadError}</p>
+                </div>
+                <div className="flex justify-center space-x-4 pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => window.location.reload()}
+                    className="border-red-500 text-red-300 hover:bg-red-500/10"
+                  >
+                    다시 시도
+                  </Button>
+                  <Button
+                    onClick={handleBack}
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    목록으로 돌아가기
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           </div>
-          
-          <Card className="bg-gradient-to-br from-red-900/95 to-red-800/95 border-red-700/50 shadow-xl">
-            <CardContent className="p-8 text-center space-y-4">
-              <div className="w-16 h-16 bg-red-600/20 rounded-full flex items-center justify-center mx-auto">
-                <AlertCircle className="w-8 h-8 text-red-400" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-xl font-semibold text-white">포트폴리오를 불러올 수 없습니다</h3>
-                <p className="text-red-200 text-base">{loadError}</p>
-              </div>
-              <div className="flex justify-center space-x-4 pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => window.location.reload()}
-                  className="border-red-500 text-red-300 hover:bg-red-500/10"
-                >
-                  다시 시도
-                </Button>
-                <Button
-                  onClick={handleBack}
-                  className="bg-red-600 hover:bg-red-700 text-white"
-                >
-                  목록으로 돌아가기
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        </BreadcrumbWrapper>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-[#0a0b0d] p-6">
-      <div className="max-w-4xl mx-auto space-y-8">
-        {/* 헤더 */}
-        <div className="flex items-center space-x-4">
-          <Button
-            variant="ghost"
-            onClick={handleBack}
-            className="text-gray-400 hover:text-white hover:bg-gray-800"
-            disabled={isSubmitting}
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            돌아가기
-          </Button>
-        </div>
+      <BreadcrumbWrapper 
+        pageName="portfolio-edit"
+        breadcrumbItem={portfolioData 
+          ? defaultBreadcrumbItems.portfolioEdit(portfolioData.id.toString(), portfolioData.title)
+          : undefined
+        }
+        className="max-w-4xl mx-auto"
+      >
+        <div className="max-w-4xl mx-auto space-y-8">
+          {/* 헤더 */}
+          <div className="flex items-center space-x-4">
+            <Button
+              variant="ghost"
+              onClick={handleBack}
+              className="text-gray-400 hover:text-white hover:bg-gray-800"
+              disabled={isSubmitting}
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              돌아가기
+            </Button>
+          </div>
 
-        <div className="space-y-4">
-          <h1 className="text-3xl font-bold text-gray-200">포트폴리오 수정</h1>
-          <p className="text-gray-400 text-base leading-relaxed">
-            포트폴리오 정보를 수정하여 더 나은 결과를 얻어보세요.
-          </p>
-        </div>
+          <div className="space-y-4">
+            <h1 className="text-3xl font-bold text-gray-200">포트폴리오 수정</h1>
+            <p className="text-gray-400 text-base leading-relaxed">
+              포트폴리오 정보를 수정하여 더 나은 결과를 얻어보세요.
+            </p>
+          </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* 필수 정보 */}
@@ -793,7 +820,8 @@ export default function EditPortfolioPage() {
             </div>
           </div>
         </form>
-      </div>
+        </div>
+      </BreadcrumbWrapper>
     </div>
   );
 }
