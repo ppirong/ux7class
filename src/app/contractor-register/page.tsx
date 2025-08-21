@@ -341,8 +341,29 @@ function ContractorRegisterContent() {
           duration: 3000,
         });
         
-        // 편집 모드든 신규 등록이든 프로필 페이지로 이동
-        router.push('/contractor-profile');
+        if (isEditMode) {
+          // 편집 모드인 경우 contractor 상세 페이지로 이동
+          if (result.contractor?.id) {
+            router.push(`/contractor/${result.contractor.id}`);
+          } else {
+            // contractor ID가 없는 경우 현재 사용자의 contractor 정보를 다시 조회
+            try {
+              const contractorResult = await getCurrentContractorActionWithUserId(user.id);
+              if (contractorResult.success && contractorResult.contractor?.id) {
+                router.push(`/contractor/${contractorResult.contractor.id}`);
+              } else {
+                // 최종적으로 실패한 경우 프로필 페이지로 이동
+                router.push('/contractor-profile');
+              }
+            } catch (error) {
+              console.error('Contractor 정보 재조회 실패:', error);
+              router.push('/contractor-profile');
+            }
+          }
+        } else {
+          // 신규 등록인 경우 프로필 페이지로 이동
+          router.push('/contractor-profile');
+        }
       } else {
         throw new Error(result.error || '저장에 실패했습니다.');
       }
@@ -390,27 +411,6 @@ function ContractorRegisterContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white">
-      {/* Header */}
-      <header className="border-b border-gray-800/50 bg-[#0f1012]/95 backdrop-blur-md sticky top-0 z-50 shadow-2xl">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <div className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
-                아이따셔
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <div className="text-sm text-gray-400">
-                {user?.emailAddresses[0]?.emailAddress}
-              </div>
-              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center">
-                <User className="w-4 h-4 text-white" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
       {/* Breadcrumb */}
       <BreadcrumbWrapper 
         pageName="contractor-register"

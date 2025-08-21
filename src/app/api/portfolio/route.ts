@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
-import { db } from '@/db';
-import { portfolios, contractors } from '@/db/schema';
-import { eq } from 'drizzle-orm';
 import { put } from '@vercel/blob';
+import { 
+  getPortfoliosByUserId, 
+  createPortfolio, 
+  getContractorIdByUserId,
+  CreatePortfolioData 
+} from '@/db/queries/portfolios';
 
 // 포트폴리오 목록 조회 (GET)
 export async function GET() {
@@ -14,43 +17,23 @@ export async function GET() {
       return NextResponse.json({ error: '로그인이 필요합니다.' }, { status: 401 });
     }
 
-    // 현재 사용자의 contractor 정보 조회
-    const contractor = await db
-      .select()
-      .from(contractors)
-      .where(eq(contractors.clerkUserId, userId))
-      .limit(1);
+    // db/queries 헬퍼 함수 사용
+    const portfolioList = await getPortfoliosByUserId(userId);
 
-    if (contractor.length === 0) {
-      return NextResponse.json({ error: '시공업체 프로필이 없습니다.' }, { status: 404 });
+    if (portfolioList.length === 0) {
+      // 업체 프로필이 없는지 확인
+      const contractorId = await getContractorIdByUserId(userId);
+      if (!contractorId) {
+        return NextResponse.json({ error: '시공업체 프로필이 없습니다.' }, { status: 404 });
+      }
     }
-
-    const contractorId = contractor[0].id;
-
-    // 포트폴리오 목록 조회
-    const portfolioList = await db
-      .select({
-        id: portfolios.id,
-        title: portfolios.title,
-        description: portfolios.description,
-        serviceType: portfolios.serviceType,
-        projectDuration: portfolios.projectDuration,
-        projectCost: portfolios.projectCost,
-        projectYear: portfolios.projectYear,
-        location: portfolios.location,
-        images: portfolios.images,
-        isPublic: portfolios.isPublic,
-        createdAt: portfolios.createdAt,
-      })
-      .from(portfolios)
-      .where(eq(portfolios.contractorId, contractorId))
-      .orderBy(portfolios.createdAt);
 
     return NextResponse.json({ 
       portfolios: portfolioList.map(portfolio => ({
         ...portfolio,
         projectCost: portfolio.projectCost?.toString() || '0',
         createdAt: portfolio.createdAt.toISOString(),
+        updatedAt: portfolio.updatedAt.toISOString(),
       }))
     });
 
@@ -69,28 +52,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '로그인이 필요합니다.' }, { status: 401 });
     }
 
-    // 현재 사용자의 contractor 정보 조회
-    const contractor = await db
-      .select()
-      .from(contractors)
-      .where(eq(contractors.clerkUserId, userId))
-      .limit(1);
-
-    if (contractor.length === 0) {
+    // db/queries 헬퍼 함수로 업체 ID 조회
+    const contractorId = await getContractorIdByUserId(userId);
+    
+    if (!contractorId) {
       return NextResponse.json({ error: '시공업체 프로필이 없습니다.' }, { status: 404 });
     }
-
-    const contractorId = contractor[0].id;
 
     // FormData 파싱
     const formData = await request.formData();
     
     const serviceType = formData.get('serviceType') as string;
     const title = formData.get('title') as string;
-    const location = formData.get('location') as string;
-    const projectCost = formData.get('projectCost') as string;
+    const region = formData.get('region') as string;
+    const finalPrice = formData.get('finalPrice') as string;
     const workYear = formData.get('workYear') as string;
-    const projectDuration = formData.get('projectDuration') as string;
+    const workDuration = formData.get('workDuration') as string;
     const description = formData.get('description') as string;
 
     // 필수 필드 검증
@@ -158,33 +135,34 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 데이터베이스에 포트폴리오 저장
+    // db/queries 헬퍼 함수로 포트폴리오 저장
     try {
-      const newPortfolio = await db
-        .insert(portfolios)
-        .values({
-          contractorId,
-          title: title.trim(),
-          description: description.trim() || null,
-          serviceType: serviceType.trim(),
-          projectDuration: projectDuration && projectDuration.trim() !== '' ? parseInt(projectDuration) : null,
-          projectCost: projectCost && projectCost.trim() !== '' ? projectCost.trim() : null,
-          projectYear: workYear && workYear.trim() !== '' ? parseInt(workYear) : null,
-          location: location || null,
-          images: imageUrls,
-          isPublic: true,
-        })
-        .returning();
+      const portfolioData: CreatePortfolioData = {
+        contractorId,
+        title,
+        description: description || null,
+        serviceType,
+        projectDuration: workDuration && workDuration.trim() !== '' ? parseInt(workDuration) : null,
+        projectCost: finalPrice && finalPrice.trim() !== '' ? finalPrice.trim() : null,
+        projectYear: workYear && workYear.trim() !== '' ? parseInt(workYear) : null,
+        location: region || null,
+        images: imageUrls,
+        isPublic: true,
+      };
 
-      if (!newPortfolio || newPortfolio.length === 0) {
+      const newPortfolio = await createPortfolio(portfolioData);
+
+      if (!newPortfolio) {
         throw new Error('포트폴리오 데이터 저장에 실패했습니다.');
       }
 
       return NextResponse.json({ 
         success: true, 
         portfolio: {
-          ...newPortfolio[0],
-          projectCost: newPortfolio[0].projectCost?.toString() || '0',
+          ...newPortfolio,
+          projectCost: newPortfolio.projectCost?.toString() || '0',
+          createdAt: newPortfolio.createdAt.toISOString(),
+          updatedAt: newPortfolio.updatedAt.toISOString(),
         }
       });
 

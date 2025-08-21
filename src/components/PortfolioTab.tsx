@@ -13,7 +13,8 @@ import {
   Clock,
   Trash2,
   Edit,
-  ExternalLink
+  ExternalLink,
+  Plus
 } from "lucide-react";
 
 // 포트폴리오 데이터 타입 정의
@@ -210,10 +211,32 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
     <div className="space-y-8">
       {/* 헤더 섹션 */}
       <div className="space-y-4">
-        <h2 className="text-2xl font-bold text-gray-200">등록된 포트폴리오</h2>
-        <p className="text-gray-400 text-base leading-relaxed">
-          시공업체가 등록한 포트폴리오를 확인해보세요.
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-200">등록된 포트폴리오</h2>
+            <p className="text-gray-400 text-base leading-relaxed mt-2">
+              시공업체가 등록한 포트폴리오를 확인해보세요.
+            </p>
+          </div>
+          
+          {/* 포트폴리오 추가 버튼 - 편집 모드일 때만 표시 */}
+          {isEditMode && (
+            <Button
+              type="button"
+              onClick={() => {
+                toast.success("포트폴리오 추가 페이지로 이동합니다.", {
+                  description: "새로운 포트폴리오를 등록해보세요.",
+                  duration: 2000,
+                });
+                router.push('/portfolio/create');
+              }}
+              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              포트폴리오 추가
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* 포트폴리오 그리드 */}
@@ -363,14 +386,37 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
 
       {/* 포트폴리오가 없는 경우 */}
       {portfolios.length === 0 && !isLoading && (
-        <div className="text-center py-16 space-y-4">
+        <div className="text-center py-16 space-y-6">
           <div className="w-20 h-20 bg-gray-700/50 rounded-full flex items-center justify-center mx-auto">
             <Eye className="w-10 h-10 text-gray-500" />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3">
             <h3 className="text-xl font-semibold text-gray-300">등록된 포트폴리오가 없습니다</h3>
-            <p className="text-gray-500">아직 등록된 포트폴리오가 없습니다.</p>
+            <p className="text-gray-500">
+              {isEditMode 
+                ? "첫 번째 포트폴리오를 등록하고 업체를 어필해보세요." 
+                : "아직 등록된 포트폴리오가 없습니다."
+              }
+            </p>
           </div>
+          
+          {/* 편집 모드일 때 추가 버튼 */}
+          {isEditMode && (
+            <Button
+              type="button"
+              onClick={() => {
+                toast.success("포트폴리오 추가 페이지로 이동합니다.", {
+                  description: "새로운 포트폴리오를 등록해보세요.",
+                  duration: 2000,
+                });
+                router.push('/portfolio/create');
+              }}
+              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-3 rounded-lg font-medium shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              첫 포트폴리오 등록하기
+            </Button>
+          )}
         </div>
       )}
     </div>

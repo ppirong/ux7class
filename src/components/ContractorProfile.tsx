@@ -41,6 +41,7 @@ import {
   CheckCircle2,
   Video
 } from "lucide-react";
+import AuthButtons from "./AuthButtons";
 
 interface ContractorData {
   id: number;
@@ -237,217 +238,209 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
   const tabs = ["업체 정보", "포트폴리오", "사진/동영상", "리뷰 69", "질문답변"];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white">
-      {/* Enhanced Header */}
-      <header className="border-b border-gray-800/50 bg-[#0f1012]/95 backdrop-blur-md sticky top-0 z-50 shadow-2xl">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo Section */}
-            <div className="flex items-center space-x-8">
-              <button 
-                onClick={() => router.push('/')}
-                className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent hover:scale-105 transition-transform"
-              >
-                아이따셔
-              </button>
-              <nav className="hidden md:flex space-x-6">
-                {["견적요청", "고수찾기", "마켓", "커뮤니티"].map((item) => (
-                  <a 
-                    key={item}
-                    href="#" 
-                    className="text-gray-300 hover:text-white transition-all duration-200 hover:scale-105 font-medium"
-                  >
-                    {item}
-                  </a>
-                ))}
-              </nav>
-            </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white">
+      {/* Hero Background */}
+      <div className="relative">
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-purple-600/5 to-cyan-600/10 pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-transparent to-transparent pointer-events-none" />
+      </div>
 
-            {/* Right Section */}
-            <div className="flex items-center space-x-4">
-              <div className="hidden lg:flex items-center space-x-1 text-sm text-gray-400">
-                <Phone className="w-4 h-4" />
-                <span>1599-5319</span>
-              </div>
-              
-              <Button onClick={() => router.push('/')} variant="ghost" size="sm" className="text-gray-300 hover:text-white hover:bg-gray-800/50">
-                홈으로
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-8">
-            {/* Enhanced Profile Header */}
-            <div className="relative mb-8">
-              {/* Background with gradient overlay */}
-              <div className="h-32 bg-gradient-to-r from-purple-600/20 via-blue-600/20 to-teal-600/20 rounded-t-2xl relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-black/40 to-transparent" />
-                <div className="absolute bottom-4 right-4">
-                  <div className="flex flex-col items-end space-y-3">
-                    {/* 설명 말풍선 */}
-                    <div className="relative">
-                      <div className="bg-white/95 text-gray-800 text-xs px-3 py-2 rounded-lg shadow-lg backdrop-blur-sm border border-white/20">
-                        마음에 드는 고수를 찜해보세요
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Enhanced Profile Header - 상단 최적화 */}
+        <div className="pt-6 pb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Main Profile Content */}
+            <div className="lg:col-span-8">
+              {/* Premium Profile Header */}
+              <div className="relative mb-8">
+                {/* Hero Background */}
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-800/50 via-slate-700/30 to-slate-800/50 backdrop-blur-sm border border-slate-700/50">
+                  {/* Animated background pattern */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/5 to-cyan-600/10" />
+                  <div className="absolute inset-0" style={{ backgroundImage: "url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%23ffffff\" fill-opacity=\"0.02\"%3E%3Ccircle cx=\"30\" cy=\"30\" r=\"4\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')" }} />
+                  
+                  {/* Action buttons - 우측 상단 */}
+                  <div className="absolute top-4 right-4 z-10">
+                    <div className="flex flex-col items-end space-y-3">
+                      {/* 개선된 툴팁 */}
+                      <div className="relative group">
+                        <div className="bg-slate-900/90 text-slate-200 text-xs px-3 py-2 rounded-lg shadow-xl backdrop-blur-md border border-slate-600/50 transition-all duration-200 opacity-0 group-hover:opacity-100 transform translate-y-1 group-hover:translate-y-0">
+                          마음에 드는 고수를 찜해보세요
+                          <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-2 border-transparent border-t-slate-900/90"></div>
+                        </div>
                       </div>
-                      {/* 말풍선 꼬리 */}
-                      <div className="absolute top-full left-1/2 transform -translate-x-1/2">
-                        <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-white/95"></div>
+                      
+                      {/* 액션 버튼들 */}
+                      <div className="flex space-x-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="bg-slate-900/80 border-slate-600/50 text-slate-200 hover:bg-gradient-to-r hover:from-pink-600/20 hover:to-purple-600/20 hover:border-pink-500/50 transition-all duration-300 backdrop-blur-sm"
+                        >
+                          <Heart className="w-4 h-4 mr-1" />
+                          찜하기
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="bg-slate-900/80 border-slate-600/50 text-slate-200 hover:bg-slate-700/50 transition-all duration-300 backdrop-blur-sm"
+                        >
+                          <Share2 className="w-4 h-4" />
+                        </Button>
                       </div>
-                      {/* 연결선 */}
-                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-px h-2 bg-white/30"></div>
                     </div>
-                    
-                    {/* 버튼들 */}
-                    <div className="flex space-x-2">
-                      <Button size="sm" variant="outline" className="bg-black/50 border-gray-700 hover:bg-black/70 hover:border-pink-500/50 transition-all duration-200">
-                        <Heart className="w-4 h-4 mr-1" />
-                        찜하기
-                      </Button>
-                      <Button size="sm" variant="outline" className="bg-black/50 border-gray-700 hover:bg-black/70">
-                        <Share2 className="w-4 h-4" />
-                      </Button>
+                  </div>
+
+                  {/* Main Profile Content */}
+                  <div className="p-8">
+                    <div className="flex flex-col md:flex-row items-start md:items-center space-y-6 md:space-y-0 md:space-x-8">
+                      {/* Enhanced Profile Avatar */}
+                      <div className="relative">
+                        <div className="w-28 h-28 md:w-36 md:h-36 rounded-2xl bg-gradient-to-br from-blue-500 via-purple-500 to-cyan-500 p-[3px] shadow-2xl">
+                          <div className="w-full h-full rounded-2xl bg-slate-800 flex items-center justify-center relative overflow-hidden">
+                            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-purple-600/20" />
+                            <User className="w-14 h-14 md:w-18 md:h-18 text-slate-400 relative z-10" />
+                          </div>
+                        </div>
+                        {/* Verification Badge */}
+                        <div className="absolute -bottom-1 -right-1 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full p-2 shadow-lg">
+                          <Verified className="w-5 h-5 text-white" />
+                        </div>
+                        {/* Glow effect */}
+                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 blur-xl -z-10" />
+                      </div>
+
+                      {/* Profile Information */}
+                      <div className="flex-1 space-y-4">
+                        <div className="space-y-2">
+                          <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent">
+                            {contractor.businessName}
+                          </h1>
+                          <div className="flex items-center space-x-2">
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gradient-to-r from-blue-600/20 to-purple-600/20 text-blue-300 border border-blue-500/30">
+                              단열/결로 시공 전문가
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Location */}
+                        <div className="flex items-center space-x-2 text-slate-300">
+                          <MapPin className="w-5 h-5 text-blue-400" />
+                          <span className="text-lg">{contractor.location} / {contractor.serviceRadius}km 이동가능</span>
+                        </div>
+
+                        {/* Enhanced Badges */}
+                        <div className="flex flex-wrap gap-2">
+                          {contractor.isRocketResponse && (
+                            <Badge className="bg-gradient-to-r from-blue-600/20 to-cyan-600/20 text-blue-300 border border-blue-500/40 hover:from-blue-600/30 hover:to-cyan-600/30 transition-all duration-200">
+                              <Rocket className="w-3 h-3 mr-1" />
+                              로켓응답
+                            </Badge>
+                          )}
+                          {contractor.isVerified && (
+                            <Badge className="bg-gradient-to-r from-emerald-600/20 to-green-600/20 text-emerald-300 border border-emerald-500/40 hover:from-emerald-600/30 hover:to-green-600/30 transition-all duration-200">
+                              <Shield className="w-3 h-3 mr-1" />
+                              본인인증
+                            </Badge>
+                          )}
+                          {contractor.hasBusinessLicense && (
+                            <Badge className="bg-gradient-to-r from-amber-600/20 to-yellow-600/20 text-amber-300 border border-amber-500/40 hover:from-amber-600/30 hover:to-yellow-600/30 transition-all duration-200">
+                              <Building className="w-3 h-3 mr-1" />
+                              사업자등록증
+                            </Badge>
+                          )}
+                          {contractor.hasSumgoPayVerification && (
+                            <Badge className="bg-gradient-to-r from-purple-600/20 to-pink-600/20 text-purple-300 border border-purple-500/40 hover:from-purple-600/30 hover:to-pink-600/30 transition-all duration-200">
+                              <Crown className="w-3 h-3 mr-1" />
+                              숨고페이
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Profile Content */}
-              <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 rounded-t-none shadow-2xl backdrop-blur-sm">
+              {/* Enhanced Description */}
+              <Card className="mb-8 bg-gradient-to-br from-slate-800/60 via-slate-700/40 to-slate-800/60 border-slate-600/40 shadow-xl backdrop-blur-sm">
                 <CardContent className="p-6">
-                  <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6">
-                    {/* Profile Image */}
-                    <div className="relative -mt-12 md:-mt-16">
-                      <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 p-1">
-                        <div className="w-full h-full rounded-full bg-gray-800 flex items-center justify-center">
-                          <User className="w-12 h-12 md:w-16 md:h-16 text-gray-400" />
-                        </div>
-                      </div>
-                      <div className="absolute -bottom-1 -right-1 bg-green-500 rounded-full p-1">
-                        <Verified className="w-4 h-4 text-white" />
-                      </div>
-                    </div>
-
-                    {/* Profile Info */}
-                    <div className="flex-1 space-y-3">
-                      <div>
-                        <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-2">
-                          {contractor.businessName}
-                        </h1>
-                        <p className="text-gray-300 text-lg">단열/결로 시공 전문가</p>
-                      </div>
-
-                      <div className="flex items-center space-x-2 text-gray-400">
-                        <MapPin className="w-4 h-4" />
-                        <span>{contractor.location} / {contractor.serviceRadius}km 이동가능</span>
-                      </div>
-
-                      {/* Enhanced Badges */}
-                      <div className="flex flex-wrap gap-2">
-                        {contractor.isRocketResponse && (
-                          <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30">
-                            <Rocket className="w-3 h-3 mr-1" />
-                            로켓응답
-                          </Badge>
-                        )}
-                        {contractor.isVerified && (
-                          <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
-                            <Shield className="w-3 h-3 mr-1" />
-                            본인인증
-                          </Badge>
-                        )}
-                        {contractor.hasBusinessLicense && (
-                          <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">
-                            <Building className="w-3 h-3 mr-1" />
-                            사업자등록증
-                          </Badge>
-                        )}
-                        {contractor.hasSumgoPayVerification && (
-                          <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30">
-                            <Crown className="w-3 h-3 mr-1" />
-                            숨고페이
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                  <p className="text-slate-200 leading-relaxed text-lg">
+                    {contractor.description || "전문적인 시공 서비스를 제공합니다."}
+                  </p>
                 </CardContent>
               </Card>
-            </div>
 
-            {/* Description */}
-            <Card className="mb-6 bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
-              <CardContent className="p-6">
-                <p className="text-gray-300 leading-relaxed">
-                  {contractor.description || "전문적인 시공 서비스를 제공합니다."}
-                </p>
-              </CardContent>
-            </Card>
+              {/* Enhanced Stats Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                {[
+                  { label: "총 고용", value: `${contractor.totalJobs}회`, icon: Users, gradient: "from-blue-500 to-cyan-500", bg: "from-blue-600/10 to-cyan-600/10" },
+                  { label: "평점", value: contractor.averageRating, subValue: `(${contractor.totalReviews}개 리뷰)`, icon: Star, gradient: "from-amber-500 to-yellow-500", bg: "from-amber-600/10 to-yellow-600/10" },
+                  { label: "총 경력", value: contractor.totalExperience ? `${contractor.totalExperience}년` : "정보없음", icon: Award, gradient: "from-purple-500 to-pink-500", bg: "from-purple-600/10 to-pink-600/10" }
+                ].map((stat, index) => (
+                  <Card key={index} className="group bg-gradient-to-br from-slate-800/60 to-slate-700/40 border-slate-600/40 hover:border-slate-500/60 transition-all duration-300 hover:scale-[1.02] shadow-xl hover:shadow-2xl backdrop-blur-sm">
+                    <CardContent className="p-6 text-center relative overflow-hidden">
+                      {/* Subtle background glow */}
+                      <div className={`absolute inset-0 bg-gradient-to-br ${stat.bg} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                      
+                      <div className="relative z-10">
+                        <div className={`inline-flex p-4 rounded-2xl bg-gradient-to-br ${stat.gradient} shadow-lg mb-4`}>
+                          <stat.icon className="w-6 h-6 text-white" />
+                        </div>
+                        <div className="text-2xl md:text-3xl font-bold text-white mb-1">{stat.value}</div>
+                        <div className="text-sm text-slate-400 font-medium">{stat.label}</div>
+                        {stat.subValue && (
+                          <div className="text-xs text-slate-500 mt-1">{stat.subValue}</div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
 
-            {/* Enhanced Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-              {[
-                { label: "고용", value: `${contractor.totalJobs}회`, icon: Users, color: "blue" },
-                { label: "리뷰", value: contractor.averageRating, subValue: `(${contractor.totalReviews})`, icon: Star, color: "yellow" },
-                { label: "총 경력", value: contractor.totalExperience ? `${contractor.totalExperience}년` : "정보없음", icon: Award, color: "purple" }
-              ].map((stat, index) => (
-                <Card key={index} className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 hover:border-gray-600/50 transition-all duration-300 hover:scale-105 shadow-xl hover:shadow-2xl">
-                  <CardContent className="p-6 text-center">
-                    <div className={`inline-flex p-3 rounded-full bg-${stat.color}-500/20 mb-3`}>
-                      <stat.icon className={`w-6 h-6 text-${stat.color}-400`} />
+              {/* Premium Navigation Tabs */}
+              <div className="sticky top-20 z-40 mb-10">
+                <Card className="bg-slate-800/80 border-slate-600/50 backdrop-blur-xl shadow-2xl">
+                  <CardContent className="p-0">
+                    <div className="flex overflow-x-auto scrollbar-hide">
+                      {tabs.map((tab) => (
+                        <button
+                          key={tab}
+                          onClick={() => handleTabClickWithScrollPreservation(tab)}
+                          className={`px-6 py-4 whitespace-nowrap font-medium transition-all duration-300 border-b-2 relative ${
+                            activeTab === tab
+                              ? "border-blue-400 text-blue-300 bg-gradient-to-t from-blue-600/20 to-transparent"
+                              : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-700/30"
+                          }`}
+                        >
+                          {activeTab === tab && (
+                            <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-blue-600/10 rounded-t-lg" />
+                          )}
+                          <span className="relative z-10">{tab}</span>
+                        </button>
+                      ))}
                     </div>
-                    <div className="text-2xl font-bold text-white">{stat.value}</div>
-                    <div className="text-sm text-gray-400">{stat.label}</div>
-                    {stat.subValue && (
-                      <div className="text-xs text-gray-500 mt-1">{stat.subValue}</div>
-                    )}
                   </CardContent>
                 </Card>
-              ))}
-            </div>
-
-            {/* Enhanced Navigation Tabs */}
-            <div className="sticky top-16 z-40 mb-8">
-              <Card className="bg-gray-900/95 border-gray-700/50 backdrop-blur-md shadow-xl">
-                <CardContent className="p-0">
-                  <div className="flex overflow-x-auto scrollbar-hide">
-                    {tabs.map((tab) => (
-                      <button
-                        key={tab}
-                        onClick={() => handleTabClickWithScrollPreservation(tab)}
-                        className={`px-6 py-4 whitespace-nowrap font-medium transition-all duration-200 border-b-2 ${
-                          activeTab === tab
-                            ? "border-blue-500 text-blue-400 bg-blue-500/10"
-                            : "border-transparent text-gray-400 hover:text-gray-200 hover:bg-gray-800/50"
-                        }`}
-                      >
-                        {tab}
-                      </button>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+              </div>
 
             {/* Tab Content */}
             {activeTab === "업체 정보" && (
               <div className="space-y-8">
-                {/* Professional Info */}
-                <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
+                {/* Enhanced Professional Info */}
+                <Card className="bg-gradient-to-br from-slate-800/60 to-slate-700/40 border-slate-600/40 shadow-xl backdrop-blur-sm">
                   <CardHeader>
                     <CardTitle className="text-xl text-white flex items-center">
-                      <User className="w-5 h-5 mr-2 text-blue-400" />
+                      <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 mr-3">
+                        <User className="w-5 h-5 text-white" />
+                      </div>
                       업체 정보
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {[
-                      { icon: Users, text: `직원수 ${contractor.employeeCount}명` },
-                      { icon: Clock, text: `연락 가능 시간 : ${contractor.contactHours || '정보없음'}` },
+                      { icon: Users, text: `직원수 ${contractor.employeeCount}명`, color: "from-blue-500 to-cyan-500" },
+                      { icon: Clock, text: `연락 가능 시간 : ${contractor.contactHours || '정보없음'}`, color: "from-purple-500 to-pink-500" },
                       { 
                         icon: CreditCard, 
                         text: [
@@ -455,68 +448,94 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
                           contractor.acceptsCard && "카드결제",
                           contractor.acceptsTransfer && "계좌이체",
                           contractor.acceptsCash && "현금결제"
-                        ].filter(Boolean).join(", ") + " 가능" 
+                        ].filter(Boolean).join(", ") + " 가능",
+                        color: "from-emerald-500 to-green-500"
                       },
-                      { icon: FileText, text: contractor.canIssueTaxInvoice ? "세금계산서 발행 가능" : "세금계산서 발행 불가" }
+                      { icon: FileText, text: contractor.canIssueTaxInvoice ? "세금계산서 발행 가능" : "세금계산서 발행 불가", color: "from-amber-500 to-yellow-500" }
                     ].map((item, index) => (
-                      <div key={index} className="flex items-center space-x-3 p-3 rounded-lg bg-gray-800/50 hover:bg-gray-800/70 transition-colors">
-                        <item.icon className="w-5 h-5 text-gray-400" />
-                        <span className="text-gray-300">{item.text}</span>
+                      <div key={index} className="flex items-center space-x-4 p-4 rounded-xl bg-slate-700/40 hover:bg-slate-700/60 transition-all duration-200 group">
+                        <div className={`p-2 rounded-lg bg-gradient-to-br ${item.color} group-hover:scale-110 transition-transform duration-200`}>
+                          <item.icon className="w-5 h-5 text-white" />
+                        </div>
+                        <span className="text-slate-200 font-medium">{item.text}</span>
                       </div>
                     ))}
                   </CardContent>
                 </Card>
 
-                {/* Service Details */}
-                <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
+                {/* Enhanced Service Details */}
+                <Card className="bg-gradient-to-br from-slate-800/60 to-slate-700/40 border-slate-600/40 shadow-xl backdrop-blur-sm">
                   <CardHeader>
-                    <CardTitle className="text-xl text-white">서비스 상세설명</CardTitle>
+                    <CardTitle className="text-xl text-white flex items-center">
+                      <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 mr-3">
+                        <FileText className="w-5 h-5 text-white" />
+                      </div>
+                      서비스 상세설명
+                    </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="text-gray-300 leading-relaxed space-y-4">
+                  <CardContent className="space-y-6">
+                    <div className="text-slate-200 leading-relaxed space-y-4 text-lg">
                       {contractor.serviceDetails ? (
                         contractor.serviceDetails.split('\n').map((line, index) => (
-                          <p key={index}>{line}</p>
+                          <p key={index} className="p-3 bg-slate-700/30 rounded-lg">{line}</p>
                         ))
                       ) : (
                         <>
-                          <p>안녕하세요<br />문의주셔서 감사드립니다</p>
-                          <p>사진 부탁드립니다<br />견적하는데 필요합니다<br />(촬영방법:근접사진+벽 또는 천장 전체적으로 보이게)<br />확인후 견적서 올리겠습니다</p>
-                          <p>010문자나 카톡으로도 가능합니다<br />5142 9929</p>
+                          <div className="p-4 bg-gradient-to-r from-blue-600/10 to-purple-600/10 rounded-xl border border-blue-500/20">
+                            <p className="font-medium">안녕하세요<br />문의주셔서 감사드립니다</p>
+                          </div>
+                          <div className="p-4 bg-gradient-to-r from-purple-600/10 to-pink-600/10 rounded-xl border border-purple-500/20">
+                            <p>사진 부탁드립니다<br />견적하는데 필요합니다<br />
+                            <span className="text-blue-300 font-medium">(촬영방법: 근접사진+벽 또는 천장 전체적으로 보이게)</span><br />
+                            확인후 견적서 올리겠습니다</p>
+                          </div>
+                          <div className="p-4 bg-gradient-to-r from-green-600/10 to-emerald-600/10 rounded-xl border border-green-500/20">
+                            <p>010문자나 카톡으로도 가능합니다<br />
+                            <span className="text-green-300 font-bold text-xl">5142 9929</span></p>
+                          </div>
                         </>
                       )}
                     </div>
                   </CardContent>
                 </Card>
 
-                {/* Experience */}
-                <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
+                {/* Enhanced Experience */}
+                <Card className="bg-gradient-to-br from-slate-800/60 to-slate-700/40 border-slate-600/40 shadow-xl backdrop-blur-sm">
                   <CardHeader>
                     <CardTitle className="text-xl text-white flex items-center">
-                      <Award className="w-5 h-5 mr-2 text-yellow-400" />
+                      <div className="p-2 rounded-lg bg-gradient-to-br from-amber-500 to-yellow-500 mr-3">
+                        <Award className="w-5 h-5 text-white" />
+                      </div>
                       경력
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex items-start space-x-3">
-                        <CheckCircle className="w-5 h-5 text-purple-400 mt-1" />
-                        <div>
-                          <h3 className="font-medium text-purple-400">
+                    <div className="space-y-6">
+                      <div className="flex items-start space-x-4 p-6 bg-gradient-to-r from-purple-600/10 to-blue-600/10 rounded-xl border border-purple-500/20">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500">
+                          <CheckCircle className="w-6 h-6 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-bold text-purple-300 text-xl mb-3">
                             총 경력 {contractor.totalExperience ? `${contractor.totalExperience}년` : '정보없음'}
                           </h3>
                           {contractor.experienceDetails ? (
-                            <div className="mt-2 space-y-2">
+                            <div className="space-y-3">
                               {contractor.experienceDetails.split('\n').map((line, index) => (
-                                <p key={index} className="text-gray-300 text-sm">{line}</p>
+                                <p key={index} className="text-slate-200 bg-slate-700/30 p-3 rounded-lg">{line}</p>
                               ))}
                             </div>
                           ) : (
-                            <>
-                              <h4 className="text-white mt-2">시스템단열대표. 미국스틸하우스기술연수</h4>
-                              <p className="text-gray-400 text-sm">2000년 2월 - 현재 · 25년 7개월</p>
-                              <p className="text-gray-300 text-sm mt-1">단열 설계,시공. 특허12개.국가건설핵심기술연구업체선정(주택설계100개)</p>
-                            </>
+                            <div className="space-y-4">
+                              <h4 className="text-white text-lg font-semibold">시스템단열대표. 미국스틸하우스기술연수</h4>
+                              <div className="flex items-center space-x-2 text-blue-300">
+                                <Calendar className="w-4 h-4" />
+                                <span className="font-medium">2000년 2월 - 현재 · 25년 7개월</span>
+                              </div>
+                              <p className="text-slate-300 bg-slate-700/30 p-4 rounded-lg">
+                                단열 설계,시공. 특허12개.국가건설핵심기술연구업체선정(주택설계100개)
+                              </p>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -531,14 +550,16 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
             )}
 
             {activeTab === "사진/동영상" && (
-              <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
+              <Card className="bg-gradient-to-br from-slate-800/60 to-slate-700/40 border-slate-600/40 shadow-xl backdrop-blur-sm">
                 <CardHeader>
                   <CardTitle className="text-xl text-white flex items-center justify-between">
                     <div className="flex items-center">
-                      <Camera className="w-5 h-5 mr-2 text-pink-400" />
+                      <div className="p-2 rounded-lg bg-gradient-to-br from-pink-500 to-purple-500 mr-3">
+                        <Camera className="w-5 h-5 text-white" />
+                      </div>
                       사진 및 동영상
                     </div>
-                    <span className="text-sm text-gray-400">{mediaFiles.length}개 파일</span>
+                    <span className="text-sm text-slate-300 bg-slate-700/50 px-3 py-1 rounded-full border border-slate-600/50">{mediaFiles.length}개 파일</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -894,69 +915,89 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
             )}
           </div>
 
-          {/* Enhanced Sidebar */}
-          <div className="lg:col-span-4">
-            <div className="sticky top-24 space-y-6">
-              {/* Quote Request Card */}
-              <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-2xl backdrop-blur-sm">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-medium text-white mb-4">
-                    {contractor.businessName} 고수에게 원하는 서비스의<br />견적을 받아보세요
-                  </h3>
-                  <Button className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 rounded-lg font-medium shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105">
-                    견적 요청하기
-                  </Button>
-                  <p className="text-center text-sm text-gray-400 mt-4">
-                    평균 {contractor.responseTimeHours}시간 내 응답하는 고수입니다
-                  </p>
-                </CardContent>
-              </Card>
+            {/* Enhanced Sidebar */}
+            <div className="lg:col-span-4">
+              <div className="sticky top-32 space-y-6">
+                {/* Premium Quote Request Card */}
+                <Card className="bg-gradient-to-br from-slate-800/80 to-slate-700/60 border-slate-600/50 shadow-2xl backdrop-blur-md relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600/5 via-purple-600/5 to-cyan-600/5" />
+                  <CardContent className="p-6 relative z-10">
+                    <div className="text-center space-y-4">
+                      <div className="inline-flex p-3 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-500 shadow-lg">
+                        <MessageCircle className="w-6 h-6 text-white" />
+                      </div>
+                      <h3 className="text-lg font-semibold text-white">
+                        {contractor.businessName} 고수에게<br />
+                        <span className="text-blue-300">견적을 받아보세요</span>
+                      </h3>
+                      <Button className="w-full bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 hover:from-blue-700 hover:via-purple-700 hover:to-blue-700 text-white py-3 rounded-xl font-semibold shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] relative overflow-hidden group">
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+                        <span className="relative z-10">견적 요청하기</span>
+                      </Button>
+                      <div className="flex items-center justify-center space-x-2 text-sm text-slate-400">
+                        <Clock className="w-4 h-4" />
+                        <span>평균 <span className="text-blue-300 font-medium">{contractor.responseTimeHours}시간</span> 내 응답</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
 
-              {/* Quick Stats */}
-              <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
-                <CardContent className="p-6">
-                  <h4 className="font-medium text-white mb-4 flex items-center">
-                    <TrendingUp className="w-4 h-4 mr-2 text-green-400" />
-                    빠른 정보
-                  </h4>
-                  <div className="space-y-3">
-                    {[
-                      { icon: Zap, label: "응답 시간", value: `${contractor.responseTimeHours}시간 내` },
-                      { icon: Target, label: "완료율", value: `${contractor.completionRate}%` },
-                      { icon: CheckCircle2, label: "재고용률", value: `${contractor.rehireRate}%` }
-                    ].map((item, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
-                        <div className="flex items-center space-x-2">
-                          <item.icon className="w-4 h-4 text-gray-400" />
-                          <span className="text-gray-300 text-sm">{item.label}</span>
+                {/* Enhanced Quick Stats */}
+                <Card className="bg-gradient-to-br from-slate-800/80 to-slate-700/60 border-slate-600/50 shadow-xl backdrop-blur-sm">
+                  <CardContent className="p-6">
+                    <h4 className="font-semibold text-white mb-5 flex items-center">
+                      <div className="p-2 rounded-lg bg-gradient-to-br from-emerald-500 to-green-500 mr-3">
+                        <TrendingUp className="w-4 h-4 text-white" />
+                      </div>
+                      빠른 정보
+                    </h4>
+                    <div className="space-y-4">
+                      {[
+                        { icon: Zap, label: "응답 시간", value: `${contractor.responseTimeHours}시간 내`, color: "from-yellow-500 to-orange-500" },
+                        { icon: Target, label: "완료율", value: `${contractor.completionRate}%`, color: "from-blue-500 to-cyan-500" },
+                        { icon: CheckCircle2, label: "재고용률", value: `${contractor.rehireRate}%`, color: "from-purple-500 to-pink-500" }
+                      ].map((item, index) => (
+                        <div key={index} className="flex items-center justify-between p-4 bg-slate-700/40 rounded-xl hover:bg-slate-700/60 transition-all duration-200 group">
+                          <div className="flex items-center space-x-3">
+                            <div className={`p-2 rounded-lg bg-gradient-to-br ${item.color} group-hover:scale-110 transition-transform duration-200`}>
+                              <item.icon className="w-4 h-4 text-white" />
+                            </div>
+                            <span className="text-slate-300 text-sm font-medium">{item.label}</span>
+                          </div>
+                          <span className="text-white font-bold">{item.value}</span>
                         </div>
-                        <span className="text-white font-medium text-sm">{item.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              {/* Recent Activity */}
-              <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
-                <CardContent className="p-6">
-                  <h4 className="font-medium text-white mb-4 flex items-center">
-                    <Calendar className="w-4 h-4 mr-2 text-blue-400" />
-                    최근 활동
-                  </h4>
-                  <div className="space-y-3">
-                    {[
-                      "새로운 포트폴리오 추가",
-                      "고객 리뷰 답글 작성",
-                      "견적서 발송 완료"
-                    ].map((activity, index) => (
-                      <div key={index} className="text-sm text-gray-400 p-2 bg-gray-800/30 rounded">
-                        {activity}
+                {/* Enhanced Recent Activity */}
+                <Card className="bg-gradient-to-br from-slate-800/80 to-slate-700/60 border-slate-600/50 shadow-xl backdrop-blur-sm">
+                  <CardContent className="p-6">
+                    <h4 className="font-semibold text-white mb-5 flex items-center">
+                      <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 mr-3">
+                        <Calendar className="w-4 h-4 text-white" />
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                      최근 활동
+                    </h4>
+                    <div className="space-y-3">
+                      {[
+                        { text: "새로운 포트폴리오 추가", time: "2시간 전", icon: "📸" },
+                        { text: "고객 리뷰 답글 작성", time: "5시간 전", icon: "💬" },
+                        { text: "견적서 발송 완료", time: "1일 전", icon: "📋" }
+                      ].map((activity, index) => (
+                        <div key={index} className="flex items-start space-x-3 p-3 bg-slate-700/30 rounded-lg hover:bg-slate-700/50 transition-colors duration-200">
+                          <span className="text-lg">{activity.icon}</span>
+                          <div className="flex-1">
+                            <p className="text-slate-200 text-sm font-medium">{activity.text}</p>
+                            <p className="text-slate-400 text-xs mt-1">{activity.time}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </div>
         </div>

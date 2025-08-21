@@ -17,9 +17,6 @@ import {
   Clock,
   User,
   Star,
-  Share2,
-  Heart,
-
   ZoomIn,
   ChevronLeft,
   ChevronRight,
@@ -28,7 +25,6 @@ import {
   Award,
   TrendingUp,
   CheckCircle,
-
   ExternalLink
 } from "lucide-react";
 import { Portfolio } from "@/components/PortfolioTab";
@@ -57,7 +53,6 @@ export default function PortfolioDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
-  const [isLiked, setIsLiked] = useState(false);
   
   const portfolioId = Array.isArray(params.id) ? params.id[0] : params.id;
 
@@ -140,29 +135,7 @@ export default function PortfolioDetailPage() {
     }
   };
 
-  // 공유하기
-  const handleShare = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: `${portfolio?.title} - 포트폴리오`,
-          text: portfolio?.description || '',
-          url: window.location.href,
-        });
-      } else {
-        await navigator.clipboard.writeText(window.location.href);
-        toast.success("링크가 클립보드에 복사되었습니다!");
-      }
-    } catch (error) {
-      console.error('공유 오류:', error);
-    }
-  };
 
-  // 찜하기
-  const handleLike = () => {
-    setIsLiked(!isLiked);
-    toast.success(isLiked ? "찜에서 제거되었습니다" : "찜 목록에 추가되었습니다");
-  };
 
   // 가격 포맷팅
   const formatPrice = (price: string | null) => {
@@ -211,40 +184,7 @@ export default function PortfolioDetailPage() {
       enableTabTracking={false}
       className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white"
     >
-      {/* Enhanced Header */}
-      <header className="border-b border-gray-800/50 bg-[#0f1012]/95 backdrop-blur-md sticky top-0 z-50 shadow-2xl">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center justify-between h-16">
-            {/* 빈 공간 */}
-            <div className="flex items-center space-x-4">
-            </div>
 
-            {/* 액션 버튼들 */}
-            <div className="flex items-center space-x-3">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleShare}
-                className="text-gray-400 hover:text-white hover:bg-gray-800/50"
-              >
-                <Share2 className="w-4 h-4 mr-1" />
-                공유
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLike}
-                className={`hover:bg-gray-800/50 ${
-                  isLiked ? 'text-red-400' : 'text-gray-400 hover:text-red-400'
-                }`}
-              >
-                <Heart className={`w-4 h-4 mr-1 ${isLiked ? 'fill-current' : ''}`} />
-                찜하기
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">

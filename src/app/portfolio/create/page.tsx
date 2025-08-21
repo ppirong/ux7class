@@ -4,6 +4,8 @@ import { useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
+import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
+import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,7 +46,7 @@ const regions = [
   "경상남도", "제주특별자치도", "전국"
 ];
 
-const workYears = Array.from({ length: 11 }, (_, i) => (2024 - i).toString());
+const workYears = Array.from({ length: 12 }, (_, i) => (2025 - i).toString());
 
 function CreatePortfolioContent() {
   const router = useRouter();
@@ -330,30 +332,34 @@ function CreatePortfolioContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0b0d] p-6">
-      <div className="max-w-4xl mx-auto space-y-8">
-        {/* 상단 네비게이션 */}
-        <div className="flex items-center space-x-4">
-          <Button
-            variant="ghost"
-            onClick={handleBack}
-            className="text-gray-400 hover:text-white hover:bg-gray-800"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            돌아가기
-          </Button>
-        </div>
+    <BreadcrumbWrapper 
+      pageName="portfolio-create" 
+      breadcrumbItem={defaultBreadcrumbItems.portfolioCreate()}
+    >
+      <div className="min-h-screen bg-[#0a0b0d] p-6">
+        <div className="max-w-4xl mx-auto space-y-8">
+          {/* 상단 네비게이션 */}
+          <div className="flex items-center space-x-4">
+            <Button
+              variant="ghost"
+              onClick={handleBack}
+              className="text-gray-400 hover:text-white hover:bg-gray-800"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              돌아가기
+            </Button>
+          </div>
 
-        {/* 헤더 섹션 */}
-        <div className="space-y-4">
-          <h1 className="text-3xl font-bold text-gray-200">
-            새 포트폴리오 등록
-          </h1>
-          <p className="text-gray-400 text-base leading-relaxed">
-            내용이 구체적일수록 계약 체결 확률이 높아져요.<br />
-            작업 과정, 현장 스케치, 전/후 결과 등을 담아보세요.
-          </p>
-        </div>
+          {/* 헤더 섹션 */}
+          <div className="space-y-4">
+            <h1 className="text-3xl font-bold text-gray-200">
+              새 포트폴리오 등록
+            </h1>
+            <p className="text-gray-400 text-base leading-relaxed">
+              내용이 구체적일수록 계약 체결 확률이 높아져요.<br />
+              작업 과정, 현장 스케치, 전/후 결과 등을 담아보세요.
+            </p>
+          </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* 필수 정보 */}
@@ -589,17 +595,17 @@ function CreatePortfolioContent() {
                     <Clock className="w-4 h-4 mr-1" />
                     작업 소요기간
                   </Label>
-                  <div className="flex max-w-[120px]">
+                  <div className="flex max-w-[140px]">
                     <Input
                       type="number"
                       value={portfolioData.workDuration}
                       onChange={(e) => handleInputChange('workDuration', e.target.value)}
                       placeholder="6"
-                      className="bg-gray-800/50 border-gray-600 text-white h-12 rounded-r-none text-right w-16"
+                      className="bg-gray-800/50 border-gray-600 text-white h-12 rounded-r-none text-center w-20"
                       min="1"
                       max="99"
                     />
-                    <div className="bg-gray-800/50 border border-l-0 border-gray-600 px-3 flex items-center rounded-r-md min-w-[50px]">
+                    <div className="bg-gray-800/50 border border-l-0 border-gray-600 px-4 flex items-center rounded-r-md min-w-[60px]">
                       <span className="text-gray-400 text-sm whitespace-nowrap">개월</span>
                     </div>
                   </div>
@@ -611,16 +617,16 @@ function CreatePortfolioContent() {
                     <Coins className="w-4 h-4 mr-1" />
                     계약 금액
                   </Label>
-                  <div className="flex max-w-[180px]">
+                  <div className="flex max-w-[200px]">
                     <Input
                       type="number"
                       value={portfolioData.finalPrice}
                       onChange={(e) => handleInputChange('finalPrice', e.target.value)}
                       placeholder="1,000,000"
-                      className="bg-gray-800/50 border-gray-600 text-white h-12 rounded-r-none text-right w-32"
+                      className="bg-gray-800/50 border-gray-600 text-white h-12 rounded-r-none text-center w-36"
                       max="10000000000"
                     />
-                    <div className="bg-gray-800/50 border border-l-0 border-gray-600 px-3 flex items-center rounded-r-md">
+                    <div className="bg-gray-800/50 border border-l-0 border-gray-600 px-4 flex items-center rounded-r-md min-w-[50px]">
                       <span className="text-gray-400 text-sm">원</span>
                     </div>
                   </div>
@@ -677,9 +683,10 @@ function CreatePortfolioContent() {
               </Button>
             </div>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
-    </div>
+    </BreadcrumbWrapper>
   );
 }
 

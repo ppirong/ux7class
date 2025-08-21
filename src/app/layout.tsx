@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import { koKR } from "@clerk/localizations";
+import Link from "next/link";
 import AuthButtons from "@/components/AuthButtons";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -80,9 +81,15 @@ export default function RootLayout({
           className={`${poppins.variable} antialiased`}
           suppressHydrationWarning={true}
         >
-          <header className="border-b border-border">
+          <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
             <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-              <h1 className="text-xl font-bold">아이따셔</h1>
+              <Link 
+                href="/" 
+                className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent hover:opacity-80 transition-all duration-300 hover:scale-105 cursor-pointer"
+                aria-label="홈으로 이동"
+              >
+                아이따셔
+              </Link>
               <AuthButtons />
             </div>
           </header>

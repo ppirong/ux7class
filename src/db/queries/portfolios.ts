@@ -5,7 +5,65 @@ import {
 } from '@/db/schema'
 import { eq, desc, and } from 'drizzle-orm'
 
-// 업체별 포트폴리오 목록 조회
+// 포트폴리오 생성 데이터 타입 정의
+export interface CreatePortfolioData {
+  contractorId: number
+  title: string
+  description?: string | null
+  serviceType: string
+  projectDuration?: number | null
+  projectCost?: string | null
+  projectYear?: number | null
+  location?: string | null
+  images: string[]
+  isPublic?: boolean
+}
+
+// 사용자 ID로 업체 ID 조회
+export async function getContractorIdByUserId(userId: string) {
+  const result = await db
+    .select({ id: contractors.id })
+    .from(contractors)
+    .where(eq(contractors.clerkUserId, userId))
+    .limit(1)
+  
+  return result[0]?.id || null
+}
+
+// 포트폴리오 생성
+export async function createPortfolio(data: CreatePortfolioData) {
+  const result = await db
+    .insert(portfolios)
+    .values({
+      contractorId: data.contractorId,
+      title: data.title.trim(),
+      description: data.description?.trim() || null,
+      serviceType: data.serviceType.trim(),
+      projectDuration: data.projectDuration,
+      projectCost: data.projectCost?.trim() || null,
+      projectYear: data.projectYear,
+      location: data.location || null,
+      images: data.images,
+      isPublic: data.isPublic ?? true,
+    })
+    .returning()
+  
+  return result[0] || null
+}
+
+// 사용자별 포트폴리오 목록 조회 (인증된 사용자)
+export async function getPortfoliosByUserId(userId: string) {
+  const contractorId = await getContractorIdByUserId(userId)
+  if (!contractorId) return []
+  
+  return await db
+    .select()
+    .from(portfolios)
+    .where(eq(portfolios.contractorId, contractorId))
+    .orderBy(desc(portfolios.createdAt))
+}
+
+// 업체별 포트폴리오 목록 조회 (작업연도 최신순)
 export async function getPortfoliosByContractorId(contractorId: number) {
   return await db
     .select()
@@ -14,7 +72,7 @@ export async function getPortfoliosByContractorId(contractorId: number) {
       eq(portfolios.contractorId, contractorId),
       eq(portfolios.isPublic, true)
     ))
-    .orderBy(desc(portfolios.featuredOrder), desc(portfolios.createdAt))
+    .orderBy(desc(portfolios.projectYear), desc(portfolios.createdAt))
 }
 
 // 개별 포트폴리오 상세 조회
