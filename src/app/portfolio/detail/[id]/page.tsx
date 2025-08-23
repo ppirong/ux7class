@@ -24,8 +24,7 @@ import {
   Building,
   Award,
   TrendingUp,
-  CheckCircle,
-  ExternalLink
+  CheckCircle
 } from "lucide-react";
 import { Portfolio } from "@/components/PortfolioTab";
 
@@ -192,6 +191,10 @@ export default function PortfolioDetailPage() {
           <div className="lg:col-span-8">
             {/* 포트폴리오 헤더 */}
             <div className="mb-6 md:mb-8">
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-4 md:mb-6 leading-tight">
+                {portfolio.title}
+              </h1>
+              
               <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-4">
                 <Badge className="bg-purple-600/20 text-purple-300 border-purple-500/30 text-xs md:text-sm">
                   {portfolio.serviceType}
@@ -208,13 +211,11 @@ export default function PortfolioDetailPage() {
                 ) : null}
               </div>
               
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-3 md:mb-4 leading-tight">
-                {portfolio.title}
-              </h1>
-              
               {portfolio.description ? (
                 <p className="text-gray-300 text-base md:text-lg leading-relaxed">
-                  {portfolio.description}
+                  {portfolio.description.length > 500 
+                    ? portfolio.description.substring(0, 500) + '...' 
+                    : portfolio.description}
                 </p>
               ) : null}
             </div>
@@ -335,17 +336,19 @@ export default function PortfolioDetailPage() {
                     </p>
                   </div>
 
-                  {/* 완료 연도 */}
+                  {/* 작업 연도 */}
                   <div className="space-y-2">
                     <div className="flex items-center text-gray-400">
                       <Calendar className="w-4 h-4 mr-2" />
-                      <span className="text-sm font-medium">완료 연도</span>
+                      <span className="text-sm font-medium">작업 연도</span>
                     </div>
                     <p className="text-white text-lg font-semibold">
                       {portfolio.projectYear || new Date(portfolio.createdAt).getFullYear()}년
                     </p>
                   </div>
                 </div>
+
+
 
                 {/* 위치 정보 */}
                 {portfolio.location ? (
@@ -406,14 +409,7 @@ export default function PortfolioDetailPage() {
                     <Button className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 rounded-lg font-medium shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105">
                       견적 요청하기
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      className="w-full border-gray-600 text-gray-300 hover:bg-gray-800/50 hover:border-purple-500/50 transition-all duration-200"
-                      onClick={() => router.push('/contractor-profile')}
-                    >
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      업체 프로필 보기
-                    </Button>
+
                   </div>
 
                   {/* 응답 시간 */}

@@ -9,7 +9,14 @@ export default function HeroSection() {
     <section className="relative py-20 px-6 overflow-hidden">
       {/* Background Animation */}
       <div className="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-blue-600/10 to-teal-600/10"></div>
-      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
+      <div className="absolute inset-0 opacity-10">
+        <div className="w-full h-full bg-gradient-to-r from-gray-800/20 via-gray-700/20 to-gray-800/20" 
+             style={{
+               backgroundImage: `radial-gradient(circle at 1px 1px, rgba(255,255,255,0.15) 1px, transparent 0)`,
+               backgroundSize: '20px 20px'
+             }}
+        ></div>
+      </div>
       
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="text-center mb-16">

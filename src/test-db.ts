@@ -89,6 +89,34 @@ async function main() {
       console.log(`  ↳ ${fk.table_name}.${fk.column_name} → ${fk.foreign_table_name}.${fk.foreign_column_name}`);
     });
     
+    // 실제 데이터 조회 테스트
+    console.log('\n📊 테이블 데이터 조회 중...');
+    
+    try {
+      const contractorsCount = await db.execute(sql`SELECT COUNT(*) as count FROM contractors`);
+      console.log(`✅ contractors: ${contractorsCount.rows[0].count}개 레코드`);
+      
+      if (contractorsCount.rows[0].count > 0) {
+        try {
+          const contractors = await db.execute(sql`SELECT id, "businessName" FROM contractors LIMIT 5`);
+          console.log('   📋 최근 contractors 목록:');
+          contractors.rows.forEach(row => {
+            console.log(`   → ID: ${row.id}, 업체명: ${row.businessName}`);
+          });
+        } catch (err) {
+          console.log('   ❌ 상세 조회 실패, 기본 정보만 조회');
+          const basicInfo = await db.execute(sql`SELECT id FROM contractors LIMIT 5`);
+          console.log(`   📋 contractors ID 목록: ${basicInfo.rows.map(r => r.id).join(', ')}`);
+        }
+      }
+      
+      const portfoliosCount = await db.execute(sql`SELECT COUNT(*) as count FROM portfolios`);
+      console.log(`✅ portfolios: ${portfoliosCount.rows[0].count}개 레코드`);
+      
+    } catch (dataError) {
+      console.error('❌ 데이터 조회 오류:', dataError.message);
+    }
+
     console.log('\n🎉 데이터베이스 테이블 검증 완료!');
     console.log(`📈 총 ${tables.length}개의 테이블이 성공적으로 생성되었습니다.`);
     

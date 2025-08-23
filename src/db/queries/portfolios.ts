@@ -148,3 +148,93 @@ export async function getRecentPortfolios(limit: number = 8) {
     .orderBy(desc(portfolios.createdAt))
     .limit(limit)
 }
+
+// 사용자별 개별 포트폴리오 조회 (편집용)
+export async function getPortfolioByIdForUser(portfolioId: number, userId: string) {
+  const contractorId = await getContractorIdByUserId(userId)
+  if (!contractorId) return null
+  
+  const result = await db
+    .select()
+    .from(portfolios)
+    .where(and(
+      eq(portfolios.id, portfolioId),
+      eq(portfolios.contractorId, contractorId)
+    ))
+    .limit(1)
+
+  return result[0] || null
+}
+
+// 포트폴리오 업데이트 데이터 타입 정의
+export interface UpdatePortfolioData {
+  title?: string
+  description?: string | null
+  serviceType?: string
+  projectDuration?: number | null
+  projectCost?: string | null
+  projectYear?: number | null
+  location?: string | null
+  images?: string[]
+}
+
+// 포트폴리오 업데이트
+export async function updatePortfolio(
+  portfolioId: number, 
+  userId: string, 
+  data: UpdatePortfolioData
+) {
+  const contractorId = await getContractorIdByUserId(userId)
+  if (!contractorId) return null
+  
+  // 권한 확인 - 사용자가 소유한 포트폴리오인지 확인
+  const existingPortfolio = await db
+    .select()
+    .from(portfolios)
+    .where(and(
+      eq(portfolios.id, portfolioId),
+      eq(portfolios.contractorId, contractorId)
+    ))
+    .limit(1)
+  
+  if (existingPortfolio.length === 0) {
+    return null
+  }
+  
+  const result = await db
+    .update(portfolios)
+    .set({
+      ...data,
+      updatedAt: new Date(),
+    })
+    .where(eq(portfolios.id, portfolioId))
+    .returning()
+  
+  return result[0] || null
+}
+
+// 포트폴리오 삭제
+export async function deletePortfolio(portfolioId: number, userId: string) {
+  const contractorId = await getContractorIdByUserId(userId)
+  if (!contractorId) return false
+  
+  // 권한 확인 - 사용자가 소유한 포트폴리오인지 확인
+  const existingPortfolio = await db
+    .select()
+    .from(portfolios)
+    .where(and(
+      eq(portfolios.id, portfolioId),
+      eq(portfolios.contractorId, contractorId)
+    ))
+    .limit(1)
+  
+  if (existingPortfolio.length === 0) {
+    return false
+  }
+  
+  await db
+    .delete(portfolios)
+    .where(eq(portfolios.id, portfolioId))
+  
+  return true
+}
