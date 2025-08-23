@@ -4,6 +4,7 @@ import { ContractorWithSummary } from "@/db/queries/contractors";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import { 
   Star, 
   MapPin, 
@@ -204,13 +205,14 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
                   {contractor.recentMedia.slice(0, 3).map((media) => (
                     <div 
                       key={media.id} 
-                      className="w-16 h-16 bg-gray-800 rounded-lg overflow-hidden"
+                      className="w-16 h-16 bg-gray-800 rounded-lg overflow-hidden relative"
                     >
                       {media.type === 'image' ? (
-                        <img
+                        <Image
                           src={media.filePath}
                           alt={media.originalFileName}
-                          className="w-full h-full object-cover"
+                          fill
+                          className="object-cover"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
                             target.style.display = 'none';

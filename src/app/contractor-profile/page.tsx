@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser, UserButton } from "@clerk/nextjs";
+import Image from "next/image";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { getCurrentContractorAction } from "@/app/actions/contractor-actions";
 import { Button } from "@/components/ui/button";
@@ -586,10 +587,11 @@ function ContractorProfileContent() {
                             onClick={() => openGallery(index)}
                           >
                             {media.type === 'image' ? (
-                              <img
+                              <Image
                                 src={media.filePath}
                                 alt={media.originalFileName}
-                                className="w-full h-full object-cover"
+                                fill
+                                className="object-cover"
                                 onError={(e) => {
                                   const target = e.target as HTMLImageElement;
                                   target.style.display = 'none';

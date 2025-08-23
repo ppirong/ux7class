@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -589,10 +590,11 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
                             onClick={() => openGallery(index)}
                           >
                             {media.type === 'image' ? (
-                              <img
+                              <Image
                                 src={media.filePath}
                                 alt={media.originalFileName}
-                                className="w-full h-full object-cover"
+                                fill
+                                className="object-cover"
                                 onLoad={() => {
                                   console.log('이미지 로드 성공:', media.filePath);
                                 }}

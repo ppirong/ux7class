@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
+import Image from "next/image";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
@@ -226,10 +227,11 @@ export default function PortfolioDetailPage() {
                 <CardContent className="p-0">
                   {/* 메인 이미지 */}
                   <div className="relative aspect-video bg-gray-800 overflow-hidden cursor-pointer group">
-                    <img
+                    <Image
                       src={(portfolio.images as string[])[selectedImageIndex]}
                       alt={`${portfolio.title} - 이미지 ${selectedImageIndex + 1}`}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
                       onClick={() => openGallery(selectedImageIndex)}
                     />
                     
@@ -282,16 +284,17 @@ export default function PortfolioDetailPage() {
                           <button
                             key={index}
                             onClick={() => setSelectedImageIndex(index)}
-                            className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
+                            className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 relative ${
                               selectedImageIndex === index
                                 ? 'border-purple-500 ring-2 ring-purple-500/30'
                                 : 'border-gray-600 hover:border-gray-500'
                             }`}
                           >
-                            <img
+                            <Image
                               src={image}
                               alt={`썸네일 ${index + 1}`}
-                              className="w-full h-full object-cover"
+                              fill
+                              className="object-cover"
                             />
                           </button>
                         ))}
@@ -472,9 +475,11 @@ export default function PortfolioDetailPage() {
 
             {/* 이미지 */}
             <div className="relative max-w-5xl max-h-full">
-              <img
+              <Image
                 src={(portfolio.images as string[])[selectedImageIndex]}
                 alt={`${portfolio.title} - 이미지 ${selectedImageIndex + 1}`}
+                width={1200}
+                height={800}
                 className="max-w-full max-h-full object-contain"
               />
 

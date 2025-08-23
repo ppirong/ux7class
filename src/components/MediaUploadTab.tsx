@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Image from "next/image";
 import {
   Upload,
   X,
@@ -372,10 +373,11 @@ export default function MediaUploadTab({
                         </div>
                       </div>
                     ) : (
-                      <img
+                      <Image
                         src={media.preview}
                         alt="미리보기"
-                        className="w-full h-full object-cover"
+                        fill
+                        className="object-cover"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
                           target.style.display = 'none';

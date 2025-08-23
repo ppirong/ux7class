@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import Image from "next/image";
 import {
   Eye,
   Calendar,
@@ -247,10 +248,11 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
             {/* 포트폴리오 이미지 */}
             <div className="aspect-video bg-gray-800 relative overflow-hidden">
               {portfolio.images && Array.isArray(portfolio.images) && portfolio.images.length > 0 ? (
-                <img
+                <Image
                   src={(portfolio.images as string[])[0]}
                   alt={portfolio.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  className="object-cover"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">

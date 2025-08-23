@@ -25,6 +25,7 @@ import {
   Coins
 } from "lucide-react";
 import { updatePortfolioAction } from "./actions";
+import Image from "next/image";
 
 // 타입 정의
 interface PortfolioData {
@@ -428,11 +429,12 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
                 <div className="flex gap-4">
                   {representativePreview ? (
                     <div className="relative group">
-                      <div className="w-28 h-28 rounded-lg border-2 border-gray-600 overflow-hidden bg-gray-800">
-                        <img
+                      <div className="w-28 h-28 rounded-lg border-2 border-gray-600 overflow-hidden bg-gray-800 relative">
+                        <Image
                           src={representativePreview}
                           alt="대표 이미지"
-                          className="w-full h-full object-cover"
+                          fill
+                          className="object-cover"
                         />
                       </div>
                       {!isSubmitting && (
@@ -472,11 +474,12 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
                 <div className="grid grid-cols-5 gap-3">
                   {detailPreviews.map((preview, index) => (
                     <div key={index} className="relative group">
-                      <div className="w-full aspect-square rounded-lg border-2 border-gray-600 overflow-hidden bg-gray-800">
-                        <img
+                      <div className="w-full aspect-square rounded-lg border-2 border-gray-600 overflow-hidden bg-gray-800 relative">
+                        <Image
                           src={preview}
                           alt={`상세 이미지 ${index + 1}`}
-                          className="w-full h-full object-cover"
+                          fill
+                          className="object-cover"
                         />
                       </div>
                       {!isSubmitting && (

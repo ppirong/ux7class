@@ -11,6 +11,7 @@ import {
   DollarSign
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 interface Portfolio {
   id: number;
@@ -57,10 +58,11 @@ export default function FeaturedPortfolios({ portfolios }: FeaturedPortfoliosPro
           {/* Portfolio Image */}
           <div className="relative h-48 bg-gradient-to-br from-purple-600/20 to-blue-600/20">
             {portfolio.images && Array.isArray(portfolio.images) && portfolio.images.length > 0 ? (
-              <img
+              <Image
                 src={(portfolio.images as string[])[0]}
                 alt={portfolio.title}
-                className="w-full h-full object-cover"
+                fill
+                className="object-cover"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
                   target.style.display = 'none';

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import { 
   X, 
   ChevronLeft, 
@@ -316,9 +317,11 @@ export default function MediaGalleryCarousel({
                   <CarouselItem key={media.id} className="h-full flex items-center justify-center">
                     <div className="w-full h-full flex items-center justify-center p-8">
                       {media.type === 'image' ? (
-                        <img
+                        <Image
                           src={media.filePath}
                           alt={media.originalFileName}
+                          width={800}
+                          height={600}
                           className="max-w-full max-h-full object-contain transition-all duration-300 ease-in-out"
                           style={{
                             transform: `scale(${zoomLevel}) rotate(${rotation}deg)`,
@@ -391,10 +394,11 @@ export default function MediaGalleryCarousel({
                       }`}
                     >
                       {media.type === 'image' ? (
-                        <img
+                        <Image
                           src={media.filePath}
                           alt={media.originalFileName}
-                          className="w-full h-full object-cover"
+                          fill
+                          className="object-cover"
                           onLoad={() => {
                             console.log('썸네일 이미지 로드 성공:', media.filePath);
                           }}
