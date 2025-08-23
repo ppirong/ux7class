@@ -595,6 +595,9 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
                                 alt={media.originalFileName}
                                 fill
                                 className="object-cover"
+                                sizes="(max-width: 768px) 33vw, 25vw"
+                                priority={index === 0}
+                                unoptimized={true}
                                 onLoad={() => {
                                   console.log('이미지 로드 성공:', media.filePath);
                                 }}

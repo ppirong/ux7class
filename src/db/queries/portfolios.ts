@@ -238,3 +238,41 @@ export async function deletePortfolio(portfolioId: number, userId: string) {
   
   return true
 }
+
+// 업체의 포트폴리오 네비게이션 정보 조회 (이전/다음 포트폴리오 ID)
+export async function getPortfolioNavigation(contractorId: number, currentPortfolioId: number) {
+  // 해당 업체의 모든 공개 포트폴리오를 순서대로 조회
+  const portfolioList = await db
+    .select({
+      id: portfolios.id,
+      title: portfolios.title
+    })
+    .from(portfolios)
+    .where(and(
+      eq(portfolios.contractorId, contractorId),
+      eq(portfolios.isPublic, true)
+    ))
+    .orderBy(desc(portfolios.projectYear), desc(portfolios.createdAt))
+
+  if (portfolioList.length === 0) {
+    return { prevPortfolio: null, nextPortfolio: null, totalCount: 0, currentIndex: -1 }
+  }
+
+  // 현재 포트폴리오의 인덱스 찾기
+  const currentIndex = portfolioList.findIndex(p => p.id === currentPortfolioId)
+  
+  if (currentIndex === -1) {
+    return { prevPortfolio: null, nextPortfolio: null, totalCount: portfolioList.length, currentIndex: -1 }
+  }
+
+  // 이전/다음 포트폴리오 결정
+  const prevPortfolio = currentIndex > 0 ? portfolioList[currentIndex - 1] : null
+  const nextPortfolio = currentIndex < portfolioList.length - 1 ? portfolioList[currentIndex + 1] : null
+
+  return {
+    prevPortfolio,
+    nextPortfolio,
+    totalCount: portfolioList.length,
+    currentIndex: currentIndex + 1 // 1-based index for display
+  }
+}

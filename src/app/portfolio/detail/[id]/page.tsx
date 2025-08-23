@@ -39,6 +39,13 @@ interface PortfolioDetailData extends Portfolio {
   };
 }
 
+interface PortfolioNavigation {
+  prevPortfolio: { id: number; title: string } | null;
+  nextPortfolio: { id: number; title: string } | null;
+  totalCount: number;
+  currentIndex: number;
+}
+
 export default function PortfolioDetailPage() {
   const router = useRouter();
   const params = useParams();
@@ -50,6 +57,7 @@ export default function PortfolioDetailPage() {
     enableTabTracking: false,
   });
   const [portfolio, setPortfolio] = useState<PortfolioDetailData | null>(null);
+  const [navigation, setNavigation] = useState<PortfolioNavigation | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
@@ -60,11 +68,15 @@ export default function PortfolioDetailPage() {
   const fetchPortfolio = useCallback(async () => {
     try {
       setIsLoading(true);
-      // 공개 API를 사용하여 인증 없이도 접근 가능하게 함
-      const response = await fetch(`/api/portfolio/public/${portfolioId}`);
       
-      if (!response.ok) {
-        if (response.status === 404) {
+      // 포트폴리오 정보와 네비게이션 정보를 병렬로 로드
+      const [portfolioResponse, navigationResponse] = await Promise.all([
+        fetch(`/api/portfolio/public/${portfolioId}`),
+        fetch(`/api/portfolio/navigation/${portfolioId}`)
+      ]);
+      
+      if (!portfolioResponse.ok) {
+        if (portfolioResponse.status === 404) {
           toast.error("포트폴리오를 찾을 수 없습니다.", {
             description: "삭제되었거나 존재하지 않는 포트폴리오입니다.",
             duration: 4000,
@@ -75,8 +87,14 @@ export default function PortfolioDetailPage() {
         throw new Error('포트폴리오를 가져오는데 실패했습니다.');
       }
       
-      const data = await response.json();
-      setPortfolio(data.portfolio);
+      const portfolioData = await portfolioResponse.json();
+      setPortfolio(portfolioData.portfolio);
+      
+      // 네비게이션 정보 설정 (실패해도 포트폴리오는 표시)
+      if (navigationResponse.ok) {
+        const navigationData = await navigationResponse.json();
+        setNavigation(navigationData.navigation);
+      }
       
     } catch (error) {
       console.error('포트폴리오 로딩 오류:', error);
@@ -118,6 +136,39 @@ export default function PortfolioDetailPage() {
       setSelectedImageIndex((prev) => (prev - 1 + totalImages) % totalImages);
     }
   };
+
+  // 포트폴리오 네비게이션
+  const navigateToPortfolio = useCallback((portfolioId: number) => {
+    router.push(`/portfolio/detail/${portfolioId}`);
+  }, [router]);
+
+  // 키보드 네비게이션
+  useEffect(() => {
+    const handleKeyPress = (event: KeyboardEvent) => {
+      if (!navigation) return;
+      
+      // ESC키로 갤러리 닫기
+      if (event.key === 'Escape' && isGalleryOpen) {
+        closeGallery();
+        return;
+      }
+      
+      // 갤러리가 열려있으면 다른 키보드 이벤트 무시
+      if (isGalleryOpen) return;
+      
+      // 좌우 화살표로 포트폴리오 네비게이션
+      if (event.key === 'ArrowLeft' && navigation.prevPortfolio) {
+        event.preventDefault();
+        navigateToPortfolio(navigation.prevPortfolio.id);
+      } else if (event.key === 'ArrowRight' && navigation.nextPortfolio) {
+        event.preventDefault();
+        navigateToPortfolio(navigation.nextPortfolio.id);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [navigation, isGalleryOpen, navigateToPortfolio]);
 
   // 뒤로가기
   const handleBack = () => {
@@ -187,6 +238,133 @@ export default function PortfolioDetailPage() {
 
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
+        {/* 포트폴리오 네비게이션 */}
+        {navigation && navigation.totalCount > 1 && (
+          <>
+            {/* 데스크톱 네비게이션 */}
+            <div className="mb-8 hidden md:block">
+              <div className="flex items-center justify-between bg-gradient-to-r from-gray-900/60 to-gray-800/60 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-4 md:p-6 shadow-2xl">
+                {/* 이전 포트폴리오 */}
+                <div className="flex-1">
+                  {navigation.prevPortfolio ? (
+                    <button
+                      onClick={() => navigateToPortfolio(navigation.prevPortfolio!.id)}
+                      className="group flex items-center space-x-3 text-left w-full hover:bg-gray-800/50 rounded-xl p-3 transition-all duration-300 hover:scale-105"
+                    >
+                      <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full flex items-center justify-center group-hover:shadow-lg group-hover:shadow-purple-500/25 transition-all duration-300">
+                        <ChevronLeft className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-gray-400 mb-1">이전 포트폴리오</p>
+                        <p className="text-sm font-medium text-white truncate group-hover:text-purple-300 transition-colors">
+                          {navigation.prevPortfolio.title}
+                        </p>
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="p-3">
+                      <div className="flex items-center space-x-3 opacity-30">
+                        <div className="w-10 h-10 bg-gray-600 rounded-full flex items-center justify-center">
+                          <ChevronLeft className="w-5 h-5 text-gray-500" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-gray-500">이전 포트폴리오</p>
+                          <p className="text-sm text-gray-500">첫 번째 포트폴리오</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 중앙 인디케이터 */}
+                <div className="flex-shrink-0 mx-4 md:mx-8">
+                  <div className="text-center">
+                    <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">
+                      {navigation.currentIndex} / {navigation.totalCount}
+                    </div>
+                    <p className="text-xs text-gray-400 mt-2">포트폴리오</p>
+                  </div>
+                </div>
+
+                {/* 다음 포트폴리오 */}
+                <div className="flex-1">
+                  {navigation.nextPortfolio ? (
+                    <button
+                      onClick={() => navigateToPortfolio(navigation.nextPortfolio!.id)}
+                      className="group flex items-center justify-end space-x-3 text-right w-full hover:bg-gray-800/50 rounded-xl p-3 transition-all duration-300 hover:scale-105"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-gray-400 mb-1">다음 포트폴리오</p>
+                        <p className="text-sm font-medium text-white truncate group-hover:text-purple-300 transition-colors">
+                          {navigation.nextPortfolio.title}
+                        </p>
+                      </div>
+                      <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full flex items-center justify-center group-hover:shadow-lg group-hover:shadow-purple-500/25 transition-all duration-300">
+                        <ChevronRight className="w-5 h-5 text-white" />
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="p-3">
+                      <div className="flex items-center justify-end space-x-3 opacity-30">
+                        <div>
+                          <p className="text-xs text-gray-500">다음 포트폴리오</p>
+                          <p className="text-sm text-gray-500">마지막 포트폴리오</p>
+                        </div>
+                        <div className="w-10 h-10 bg-gray-600 rounded-full flex items-center justify-center">
+                          <ChevronRight className="w-5 h-5 text-gray-500" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* 모바일 네비게이션 */}
+            <div className="mb-6 md:hidden">
+              <div className="bg-gradient-to-r from-gray-900/80 to-gray-800/80 backdrop-blur-sm border border-gray-700/50 rounded-xl p-3 shadow-xl">
+                <div className="flex items-center justify-between">
+                  {/* 이전 버튼 */}
+                  <button
+                    onClick={() => navigation.prevPortfolio && navigateToPortfolio(navigation.prevPortfolio.id)}
+                    disabled={!navigation.prevPortfolio}
+                    className={`flex items-center justify-center w-10 h-10 rounded-full transition-all duration-300 ${
+                      navigation.prevPortfolio
+                        ? 'bg-gradient-to-r from-purple-600 to-blue-600 hover:scale-110 hover:shadow-lg hover:shadow-purple-500/25'
+                        : 'bg-gray-600 opacity-30 cursor-not-allowed'
+                    }`}
+                  >
+                    <ChevronLeft className="w-5 h-5 text-white" />
+                  </button>
+
+                  {/* 현재 위치 및 제목 */}
+                  <div className="flex-1 mx-3 text-center">
+                    <div className="bg-gradient-to-r from-purple-600/20 to-blue-600/20 border border-purple-500/30 rounded-lg px-3 py-1 mb-1">
+                      <span className="text-xs font-bold text-purple-300">
+                        {navigation.currentIndex} / {navigation.totalCount}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-400 truncate">포트폴리오 탐색</p>
+                  </div>
+
+                  {/* 다음 버튼 */}
+                  <button
+                    onClick={() => navigation.nextPortfolio && navigateToPortfolio(navigation.nextPortfolio.id)}
+                    disabled={!navigation.nextPortfolio}
+                    className={`flex items-center justify-center w-10 h-10 rounded-full transition-all duration-300 ${
+                      navigation.nextPortfolio
+                        ? 'bg-gradient-to-r from-purple-600 to-blue-600 hover:scale-110 hover:shadow-lg hover:shadow-purple-500/25'
+                        : 'bg-gray-600 opacity-30 cursor-not-allowed'
+                    }`}
+                  >
+                    <ChevronRight className="w-5 h-5 text-white" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           {/* 메인 콘텐츠 */}
           <div className="lg:col-span-8">
@@ -232,7 +410,20 @@ export default function PortfolioDetailPage() {
                       alt={`${portfolio.title} - 이미지 ${selectedImageIndex + 1}`}
                       fill
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
+                      priority={selectedImageIndex === 0}
+                      unoptimized={true}
+                      placeholder="blur"
+                      blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkbHB0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R7KOd3y+xLNSBAMo5s0+TQINjEjcLxrQ5pKOmfSLVJ1jjLF5HcZlP8AGE7Qpk3VQhQQRV+mFe80A8r83fL5GD33Y8fDCxwsQl8tD90qBLJIDO4hbWHYVJlFjON1z8kXdGYPPD+eqrXmj68q8BqhRzgPFWCw=="
                       onClick={() => openGallery(selectedImageIndex)}
+                      onError={(e) => {
+                        console.error('메인 이미지 로드 실패:', (portfolio.images as string[])[selectedImageIndex]);
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                      }}
+                      onLoad={() => {
+                        console.log('메인 이미지 로드 성공:', (portfolio.images as string[])[selectedImageIndex]);
+                      }}
                     />
                     
                     {/* 줌 인 아이콘 */}
@@ -295,6 +486,17 @@ export default function PortfolioDetailPage() {
                               alt={`썸네일 ${index + 1}`}
                               fill
                               className="object-cover"
+                              sizes="64px"
+                              priority={false}
+                              unoptimized={true}
+                              onError={(e) => {
+                                console.error('썸네일 이미지 로드 실패:', image);
+                                const target = e.target as HTMLImageElement;
+                                target.style.display = 'none';
+                              }}
+                              onLoad={() => {
+                                console.log('썸네일 이미지 로드 성공:', image);
+                              }}
                             />
                           </button>
                         ))}
@@ -481,6 +683,17 @@ export default function PortfolioDetailPage() {
                 width={1200}
                 height={800}
                 className="max-w-full max-h-full object-contain"
+                sizes="100vw"
+                priority={true}
+                unoptimized={true}
+                onError={(e) => {
+                  console.error('갤러리 모달 이미지 로드 실패:', (portfolio.images as string[])[selectedImageIndex]);
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                }}
+                onLoad={() => {
+                  console.log('갤러리 모달 이미지 로드 성공:', (portfolio.images as string[])[selectedImageIndex]);
+                }}
               />
 
               {/* 네비게이션 버튼 */}
@@ -511,6 +724,45 @@ export default function PortfolioDetailPage() {
           </div>
         </div>
       ) : null}
+
+      {/* 플로팅 네비게이션 (양쪽 사이드) */}
+      {navigation && navigation.totalCount > 1 && (
+        <>
+          {/* 왼쪽 사이드 - 이전 포트폴리오 */}
+          {navigation.prevPortfolio && (
+            <button
+              onClick={() => navigateToPortfolio(navigation.prevPortfolio!.id)}
+              className="fixed left-4 top-1/2 transform -translate-y-1/2 z-40 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-full p-3 shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 hover:scale-110 group hidden lg:flex items-center justify-center"
+              title={`이전: ${navigation.prevPortfolio.title}`}
+            >
+              <ChevronLeft className="w-6 h-6 text-white" />
+              <div className="absolute left-full ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                <div className="bg-gray-900 text-white text-sm rounded-lg px-3 py-2 shadow-xl border border-gray-700 max-w-48">
+                  <p className="text-xs text-gray-400 mb-1">이전 포트폴리오</p>
+                  <p className="font-medium truncate">{navigation.prevPortfolio.title}</p>
+                </div>
+              </div>
+            </button>
+          )}
+
+          {/* 오른쪽 사이드 - 다음 포트폴리오 */}
+          {navigation.nextPortfolio && (
+            <button
+              onClick={() => navigateToPortfolio(navigation.nextPortfolio!.id)}
+              className="fixed right-4 top-1/2 transform -translate-y-1/2 z-40 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-full p-3 shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 hover:scale-110 group hidden lg:flex items-center justify-center"
+              title={`다음: ${navigation.nextPortfolio.title}`}
+            >
+              <ChevronRight className="w-6 h-6 text-white" />
+              <div className="absolute right-full mr-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                <div className="bg-gray-900 text-white text-sm rounded-lg px-3 py-2 shadow-xl border border-gray-700 max-w-48">
+                  <p className="text-xs text-gray-400 mb-1">다음 포트폴리오</p>
+                  <p className="font-medium truncate">{navigation.nextPortfolio.title}</p>
+                </div>
+              </div>
+            </button>
+          )}
+        </>
+      )}
     </BreadcrumbWrapper>
   );
 }

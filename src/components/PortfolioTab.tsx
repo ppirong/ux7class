@@ -253,6 +253,19 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
                   alt={portfolio.title}
                   fill
                   className="object-cover"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  priority={false}
+                  unoptimized={true}
+                  placeholder="blur"
+                  blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkbHB0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R7KOd3y+xLNSBAMo5s0+TQINjEjcLxrQ5pKOmfSLVJ1jjLF5HcZlP8AGE7Qpk3VQhQQRV+mFe80A8r83fL5GD33Y8fDCxwsQl8tD90qBLJIDO4hbWHYVJlFjON1z8kXdGYPPD+eqrXmj68q8BqhRzgPFWCw=="
+                  onError={(e) => {
+                    console.error('포트폴리오 이미지 로드 실패:', (portfolio.images as string[])[0]);
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                  }}
+                  onLoad={() => {
+                    console.log('포트폴리오 이미지 로드 성공:', (portfolio.images as string[])[0]);
+                  }}
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">

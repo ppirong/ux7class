@@ -323,6 +323,9 @@ export default function MediaGalleryCarousel({
                           width={800}
                           height={600}
                           className="max-w-full max-h-full object-contain transition-all duration-300 ease-in-out"
+                          sizes="100vw"
+                          priority={current === mediaFiles.indexOf(media)}
+                          unoptimized={true}
                           style={{
                             transform: `scale(${zoomLevel}) rotate(${rotation}deg)`,
                             cursor: isZoomed ? 'grab' : 'default'
@@ -399,6 +402,9 @@ export default function MediaGalleryCarousel({
                           alt={media.originalFileName}
                           fill
                           className="object-cover"
+                          sizes="64px"
+                          priority={false}
+                          unoptimized={true}
                           onLoad={() => {
                             console.log('썸네일 이미지 로드 성공:', media.filePath);
                           }}
