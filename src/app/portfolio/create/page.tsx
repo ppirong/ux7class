@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Image from "next/image";
@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { compressImage, compressMultipleImages, formatFileSize, isSupportedImageFile } from "@/lib/image-compression";
+import ImageCompressionProgress from "@/components/ImageCompressionProgress";
 import {
   X,
   MapPin,
@@ -51,6 +53,12 @@ const workYears = Array.from({ length: 12 }, (_, i) => (2025 - i).toString());
 
 function CreatePortfolioContent() {
   const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+  
+  // 클라이언트 사이드에서만 실행되도록 보장
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   // 네비게이션 히스토리 관리
   const { getReturnPath } = useNavigationHistory({
@@ -74,6 +82,16 @@ function CreatePortfolioContent() {
 
   const [representativeImagePreview, setRepresentativeImagePreview] = useState<string | null>(null);
   const [detailImagePreviews, setDetailImagePreviews] = useState<string[]>([]);
+  
+  // 이미지 압축 관련 상태
+  const [isCompressing, setIsCompressing] = useState(false);
+  const [compressionProgress, setCompressionProgress] = useState(0);
+  const [currentCompressionFile, setCurrentCompressionFile] = useState<string>("");
+  const [currentFileIndex, setCurrentFileIndex] = useState(0);
+  const [totalFiles, setTotalFiles] = useState(0);
+  const [originalSize, setOriginalSize] = useState<number>(0);
+  const [compressedSize, setCompressedSize] = useState<number>(0);
+  const [compressionCompleted, setCompressionCompleted] = useState(false);
 
   const handleInputChange = (field: keyof PortfolioData, value: string | File[] | File | null) => {
     setPortfolioData(prev => ({
@@ -82,18 +100,9 @@ function CreatePortfolioContent() {
     }));
   };
 
-  const handleRepresentativeImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleRepresentativeImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    // 파일 크기 체크 (4MB)
-    if (file.size > 4 * 1024 * 1024) {
-      toast.error("파일 크기가 너무 큽니다.", {
-        description: "4MB 이하의 파일을 업로드해주세요.",
-        duration: 3000,
-      });
-      return;
-    }
 
     // 파일 형식 체크
     if (!file.type.startsWith('image/')) {
@@ -104,21 +113,75 @@ function CreatePortfolioContent() {
       return;
     }
 
-    handleInputChange('representativeImage', file);
+    // 지원되는 이미지 형식 체크
+    if (!isSupportedImageFile(file)) {
+      toast.error("지원되지 않는 이미지 형식입니다.", {
+        description: "JPEG, PNG, WebP 형식의 파일을 선택해주세요.",
+        duration: 3000,
+      });
+      return;
+    }
+
+    let processedFile = file;
+    
+    // 파일 크기가 900KB를 초과하는 경우 압축
+    if (file.size > 900 * 1024) {
+      try {
+        setIsCompressing(true);
+        setCompressionProgress(0);
+        setCurrentCompressionFile(file.name);
+        setOriginalSize(file.size);
+        setTotalFiles(1);
+        setCurrentFileIndex(0);
+
+        // 이미지 압축
+        processedFile = await compressImage(file, {}, (progress) => {
+          setCompressionProgress(progress);
+        });
+
+        setCompressedSize(processedFile.size);
+        setCompressionCompleted(true);
+
+        // 압축 완료 후 잠시 대기
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+      } catch (error) {
+        console.error('이미지 압축 실패:', error);
+        toast.error("이미지 압축에 실패했습니다.", {
+          description: "다른 이미지를 선택해주세요.",
+          duration: 3000,
+        });
+        return;
+      } finally {
+        setIsCompressing(false);
+        setCompressionCompleted(false);
+        setCompressionProgress(0);
+      }
+    }
+
+    handleInputChange('representativeImage', processedFile);
     
     // 미리보기 생성
     const reader = new FileReader();
     reader.onload = (event) => {
       setRepresentativeImagePreview(event.target?.result as string);
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(processedFile);
 
-    toast.success("대표 이미지가 업로드되었습니다!", {
-      duration: 2000,
-    });
+    // 압축이 되었는지에 따라 다른 메시지 표시
+    if (processedFile.size !== file.size) {
+      toast.success("이미지가 최적화되어 업로드되었습니다!", {
+        description: `파일 크기: ${formatFileSize(file.size)} → ${formatFileSize(processedFile.size)}`,
+        duration: 3000,
+      });
+    } else {
+      toast.success("대표 이미지가 업로드되었습니다!", {
+        duration: 2000,
+      });
+    }
   };
 
-  const handleDetailImagesUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDetailImagesUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     
     // 현재 이미지 수 + 새로 업로드할 이미지 수가 10개를 초과하는지 체크
@@ -129,15 +192,16 @@ function CreatePortfolioContent() {
       return;
     }
 
+    // 파일 형식 검증
     const validFiles = files.filter(file => {
-      if (file.size > 4 * 1024 * 1024) {
-        toast.error(`${file.name}: 파일 크기가 너무 큽니다. (4MB 이하)`, {
+      if (!file.type.startsWith('image/')) {
+        toast.error(`${file.name}: 이미지 파일만 업로드 가능합니다.`, {
           duration: 3000,
         });
         return false;
       }
-      if (!file.type.startsWith('image/')) {
-        toast.error(`${file.name}: 이미지 파일만 업로드 가능합니다.`, {
+      if (!isSupportedImageFile(file)) {
+        toast.error(`${file.name}: 지원되지 않는 이미지 형식입니다.`, {
           duration: 3000,
         });
         return false;
@@ -147,29 +211,92 @@ function CreatePortfolioContent() {
 
     if (validFiles.length === 0) return;
 
-    const newDetailImages = [...portfolioData.detailImages, ...validFiles];
+    // 압축이 필요한 파일들 확인
+    const filesToCompress = validFiles.filter(file => file.size > 900 * 1024);
+    let processedFiles = validFiles;
+
+    // 압축이 필요한 파일이 있는 경우
+    if (filesToCompress.length > 0) {
+      try {
+        setIsCompressing(true);
+        setCompressionProgress(0);
+        setTotalFiles(filesToCompress.length);
+        setOriginalSize(filesToCompress.reduce((sum, file) => sum + file.size, 0));
+
+        // 여러 이미지 압축
+        const compressedFiles = await compressMultipleImages(
+          filesToCompress,
+          {},
+          (totalProgress, currentIndex, currentFileName) => {
+            setCompressionProgress(totalProgress);
+            setCurrentFileIndex(currentIndex);
+            setCurrentCompressionFile(currentFileName);
+          }
+        );
+
+        setCompressedSize(compressedFiles.reduce((sum, file) => sum + file.size, 0));
+        setCompressionCompleted(true);
+
+        // 압축된 파일로 교체
+        processedFiles = validFiles.map(originalFile => {
+          const compressedFile = compressedFiles.find(cf => 
+            cf.name.includes(originalFile.name.split('.')[0])
+          );
+          return compressedFile || originalFile;
+        });
+
+        // 압축 완료 후 잠시 대기
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+      } catch (error) {
+        console.error('이미지 압축 실패:', error);
+        toast.error("일부 이미지 압축에 실패했습니다.", {
+          description: "압축에 실패한 파일은 제외되었습니다.",
+          duration: 3000,
+        });
+        // 압축에 실패한 경우 원본 파일 중 900KB 이하인 것만 사용
+        processedFiles = validFiles.filter(file => file.size <= 900 * 1024);
+      } finally {
+        setIsCompressing(false);
+        setCompressionCompleted(false);
+        setCompressionProgress(0);
+      }
+    }
+
+    const newDetailImages = [...portfolioData.detailImages, ...processedFiles];
     handleInputChange('detailImages', newDetailImages);
 
     // 미리보기 생성
     const newPreviews = [...detailImagePreviews];
     let loadedCount = 0;
 
-    validFiles.forEach((file) => {
+    processedFiles.forEach((file) => {
       const reader = new FileReader();
       reader.onload = (event) => {
         newPreviews.push(event.target?.result as string);
         loadedCount++;
         
-        if (loadedCount === validFiles.length) {
+        if (loadedCount === processedFiles.length) {
           setDetailImagePreviews(newPreviews);
         }
       };
       reader.readAsDataURL(file);
     });
 
-    toast.success(`${validFiles.length}개의 이미지가 업로드되었습니다!`, {
-      duration: 2000,
-    });
+    // 압축 여부에 따라 다른 메시지 표시
+    if (filesToCompress.length > 0) {
+      const totalOriginalSize = validFiles.reduce((sum, file) => sum + file.size, 0);
+      const totalProcessedSize = processedFiles.reduce((sum, file) => sum + file.size, 0);
+      
+      toast.success(`${processedFiles.length}개의 이미지가 최적화되어 업로드되었습니다!`, {
+        description: `전체 크기: ${formatFileSize(totalOriginalSize)} → ${formatFileSize(totalProcessedSize)}`,
+        duration: 3000,
+      });
+    } else {
+      toast.success(`${processedFiles.length}개의 이미지가 업로드되었습니다!`, {
+        duration: 2000,
+      });
+    }
   };
 
   const removeDetailImage = (index: number) => {
@@ -332,6 +459,18 @@ function CreatePortfolioContent() {
     }
   };
 
+  // 클라이언트 사이드가 로드되지 않았으면 로딩 표시
+  if (!isClient) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+          <p className="text-gray-400">로딩 중...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <BreadcrumbWrapper 
       pageName="portfolio-create" 
@@ -399,7 +538,7 @@ function CreatePortfolioContent() {
                           ? 'border-green-500' 
                           : ''
                     }`}
-                    maxLength={30}
+                    maxLength={50}
                   />
                   <div className="flex justify-between items-center">
                     <div className="text-xs">
@@ -411,7 +550,7 @@ function CreatePortfolioContent() {
                       )}
                     </div>
                     <span className="text-purple-400 text-sm font-medium">
-                      {portfolioData.title.length}/30자
+                      {portfolioData.title.length}/50자
                     </span>
                   </div>
                 </div>
@@ -474,7 +613,7 @@ function CreatePortfolioContent() {
                   <div className="space-y-1 text-gray-500 text-sm">
                     <p className="flex items-start">
                       <span className="w-1 h-1 bg-gray-500 rounded-full mr-2 mt-2.5 flex-shrink-0"></span>
-                      4MB 이하의 jpg, png 형식으로 등록해 주세요.
+                      이미지가 900KB를 초과하면 자동으로 1MB 미만으로 최적화됩니다.
                     </p>
                     <p className="flex items-start">
                       <span className="w-1 h-1 bg-gray-500 rounded-full mr-2 mt-2.5 flex-shrink-0"></span>
@@ -645,13 +784,13 @@ function CreatePortfolioContent() {
                     onChange={(e) => handleInputChange('description', e.target.value)}
                     placeholder="포트폴리오에 대한 상세한 설명을 입력해주세요.&#10;예: 30평 아파트의 내단열 시공으로 겨울철 난방비를 30% 절약했습니다."
                     className="bg-gray-800/50 border-gray-600 text-white min-h-[120px] resize-none"
-                    maxLength={100}
+                    maxLength={500}
                   />
                   <div className="text-right space-x-1">
                     <span className="text-purple-400 text-sm font-medium">
                       {portfolioData.description.length}
                     </span>
-                    <span className="text-gray-500 text-sm">/100자</span>
+                    <span className="text-gray-500 text-sm">/500자</span>
                   </div>
                 </div>
               </div>
@@ -689,6 +828,22 @@ function CreatePortfolioContent() {
           </form>
         </div>
       </div>
+
+      {/* 이미지 압축 진행 상황 다이얼로그 */}
+      <ImageCompressionProgress
+        isCompressing={isCompressing}
+        progress={compressionProgress}
+        currentFileName={currentCompressionFile}
+        currentFileIndex={currentFileIndex}
+        totalFiles={totalFiles}
+        originalSize={originalSize}
+        compressedSize={compressedSize}
+        isCompleted={compressionCompleted}
+        onComplete={() => {
+          setCompressionCompleted(false);
+          setCompressionProgress(0);
+        }}
+      />
     </BreadcrumbWrapper>
   );
 }

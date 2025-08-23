@@ -22,10 +22,13 @@ import {
   MapPin,
   Calendar,
   Clock,
-  Coins
+  Coins,
+  ImageIcon
 } from "lucide-react";
 import { updatePortfolioAction } from "./actions";
 import Image from "next/image";
+import { compressImage, compressMultipleImages } from "@/lib/image-compression";
+import ImageCompressionProgress from "@/components/ImageCompressionProgress";
 
 // 타입 정의
 interface PortfolioData {
@@ -73,6 +76,14 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   
+  // 이미지 압축 관련 상태
+  const [isCompressing, setIsCompressing] = useState(false);
+  const [compressionProgress, setCompressionProgress] = useState(0);
+  const [currentFileName, setCurrentFileName] = useState<string>();
+  const [originalSize, setOriginalSize] = useState<number>();
+  const [compressedSize, setCompressedSize] = useState<number>();
+  const [isCompressionCompleted, setIsCompressionCompleted] = useState(false);
+  
   const [formData, setFormData] = useState<PortfolioFormData>({
     serviceType: portfolio.serviceType || "",
     title: portfolio.title || "",
@@ -92,7 +103,19 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
   const [detailPreviews, setDetailPreviews] = useState<string[]>(
     portfolio.images && portfolio.images.length > 1 ? portfolio.images.slice(1) : []
   );
+
+  // 디버깅용: 이미지 경로 로깅
+  console.log('Portfolio images:', portfolio.images);
+  console.log('Representative preview:', representativePreview);
+  console.log('Detail previews:', detailPreviews);
+  
+  // 이미지 URL 유효성 검사 함수
+  const isValidImageUrl = (url: string) => {
+    // Vercel Blob Storage URL 또는 로컬 uploads URL인 경우 유효하다고 판단
+    return url.includes('blob.vercel-storage.com') || url.startsWith('/uploads/');
+  };
   const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
+  const [imageLoadErrors, setImageLoadErrors] = useState<Set<string>>(new Set());
 
   // 네비게이션 히스토리 관리
   const { getReturnPath } = useNavigationHistory({
@@ -110,19 +133,11 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
   };
 
   // 대표 이미지 업로드
-  const handleRepresentativeImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleRepresentativeImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     // 파일 검증
-    if (file.size > 4 * 1024 * 1024) {
-      toast.error("파일 크기가 너무 큽니다.", {
-        description: "4MB 이하의 파일을 업로드해주세요.",
-        duration: 3000,
-      });
-      return;
-    }
-
     if (!file.type.startsWith('image/')) {
       toast.error("이미지 파일만 업로드 가능합니다.", {
         description: "jpg, png 형식의 파일을 선택해주세요.",
@@ -131,22 +146,57 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
       return;
     }
 
-    handleInputChange('representativeImage', file);
-    
-    // 미리보기 생성
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setRepresentativePreview(event.target?.result as string);
-    };
-    reader.readAsDataURL(file);
+    try {
+      // 압축 시작
+      setIsCompressing(true);
+      setCompressionProgress(0);
+      setCurrentFileName(file.name);
+      setOriginalSize(file.size);
+      setIsCompressionCompleted(false);
 
-    toast.success("대표 이미지가 업로드되었습니다!", {
-      duration: 2000,
-    });
+      // 이미지 압축
+      const compressedFile = await compressImage(file, {}, (progress) => {
+        setCompressionProgress(progress);
+      });
+
+      setCompressedSize(compressedFile.size);
+      setIsCompressionCompleted(true);
+
+      // 약간의 딜레이 후 압축 상태 리셋
+      setTimeout(() => {
+        setIsCompressing(false);
+        setIsCompressionCompleted(false);
+      }, 2500);
+
+      // 폼 데이터 업데이트
+      handleInputChange('representativeImage', compressedFile);
+      
+      // 미리보기 생성
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setRepresentativePreview(event.target?.result as string);
+      };
+      reader.readAsDataURL(compressedFile);
+
+      toast.success("대표 이미지가 최적화되어 업로드되었습니다!", {
+        description: `원본: ${(file.size / 1024 / 1024).toFixed(1)}MB → 압축: ${(compressedFile.size / 1024 / 1024).toFixed(1)}MB`,
+        duration: 3000,
+      });
+
+    } catch (error) {
+      console.error('이미지 압축 실패:', error);
+      setIsCompressing(false);
+      setIsCompressionCompleted(false);
+      
+      toast.error("이미지 압축에 실패했습니다.", {
+        description: "다시 시도해주세요.",
+        duration: 3000,
+      });
+    }
   };
 
   // 상세 이미지 업로드
-  const handleDetailImagesUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDetailImagesUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     
     // 총 이미지 개수 체크
@@ -161,12 +211,6 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
     }
 
     const validFiles = files.filter(file => {
-      if (file.size > 4 * 1024 * 1024) {
-        toast.error(`${file.name}: 파일 크기가 너무 큽니다. (4MB 이하)`, {
-          duration: 3000,
-        });
-        return false;
-      }
       if (!file.type.startsWith('image/')) {
         toast.error(`${file.name}: 이미지 파일만 업로드 가능합니다.`, {
           duration: 3000,
@@ -178,22 +222,65 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
 
     if (validFiles.length === 0) return;
 
-    // 새 파일들을 기존 파일 목록에 추가
-    const newDetailImages = [...formData.detailImages, ...validFiles];
-    handleInputChange('detailImages', newDetailImages);
+    try {
+      // 압축 시작
+      setIsCompressing(true);
+      setCompressionProgress(0);
+      setIsCompressionCompleted(false);
 
-    // 미리보기 생성
-    validFiles.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setDetailPreviews(prev => [...prev, event.target?.result as string]);
-      };
-      reader.readAsDataURL(file);
-    });
+      // 총 원본 크기 계산
+      const totalOriginalSize = validFiles.reduce((sum, file) => sum + file.size, 0);
+      setOriginalSize(totalOriginalSize);
 
-    toast.success(`${validFiles.length}개의 이미지가 업로드되었습니다!`, {
-      duration: 2000,
-    });
+      // 여러 이미지 압축
+      const compressedFiles = await compressMultipleImages(
+        validFiles,
+        {},
+        (totalProgress, currentIndex, fileName) => {
+          setCompressionProgress(totalProgress);
+          setCurrentFileName(fileName);
+        }
+      );
+
+      // 총 압축된 크기 계산
+      const totalCompressedSize = compressedFiles.reduce((sum, file) => sum + file.size, 0);
+      setCompressedSize(totalCompressedSize);
+      setIsCompressionCompleted(true);
+
+      // 약간의 딜레이 후 압축 상태 리셋
+      setTimeout(() => {
+        setIsCompressing(false);
+        setIsCompressionCompleted(false);
+      }, 2500);
+
+      // 새 파일들을 기존 파일 목록에 추가
+      const newDetailImages = [...formData.detailImages, ...compressedFiles];
+      handleInputChange('detailImages', newDetailImages);
+
+      // 미리보기 생성
+      compressedFiles.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          setDetailPreviews(prev => [...prev, event.target?.result as string]);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      toast.success(`${compressedFiles.length}개의 이미지가 최적화되어 업로드되었습니다!`, {
+        description: `원본: ${(totalOriginalSize / 1024 / 1024).toFixed(1)}MB → 압축: ${(totalCompressedSize / 1024 / 1024).toFixed(1)}MB`,
+        duration: 3000,
+      });
+
+    } catch (error) {
+      console.error('이미지 압축 실패:', error);
+      setIsCompressing(false);
+      setIsCompressionCompleted(false);
+      
+      toast.error("이미지 압축에 실패했습니다.", {
+        description: "다시 시도해주세요.",
+        duration: 3000,
+      });
+    }
   };
 
   // 대표 이미지 삭제
@@ -424,18 +511,44 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
 
               {/* 대표 이미지 */}
               <div className="space-y-4">
-                <Label className="text-gray-300 text-base font-medium">대표 이미지 *</Label>
+                <Label className="text-gray-300 text-base font-medium">대표 이미지 * (자동으로 500KB 미만으로 최적화)</Label>
                 
                 <div className="flex gap-4">
                   {representativePreview ? (
                     <div className="relative group">
                       <div className="w-28 h-28 rounded-lg border-2 border-gray-600 overflow-hidden bg-gray-800 relative">
-                        <Image
-                          src={representativePreview}
-                          alt="대표 이미지"
-                          fill
-                          className="object-cover"
-                        />
+                        {imageLoadErrors.has(representativePreview) ? (
+                          <div className="w-full h-full flex items-center justify-center bg-gray-700 border-2 border-dashed border-gray-500">
+                            <div className="text-center p-2">
+                              <ImageIcon className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                              <span className="text-xs text-gray-400 block mb-1">이미지 로드 실패</span>
+                              <span className="text-xs text-gray-500">
+                                {representativePreview.includes('blob.vercel-storage.com') ? 'Blob Storage' : '로컬 파일'}
+                              </span>
+                            </div>
+                          </div>
+                        ) : (
+                          <Image
+                            src={representativePreview}
+                            alt="대표 이미지"
+                            fill
+                            className="object-cover"
+                            unoptimized={representativePreview.includes('blob.vercel-storage.com')}
+                            onError={(e) => {
+                              console.error('대표 이미지 로드 실패:', representativePreview);
+                              console.error('이미지 URL 유효성:', isValidImageUrl(representativePreview));
+                              setImageLoadErrors(prev => new Set(prev).add(representativePreview));
+                            }}
+                            onLoad={() => {
+                              // 성공적으로 로드된 경우 에러 상태에서 제거
+                              setImageLoadErrors(prev => {
+                                const newSet = new Set(prev);
+                                newSet.delete(representativePreview);
+                                return newSet;
+                              });
+                            }}
+                          />
+                        )}
                       </div>
                       {!isSubmitting && (
                         <button
@@ -458,7 +571,7 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
                         accept="image/*"
                         onChange={handleRepresentativeImageUpload}
                         className="hidden"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || isCompressing}
                       />
                     </label>
                   )}
@@ -468,19 +581,45 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
               {/* 상세 이미지 */}
               <div className="space-y-4">
                 <Label className="text-gray-300 text-base font-medium">
-                  상세 이미지 (1개 필수, 최대 9개) *
+                  상세 이미지 (1개 필수, 최대 9개) * (자동으로 500KB 미만으로 최적화)
                 </Label>
                 
                 <div className="grid grid-cols-5 gap-3">
                   {detailPreviews.map((preview, index) => (
                     <div key={index} className="relative group">
                       <div className="w-full aspect-square rounded-lg border-2 border-gray-600 overflow-hidden bg-gray-800 relative">
-                        <Image
-                          src={preview}
-                          alt={`상세 이미지 ${index + 1}`}
-                          fill
-                          className="object-cover"
-                        />
+                        {imageLoadErrors.has(preview) ? (
+                          <div className="w-full h-full flex items-center justify-center bg-gray-700 border-2 border-dashed border-gray-500">
+                            <div className="text-center p-1">
+                              <ImageIcon className="w-5 h-5 text-gray-400 mx-auto mb-1" />
+                              <span className="text-xs text-gray-400 block">로드 실패</span>
+                              <span className="text-xs text-gray-500">
+                                {preview.includes('blob.vercel-storage.com') ? 'Blob' : '로컬'}
+                              </span>
+                            </div>
+                          </div>
+                        ) : (
+                          <Image
+                            src={preview}
+                            alt={`상세 이미지 ${index + 1}`}
+                            fill
+                            className="object-cover"
+                            unoptimized={preview.includes('blob.vercel-storage.com')}
+                            onError={(e) => {
+                              console.error(`상세 이미지 ${index + 1} 로드 실패:`, preview);
+                              console.error('이미지 URL 유효성:', isValidImageUrl(preview));
+                              setImageLoadErrors(prev => new Set(prev).add(preview));
+                            }}
+                            onLoad={() => {
+                              // 성공적으로 로드된 경우 에러 상태에서 제거
+                              setImageLoadErrors(prev => {
+                                const newSet = new Set(prev);
+                                newSet.delete(preview);
+                                return newSet;
+                              });
+                            }}
+                          />
+                        )}
                       </div>
                       {!isSubmitting && (
                         <button
@@ -494,7 +633,7 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
                     </div>
                   ))}
                   
-                  {detailPreviews.length < 9 && !isSubmitting && (
+                  {detailPreviews.length < 9 && !isSubmitting && !isCompressing && (
                     <label className="w-full aspect-square border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-purple-500 hover:bg-gray-800/30 transition-all">
                       <PlusCircle className="w-6 h-6 text-gray-400 mb-1" />
                       <span className="text-gray-400 text-xs">추가</span>
@@ -504,6 +643,7 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
                         multiple
                         onChange={handleDetailImagesUpload}
                         className="hidden"
+                        disabled={isSubmitting || isCompressing}
                       />
                     </label>
                   )}
@@ -671,6 +811,20 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
         </form>
         </div>
       </BreadcrumbWrapper>
+
+      {/* 이미지 압축 진행률 표시 */}
+      <ImageCompressionProgress
+        isCompressing={isCompressing}
+        progress={compressionProgress}
+        currentFileName={currentFileName}
+        originalSize={originalSize}
+        compressedSize={compressedSize}
+        isCompleted={isCompressionCompleted}
+        onComplete={() => {
+          setIsCompressing(false);
+          setIsCompressionCompleted(false);
+        }}
+      />
     </div>
   );
 }

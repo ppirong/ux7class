@@ -116,6 +116,18 @@ async function main() {
       const portfolioRow = portfoliosCount.rows[0] as Record<string, unknown>;
       console.log(`✅ portfolios: ${portfolioRow.count}개 레코드`);
       
+      // 포트폴리오 ID 12 정보 확인
+      const portfolio12 = await db.execute(sql`SELECT id, title, images FROM portfolios WHERE id = 12`);
+      if (portfolio12.rows.length > 0) {
+        const p12 = portfolio12.rows[0] as Record<string, unknown>;
+        console.log(`\n📋 포트폴리오 ID 12 정보:`);
+        console.log(`   → ID: ${p12.id}`);
+        console.log(`   → 제목: ${p12.title}`);
+        console.log(`   → 이미지: ${typeof p12.images === 'string' ? p12.images : JSON.stringify(p12.images)}`);
+      } else {
+        console.log(`❌ 포트폴리오 ID 12를 찾을 수 없습니다.`);
+      }
+      
     } catch (dataError) {
       console.error('❌ 데이터 조회 오류:', dataError instanceof Error ? dataError.message : '알 수 없는 오류');
     }

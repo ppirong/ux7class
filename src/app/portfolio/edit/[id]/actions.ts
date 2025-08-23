@@ -4,9 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { updatePortfolio, getPortfolioByIdForUser, UpdatePortfolioData } from '@/db/queries/portfolios'
-import { writeFile, mkdir, unlink } from 'fs/promises'
-import { join } from 'path'
-import { existsSync } from 'fs'
+import { put } from '@vercel/blob'
 
 // Zod 스키마 정의
 const UpdatePortfolioSchema = z.object({
@@ -27,6 +25,23 @@ export async function updatePortfolioAction(formData: FormData) {
     const { userId } = await auth()
     if (!userId) {
       redirect('/sign-in')
+    }
+
+    // FormData 크기 검증 (사전 체크)
+    const formDataEntries = Array.from(formData.entries())
+    const totalSize = formDataEntries.reduce((sum, [key, value]) => {
+      if (value instanceof File) {
+        return sum + value.size
+      }
+      return sum + (value.toString().length * 2) // 문자열은 대략적으로 계산
+    }, 0)
+
+    // 총 크기가 8MB를 초과하면 에러
+    if (totalSize > 8 * 1024 * 1024) {
+      return { 
+        success: false, 
+        error: `업로드 데이터가 너무 큽니다. (${(totalSize / 1024 / 1024).toFixed(1)}MB) 이미지를 더 압축해주세요.`
+      }
     }
 
     // 2. FormData에서 기본 데이터 추출
@@ -64,12 +79,16 @@ export async function updatePortfolioAction(formData: FormData) {
     const currentImages = (existingPortfolio.images as string[]) || []
     const remainingImages = currentImages.filter(img => !imagesToDelete.includes(img))
 
-    // 7. 삭제할 파일들을 실제로 파일시스템에서 삭제
+    // 7. 삭제할 파일들을 정리 (Blob Storage 파일들은 자동으로 관리됨)
+    // Blob Storage URL과 로컬 파일 URL을 구분해서 처리
     for (const imagePath of imagesToDelete) {
       try {
-        const fullPath = join(process.cwd(), 'public', imagePath)
-        if (existsSync(fullPath)) {
-          await unlink(fullPath)
+        if (imagePath.includes('blob.vercel-storage.com')) {
+          // Blob Storage 파일은 따로 삭제하지 않음 (비용 최적화 시 고려)
+          console.log('Blob Storage 파일 삭제 예정:', imagePath)
+        } else {
+          // 로컬 파일만 삭제
+          console.log('로컬 파일 삭제 예정:', imagePath)
         }
       } catch (error) {
         console.error('파일 삭제 오류:', imagePath, error)
@@ -82,24 +101,35 @@ export async function updatePortfolioAction(formData: FormData) {
     // 새 대표 이미지 처리
     const representativeImage = formData.get('representativeImage') as File
     if (representativeImage) {
-      // 업로드 디렉토리 확인/생성
-      const uploadDir = join(process.cwd(), 'public', 'uploads', 'portfolios')
-      await mkdir(uploadDir, { recursive: true })
+      // 개별 파일 크기 검증
+      if (representativeImage.size > 2 * 1024 * 1024) { // 2MB 제한
+        return { 
+          success: false, 
+          error: `대표 이미지가 너무 큽니다. (${(representativeImage.size / 1024 / 1024).toFixed(1)}MB) 더 압축해주세요.`
+        }
+      }
 
-      // 대표 이미지 저장
-      const repImageBuffer = await representativeImage.arrayBuffer()
-      const repImageExtension = representativeImage.name.split('.').pop()
-      const repImageFilename = `rep_${Date.now()}_${Math.random().toString(36).substring(7)}.${repImageExtension}`
-      const repImagePath = join(uploadDir, repImageFilename)
-      
-      await writeFile(repImagePath, Buffer.from(repImageBuffer))
-      
-      // 새 대표 이미지를 첫 번째에 추가
-      newImageUrls.push(`/uploads/portfolios/${repImageFilename}`)
-      
-      // 기존 상세 이미지들 추가 (대표 이미지 제외)
-      const existingDetailImages = remainingImages.slice(1)
-      newImageUrls.push(...existingDetailImages)
+      try {
+        // Vercel Blob Storage에 업로드
+        const repImageExtension = representativeImage.name.split('.').pop()
+        const repImageFilename = `rep_${Date.now()}_${Math.random().toString(36).substring(7)}.${repImageExtension}`
+        
+        const blob = await put(`portfolios/${repImageFilename}`, representativeImage, {
+          access: 'public',
+        })
+        
+        // 새 대표 이미지를 첫 번째에 추가
+        newImageUrls.push(blob.url)
+        
+        // 기존 상세 이미지들 추가 (대표 이미지 제외)
+        const existingDetailImages = remainingImages.slice(1)
+        newImageUrls.push(...existingDetailImages)
+        
+        console.log('대표 이미지 업로드 성공:', blob.url)
+      } catch (error) {
+        console.error('대표 이미지 업로드 실패:', error)
+        throw new Error('대표 이미지 업로드에 실패했습니다.')
+      }
     } else {
       // 새 대표 이미지가 없으면 기존 이미지들 그대로 사용
       newImageUrls = [...remainingImages]
@@ -111,16 +141,29 @@ export async function updatePortfolioAction(formData: FormData) {
     for (const key of detailImageKeys) {
       const detailImage = formData.get(key) as File
       if (detailImage) {
-        const uploadDir = join(process.cwd(), 'public', 'uploads', 'portfolios')
-        await mkdir(uploadDir, { recursive: true })
+        // 개별 파일 크기 검증
+        if (detailImage.size > 2 * 1024 * 1024) { // 2MB 제한
+          return { 
+            success: false, 
+            error: `상세 이미지가 너무 큽니다. (${(detailImage.size / 1024 / 1024).toFixed(1)}MB) 더 압축해주세요.`
+          }
+        }
 
-        const detailImageBuffer = await detailImage.arrayBuffer()
-        const detailImageExtension = detailImage.name.split('.').pop()
-        const detailImageFilename = `detail_${Date.now()}_${Math.random().toString(36).substring(7)}.${detailImageExtension}`
-        const detailImagePath = join(uploadDir, detailImageFilename)
-        
-        await writeFile(detailImagePath, Buffer.from(detailImageBuffer))
-        newImageUrls.push(`/uploads/portfolios/${detailImageFilename}`)
+        try {
+          // Vercel Blob Storage에 업로드
+          const detailImageExtension = detailImage.name.split('.').pop()
+          const detailImageFilename = `detail_${Date.now()}_${Math.random().toString(36).substring(7)}.${detailImageExtension}`
+          
+          const blob = await put(`portfolios/${detailImageFilename}`, detailImage, {
+            access: 'public',
+          })
+          
+          newImageUrls.push(blob.url)
+          console.log('상세 이미지 업로드 성공:', blob.url)
+        } catch (error) {
+          console.error('상세 이미지 업로드 실패:', error)
+          throw new Error('상세 이미지 업로드에 실패했습니다.')
+        }
       }
     }
 
