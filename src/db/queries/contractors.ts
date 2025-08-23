@@ -63,7 +63,12 @@ export async function getContractorsWithSummary(limit: number = 12): Promise<Con
       isRocketResponse: contractors.isRocketResponse,
     })
     .from(contractors)
-    .orderBy(desc(contractors.totalJobs), desc(contractors.averageRating))
+    .orderBy(
+      desc(contractors.isVerified), 
+      desc(contractors.hasBusinessLicense),
+      desc(contractors.totalExperience),
+      desc(contractors.createdAt)
+    )
     .limit(limit)
 
   // 각 업체별로 포트폴리오 및 미디어 정보 조회
