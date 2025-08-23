@@ -534,7 +534,7 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
                             fill
                             className="object-cover"
                             unoptimized={representativePreview.includes('blob.vercel-storage.com')}
-                            onError={(e) => {
+                            onError={() => {
                               console.error('대표 이미지 로드 실패:', representativePreview);
                               console.error('이미지 URL 유효성:', isValidImageUrl(representativePreview));
                               setImageLoadErrors(prev => new Set(prev).add(representativePreview));
@@ -605,7 +605,7 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
                             fill
                             className="object-cover"
                             unoptimized={preview.includes('blob.vercel-storage.com')}
-                            onError={(e) => {
+                            onError={() => {
                               console.error(`상세 이미지 ${index + 1} 로드 실패:`, preview);
                               console.error('이미지 URL 유효성:', isValidImageUrl(preview));
                               setImageLoadErrors(prev => new Set(prev).add(preview));

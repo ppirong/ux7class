@@ -29,7 +29,7 @@ export async function updatePortfolioAction(formData: FormData) {
 
     // FormData 크기 검증 (사전 체크)
     const formDataEntries = Array.from(formData.entries())
-    const totalSize = formDataEntries.reduce((sum, [key, value]) => {
+    const totalSize = formDataEntries.reduce((sum, [, value]) => {
       if (value instanceof File) {
         return sum + value.size
       }
@@ -136,10 +136,10 @@ export async function updatePortfolioAction(formData: FormData) {
     }
 
     // 새 상세 이미지들 처리
-    const detailImageKeys = Array.from(formData.keys()).filter(key => key.startsWith('detailImage_'))
+    const detailImageKeys = Array.from(formData.keys()).filter(entryKey => entryKey.startsWith('detailImage_'))
     
-    for (const key of detailImageKeys) {
-      const detailImage = formData.get(key) as File
+    for (const entryKey of detailImageKeys) {
+      const detailImage = formData.get(entryKey) as File
       if (detailImage) {
         // 개별 파일 크기 검증
         if (detailImage.size > 2 * 1024 * 1024) { // 2MB 제한
