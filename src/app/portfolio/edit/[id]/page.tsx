@@ -29,9 +29,15 @@ export default async function EditPortfolioPage({ params }: PageProps) {
     notFound()
   }
 
+  // images 필드를 안전하게 처리
+  const portfolioWithImages = {
+    ...portfolio,
+    images: Array.isArray(portfolio.images) ? portfolio.images : []
+  }
+
   return (
     <PortfolioEditForm 
-      portfolio={portfolio}
+      portfolio={portfolioWithImages}
       portfolioId={portfolioId}
     />
   )

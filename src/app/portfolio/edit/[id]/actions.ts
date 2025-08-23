@@ -21,8 +21,6 @@ const UpdatePortfolioSchema = z.object({
   imagesToDelete: z.string().optional(),
 })
 
-type UpdatePortfolioInput = z.infer<typeof UpdatePortfolioSchema>
-
 export async function updatePortfolioAction(formData: FormData) {
   try {
     // 1. 인증 확인
@@ -154,7 +152,7 @@ export async function updatePortfolioAction(formData: FormData) {
     console.error('포트폴리오 수정 Server Action 오류:', error)
     
     if (error instanceof z.ZodError) {
-      const firstError = error.errors[0]
+      const firstError = error.issues[0]
       return { success: false, error: firstError.message }
     }
     

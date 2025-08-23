@@ -94,27 +94,30 @@ async function main() {
     
     try {
       const contractorsCount = await db.execute(sql`SELECT COUNT(*) as count FROM contractors`);
-      console.log(`✅ contractors: ${contractorsCount.rows[0].count}개 레코드`);
+      const contractorRow = contractorsCount.rows[0] as Record<string, unknown>;
+      console.log(`✅ contractors: ${contractorRow.count}개 레코드`);
       
-      if (contractorsCount.rows[0].count > 0) {
+      if (Number(contractorRow.count) > 0) {
         try {
           const contractors = await db.execute(sql`SELECT id, "businessName" FROM contractors LIMIT 5`);
           console.log('   📋 최근 contractors 목록:');
           contractors.rows.forEach(row => {
-            console.log(`   → ID: ${row.id}, 업체명: ${row.businessName}`);
+            const contractorData = row as Record<string, unknown>;
+            console.log(`   → ID: ${contractorData.id}, 업체명: ${contractorData.businessName}`);
           });
-        } catch (err) {
+        } catch {
           console.log('   ❌ 상세 조회 실패, 기본 정보만 조회');
           const basicInfo = await db.execute(sql`SELECT id FROM contractors LIMIT 5`);
-          console.log(`   📋 contractors ID 목록: ${basicInfo.rows.map(r => r.id).join(', ')}`);
+          console.log(`   📋 contractors ID 목록: ${basicInfo.rows.map(r => (r as Record<string, unknown>).id).join(', ')}`);
         }
       }
       
       const portfoliosCount = await db.execute(sql`SELECT COUNT(*) as count FROM portfolios`);
-      console.log(`✅ portfolios: ${portfoliosCount.rows[0].count}개 레코드`);
+      const portfolioRow = portfoliosCount.rows[0] as Record<string, unknown>;
+      console.log(`✅ portfolios: ${portfolioRow.count}개 레코드`);
       
     } catch (dataError) {
-      console.error('❌ 데이터 조회 오류:', dataError.message);
+      console.error('❌ 데이터 조회 오류:', dataError instanceof Error ? dataError.message : '알 수 없는 오류');
     }
 
     console.log('\n🎉 데이터베이스 테이블 검증 완료!');

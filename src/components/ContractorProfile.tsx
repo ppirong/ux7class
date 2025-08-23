@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,6 @@ import {
   Clock, 
   CreditCard, 
   FileText, 
-  Phone, 
   Shield, 
   CheckCircle,
   Heart,
@@ -41,7 +40,6 @@ import {
   CheckCircle2,
   Video
 } from "lucide-react";
-import AuthButtons from "./AuthButtons";
 
 interface ContractorData {
   id: number;
@@ -98,7 +96,6 @@ interface ContractorProfileProps {
 }
 
 export default function ContractorProfile({ contractor, portfolios, initialTab = "업체 정보" }: ContractorProfileProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [likedReviews, setLikedReviews] = useState<Set<number>>(new Set());
   const [expandedAnswers, setExpandedAnswers] = useState<Set<number>>(new Set());

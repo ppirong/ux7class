@@ -157,14 +157,13 @@ export async function getContractorsWithSummary(limit: number = 12): Promise<Con
 // 개별 업체 상세 정보 조회 (프로필 페이지용)
 export async function getContractorById(contractorId: number) {
   try {
-    // 원시 SQL 쿼리로 시도
-    const result = await db.execute(sql`SELECT * FROM contractors WHERE id = ${contractorId}`);
+    const result = await db
+      .select()
+      .from(contractors)
+      .where(eq(contractors.id, contractorId))
+      .limit(1)
     
-    if (result.rows && result.rows.length > 0) {
-      return result.rows[0] as any;
-    }
-    
-    return null;
+    return result[0] || null;
   } catch (error) {
     console.error('getContractorById 오류:', contractorId, error);
     throw error

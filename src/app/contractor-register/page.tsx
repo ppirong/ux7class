@@ -29,8 +29,6 @@ import {
   Rocket,
   Crown,
   Save,
-
-  User,
   Award
 } from "lucide-react";
 import MediaUploadTab, { MediaFile, SavedMediaFile } from "@/components/MediaUploadTab";
