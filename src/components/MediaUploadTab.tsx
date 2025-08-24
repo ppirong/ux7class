@@ -1,7 +1,13 @@
 "use client";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
+import { compressImage, compressMultipleImages, formatFileSize, isSupportedImageFile } from "@/lib/image-compression";
+import { compressVideo, compressMultipleVideos, formatFileSize as formatVideoFileSize, isSupportedVideoFile } from "@/lib/video-compression";
+import ImageCompressionProgress from "@/components/ImageCompressionProgress";
+import VideoCompressionProgress from "@/components/VideoCompressionProgress";
+import { toast } from "sonner";
 import {
   Upload,
   X,
@@ -60,6 +66,26 @@ export default function MediaUploadTab({
   setIsUploading
 }: MediaUploadTabProps) {
   
+  // 이미지 압축 관련 상태
+  const [isCompressing, setIsCompressing] = useState(false);
+  const [compressionProgress, setCompressionProgress] = useState(0);
+  const [currentCompressionFile, setCurrentCompressionFile] = useState<string>("");
+  const [currentFileIndex, setCurrentFileIndex] = useState(0);
+  const [totalFiles, setTotalFiles] = useState(0);
+  const [originalSize, setOriginalSize] = useState<number>(0);
+  const [compressedSize, setCompressedSize] = useState<number>(0);
+  const [compressionCompleted, setCompressionCompleted] = useState(false);
+  
+  // 동영상 압축 관련 상태
+  const [isVideoCompressing, setIsVideoCompressing] = useState(false);
+  const [videoCompressionProgress, setVideoCompressionProgress] = useState(0);
+  const [currentVideoCompressionFile, setCurrentVideoCompressionFile] = useState<string>("");
+  const [currentVideoFileIndex, setCurrentVideoFileIndex] = useState(0);
+  const [totalVideoFiles, setTotalVideoFiles] = useState(0);
+  const [originalVideoSize, setOriginalVideoSize] = useState<number>(0);
+  const [compressedVideoSize, setCompressedVideoSize] = useState<number>(0);
+  const [videoCompressionCompleted, setVideoCompressionCompleted] = useState(false);
+  
   // 파일 타입 검증
   const validateFile = (file: File) => {
     const maxSize = 50 * 1024 * 1024; // 50MB
@@ -67,12 +93,18 @@ export default function MediaUploadTab({
     const videoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm'];
     
     if (file.size > maxSize) {
-      alert('파일 크기는 50MB를 초과할 수 없습니다.');
+      toast.error('파일 크기가 너무 큽니다.', {
+        description: '파일 크기는 50MB를 초과할 수 없습니다.',
+        duration: 3000,
+      });
       return false;
     }
     
     if (!imageTypes.includes(file.type) && !videoTypes.includes(file.type)) {
-      alert('지원되는 형식: 이미지 (JPEG, PNG, WebP), 동영상 (MP4, MOV, AVI, WebM)');
+      toast.error('지원되지 않는 파일 형식입니다.', {
+        description: '지원되는 형식: 이미지 (JPEG, PNG, WebP), 동영상 (MP4, MOV, AVI, WebM)',
+        duration: 3000,
+      });
       return false;
     }
     
@@ -157,61 +189,269 @@ export default function MediaUploadTab({
     
     setIsUploading(true);
     
-    for (const file of fileArray) {
-      if (!validateFile(file)) continue;
+    // 이미지 파일들을 분리하여 압축 처리
+    const imageFiles = fileArray.filter(file => file.type.startsWith('image/'));
+    const videoFiles = fileArray.filter(file => file.type.startsWith('video/'));
+    
+    // 이미지 파일 압축 처리
+    if (imageFiles.length > 0) {
+      const filesToCompress = imageFiles.filter(file => {
+        if (!isSupportedImageFile(file)) {
+          toast.error(`${file.name}: 지원되지 않는 이미지 형식입니다.`, {
+            description: "JPEG, PNG, WebP 형식만 지원됩니다.",
+            duration: 3000,
+          });
+          return false;
+        }
+        return file.size > 450 * 1024; // 450KB 이상인 파일만 압축
+      });
       
-      const id = Math.random().toString(36).substr(2, 9);
-      const type = file.type.startsWith('image/') ? 'image' : 'video';
+      let processedImageFiles = imageFiles;
       
-      // 임시로 로딩 상태의 파일 추가
-      setMediaFiles(prev => [...prev, {
-        id,
-        file,
-        type,
-        preview: '',
-        uploadProgress: 0,
-        isLoading: true
-      }]);
+      // 압축이 필요한 이미지가 있는 경우
+      if (filesToCompress.length > 0) {
+        try {
+          setIsCompressing(true);
+          setCompressionProgress(0);
+          setTotalFiles(filesToCompress.length);
+          setOriginalSize(filesToCompress.reduce((sum, file) => sum + file.size, 0));
+
+          // 여러 이미지 압축
+          const compressedFiles = await compressMultipleImages(
+            filesToCompress,
+            {},
+            (totalProgress, currentIndex, currentFileName) => {
+              setCompressionProgress(totalProgress);
+              setCurrentFileIndex(currentIndex);
+              setCurrentCompressionFile(currentFileName);
+            }
+          );
+
+          setCompressedSize(compressedFiles.reduce((sum, file) => sum + file.size, 0));
+          setCompressionCompleted(true);
+
+          // 압축된 파일로 교체
+          processedImageFiles = imageFiles.map(originalFile => {
+            const compressedFile = compressedFiles.find(cf => 
+              cf.name.includes(originalFile.name.split('.')[0])
+            );
+            return compressedFile || originalFile;
+          });
+
+          // 압축 완료 후 잠시 대기
+          await new Promise(resolve => setTimeout(resolve, 1500));
+
+          // 압축 성공 메시지
+          const totalOriginalSize = filesToCompress.reduce((sum, file) => sum + file.size, 0);
+          const totalCompressedSize = compressedFiles.reduce((sum, file) => sum + file.size, 0);
+          
+          toast.success(`${compressedFiles.length}개의 이미지가 최적화되어 업로드됩니다!`, {
+            description: `파일 크기: ${formatFileSize(totalOriginalSize)} → ${formatFileSize(totalCompressedSize)}`,
+            duration: 3000,
+          });
+
+        } catch (error) {
+          console.error('이미지 압축 실패:', error);
+          toast.error("일부 이미지 압축에 실패했습니다.", {
+            description: "압축에 실패한 파일은 원본 크기로 업로드됩니다.",
+            duration: 3000,
+          });
+          // 압축에 실패한 경우 원본 파일 사용
+        } finally {
+          setIsCompressing(false);
+          setCompressionCompleted(false);
+          setCompressionProgress(0);
+        }
+      }
       
-      try {
-        // 미리보기 생성과 서버 업로드를 병렬로 진행
-        const [preview, uploadedFile] = await Promise.all([
-          createPreview(file),
-          uploadFileToServer(file)
-        ]);
+      // 압축된 이미지 파일들 처리
+      for (const file of processedImageFiles) {
+        if (!validateFile(file)) continue;
         
-        // 성공적으로 업로드 완료 후 업데이트
-        setMediaFiles(prev => 
-          prev.map(item => 
-            item.id === id 
-              ? { 
-                  ...item, 
-                  preview, 
-                  isLoading: false, 
-                  isUploaded: true,
-                  serverId: uploadedFile.id,
-                  uploadProgress: 100
-                }
-              : item
-          )
-        );
-      } catch (error) {
-        console.error('파일 처리 실패:', error);
+        const id = Math.random().toString(36).substr(2, 9);
+        const type = 'image';
         
-        // 에러 발생 시 파일 정보 업데이트
-        setMediaFiles(prev => 
-          prev.map(item => 
-            item.id === id 
-              ? { 
-                  ...item, 
-                  preview: '/placeholder-media.png', // 기본 이미지 또는 빈 문자열
-                  isLoading: false, 
-                  isUploaded: false,
-                  error: error instanceof Error ? error.message : '업로드 실패'
-                }
-              : item
-          )
-        );
+        // 임시로 로딩 상태의 파일 추가
+        setMediaFiles(prev => [...prev, {
+          id,
+          file,
+          type,
+          preview: '',
+          uploadProgress: 0,
+          isLoading: true
+        }]);
+        
+        try {
+          // 미리보기 생성과 서버 업로드를 병렬로 진행
+          const [preview, uploadedFile] = await Promise.all([
+            createPreview(file),
+            uploadFileToServer(file)
+          ]);
+          
+          // 성공적으로 업로드 완료 후 업데이트
+          setMediaFiles(prev => 
+            prev.map(item => 
+              item.id === id 
+                ? { 
+                    ...item, 
+                    preview, 
+                    isLoading: false, 
+                    isUploaded: true,
+                    serverId: uploadedFile.id,
+                    uploadProgress: 100
+                  }
+                : item
+            )
+          );
+        } catch (error) {
+          console.error('파일 처리 실패:', error);
+          
+          // 에러 발생 시 파일 정보 업데이트
+          setMediaFiles(prev => 
+            prev.map(item => 
+              item.id === id 
+                ? { 
+                    ...item, 
+                    preview: '/placeholder-media.png',
+                    isLoading: false, 
+                    isUploaded: false,
+                    error: error instanceof Error ? error.message : '업로드 실패'
+                  }
+                : item
+            )
+          );
+        }
+      }
+    }
+    
+    // 동영상 파일들 처리 (압축 포함)
+    if (videoFiles.length > 0) {
+      const filesToCompress = videoFiles.filter(file => {
+        if (!isSupportedVideoFile(file)) {
+          toast.error(`${file.name}: 지원되지 않는 동영상 형식입니다.`, {
+            description: "MP4, MOV, AVI, WebM 형식만 지원됩니다.",
+            duration: 3000,
+          });
+          return false;
+        }
+        return file.size > 4 * 1024 * 1024; // 4MB 이상인 파일만 압축
+      });
+      
+      let processedVideoFiles = videoFiles;
+      
+      // 압축이 필요한 동영상이 있는 경우
+      if (filesToCompress.length > 0) {
+        try {
+          setIsVideoCompressing(true);
+          setVideoCompressionProgress(0);
+          setTotalVideoFiles(filesToCompress.length);
+          setOriginalVideoSize(filesToCompress.reduce((sum, file) => sum + file.size, 0));
+
+          // 여러 동영상 압축
+          const compressedFiles = await compressMultipleVideos(
+            filesToCompress,
+            {},
+            (totalProgress, currentIndex, currentFileName) => {
+              setVideoCompressionProgress(totalProgress);
+              setCurrentVideoFileIndex(currentIndex);
+              setCurrentVideoCompressionFile(currentFileName);
+            }
+          );
+
+          setCompressedVideoSize(compressedFiles.reduce((sum, file) => sum + file.size, 0));
+          setVideoCompressionCompleted(true);
+
+          // 압축된 파일로 교체
+          processedVideoFiles = videoFiles.map(originalFile => {
+            const compressedFile = compressedFiles.find(cf => 
+              cf.name.includes(originalFile.name.split('.')[0])
+            );
+            return compressedFile || originalFile;
+          });
+
+          // 압축 완료 후 잠시 대기
+          await new Promise(resolve => setTimeout(resolve, 1500));
+
+          // 압축 성공 메시지
+          const totalOriginalSize = filesToCompress.reduce((sum, file) => sum + file.size, 0);
+          const totalCompressedSize = compressedFiles.reduce((sum, file) => sum + file.size, 0);
+          
+          toast.success(`${compressedFiles.length}개의 동영상이 최적화되어 업로드됩니다!`, {
+            description: `업로드를 위해 동영상이 최적화되었습니다.`,
+            duration: 3000,
+          });
+
+        } catch (error) {
+          console.error('동영상 압축 실패:', error);
+          toast.error("일부 동영상 최적화에 실패했습니다.", {
+            description: "최적화에 실패한 파일은 원본 크기로 업로드됩니다.",
+            duration: 3000,
+          });
+          // 압축에 실패한 경우 원본 파일 사용
+        } finally {
+          setIsVideoCompressing(false);
+          setVideoCompressionCompleted(false);
+          setVideoCompressionProgress(0);
+        }
+      }
+      
+      // 압축된 동영상 파일들 처리
+      for (const file of processedVideoFiles) {
+        if (!validateFile(file)) continue;
+        
+        const id = Math.random().toString(36).substr(2, 9);
+        const type = 'video';
+        
+        // 임시로 로딩 상태의 파일 추가
+        setMediaFiles(prev => [...prev, {
+          id,
+          file,
+          type,
+          preview: '',
+          uploadProgress: 0,
+          isLoading: true
+        }]);
+        
+        try {
+          // 미리보기 생성과 서버 업로드를 병렬로 진행
+          const [preview, uploadedFile] = await Promise.all([
+            createPreview(file),
+            uploadFileToServer(file)
+          ]);
+          
+          // 성공적으로 업로드 완료 후 업데이트
+          setMediaFiles(prev => 
+            prev.map(item => 
+              item.id === id 
+                ? { 
+                    ...item, 
+                    preview, 
+                    isLoading: false, 
+                    isUploaded: true,
+                    serverId: uploadedFile.id,
+                    uploadProgress: 100
+                  }
+                : item
+            )
+          );
+        } catch (error) {
+          console.error('파일 처리 실패:', error);
+          
+          // 에러 발생 시 파일 정보 업데이트
+          setMediaFiles(prev => 
+            prev.map(item => 
+              item.id === id 
+                ? { 
+                    ...item, 
+                    preview: '/placeholder-media.png',
+                    isLoading: false, 
+                    isUploaded: false,
+                    error: error instanceof Error ? error.message : '업로드 실패'
+                  }
+                : item
+            )
+          );
+        }
       }
     }
     
@@ -246,7 +486,10 @@ export default function MediaUploadTab({
         await deleteFileFromServer(fileToRemove.serverId);
       } catch (error) {
         console.error('서버에서 파일 삭제 실패:', error);
-        alert('파일 삭제에 실패했습니다. 다시 시도해주세요.');
+        toast.error('파일 삭제에 실패했습니다.', {
+          description: '다시 시도해주세요.',
+          duration: 3000,
+        });
         return;
       }
     }
@@ -278,6 +521,7 @@ export default function MediaUploadTab({
   };
 
   return (
+    <>
     <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 shadow-xl">
       <CardHeader>
         <CardTitle className="text-xl text-white flex items-center">
@@ -285,7 +529,7 @@ export default function MediaUploadTab({
           사진/동영상 관리
         </CardTitle>
         <p className="text-gray-400 text-sm mt-2">
-          고객에게 보여줄 작업 사진과 동영상을 업로드하세요. (최대 50MB, 이미지: JPEG/PNG/WebP, 동영상: MP4/MOV/AVI/WebM)
+          고객에게 보여줄 작업 사진과 동영상을 업로드하세요. 이미지는 자동으로 500KB 미만, 동영상은 4MB 미만으로 최적화됩니다. (최대 50MB, 이미지: JPEG/PNG/WebP, 동영상: MP4/MOV/AVI/WebM)
         </p>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -294,7 +538,7 @@ export default function MediaUploadTab({
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           className={`border-2 border-dashed transition-colors duration-200 rounded-lg p-8 text-center ${
-            isUploading 
+            isUploading || isCompressing || isVideoCompressing
               ? 'border-blue-400 bg-blue-900/20' 
               : 'border-gray-600 hover:border-blue-500 bg-gray-800/20 hover:bg-gray-800/40'
           }`}
@@ -312,12 +556,22 @@ export default function MediaUploadTab({
               variant="outline"
               className="bg-blue-600/20 border-blue-500 text-blue-300 hover:bg-blue-600/30 disabled:opacity-50"
               onClick={() => document.getElementById('mediaFileInput')?.click()}
-              disabled={isUploading}
+              disabled={isUploading || isCompressing || isVideoCompressing}
             >
               {isUploading ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-300 mr-2"></div>
                   업로드 중...
+                </>
+              ) : isCompressing ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-300 mr-2"></div>
+                  이미지 압축 중...
+                </>
+              ) : isVideoCompressing ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-300 mr-2"></div>
+                  동영상 최적화 중...
                 </>
               ) : (
                 <>
@@ -332,6 +586,7 @@ export default function MediaUploadTab({
               multiple
               accept="image/*,video/*"
               className="hidden"
+              disabled={isUploading || isCompressing || isVideoCompressing}
               onChange={(e) => {
                 if (e.target.files) {
                   handleFileAdd(e.target.files);
@@ -421,7 +676,7 @@ export default function MediaUploadTab({
                       variant="destructive"
                       className="absolute top-2 right-2 w-8 h-8 p-0 bg-red-500/80 hover:bg-red-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
                       onClick={() => handleFileRemove(media.id)}
-                      disabled={media.isLoading}
+                      disabled={media.isLoading || isCompressing || isVideoCompressing}
                     >
                       <X className="w-4 h-4" />
                     </Button>
@@ -519,6 +774,8 @@ export default function MediaUploadTab({
           <h5 className="text-sm font-medium text-white mb-2">업로드 가이드라인</h5>
           <ul className="text-xs text-gray-400 space-y-1">
             <li>• 고화질의 작업 전후 사진을 업로드하세요</li>
+            <li>• <span className="text-purple-400 font-medium">이미지가 450KB를 초과하면 자동으로 500KB 미만으로 최적화됩니다</span></li>
+            <li>• <span className="text-blue-400 font-medium">동영상이 4MB를 초과하면 자동으로 4MB 미만으로 최적화됩니다</span></li>
             <li>• 다양한 각도에서 촬영한 사진이 좋습니다</li>
             <li>• 동영상은 작업 과정이나 완성된 결과를 보여주세요</li>
             <li>• 파일명은 알아보기 쉽게 작성해주세요</li>
@@ -527,5 +784,38 @@ export default function MediaUploadTab({
         </div>
       </CardContent>
     </Card>
+    
+    {/* 이미지 압축 진행 상황 다이얼로그 */}
+    <ImageCompressionProgress
+      isCompressing={isCompressing}
+      progress={compressionProgress}
+      currentFileName={currentCompressionFile}
+      currentFileIndex={currentFileIndex}
+      totalFiles={totalFiles}
+      originalSize={originalSize}
+      compressedSize={compressedSize}
+      isCompleted={compressionCompleted}
+      onComplete={() => {
+        setCompressionCompleted(false);
+        setCompressionProgress(0);
+      }}
+    />
+    
+    {/* 동영상 압축 진행 상황 다이얼로그 */}
+    <VideoCompressionProgress
+      isCompressing={isVideoCompressing}
+      progress={videoCompressionProgress}
+      currentFileName={currentVideoCompressionFile}
+      currentFileIndex={currentVideoFileIndex}
+      totalFiles={totalVideoFiles}
+      originalSize={originalVideoSize}
+      compressedSize={compressedVideoSize}
+      isCompleted={videoCompressionCompleted}
+      onComplete={() => {
+        setVideoCompressionCompleted(false);
+        setVideoCompressionProgress(0);
+      }}
+    />
+    </>
   );
 }
