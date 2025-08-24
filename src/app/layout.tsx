@@ -15,7 +15,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "아이따셔",
+  title: "라온스테이",
   description: "Weather app with authentication",
 };
 
@@ -88,7 +88,7 @@ export default function RootLayout({
                 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent hover:opacity-80 transition-all duration-300 hover:scale-105 cursor-pointer"
                 aria-label="홈으로 이동"
               >
-                아이따셔
+                라온스테이
               </Link>
               <AuthButtons />
             </div>

@@ -4,7 +4,7 @@ import {
   portfolios, 
   mediaFiles 
 } from '@/db/schema'
-import { eq, desc, sql, and } from 'drizzle-orm'
+import { eq, desc, sql, and, ne } from 'drizzle-orm'
 
 export interface ContractorWithSummary {
   id: number
@@ -44,7 +44,7 @@ export interface ContractorWithSummary {
 
 // 홈페이지용 업체 목록 조회 (포트폴리오 및 미디어 요약 포함)
 export async function getContractorsWithSummary(limit: number = 12): Promise<ContractorWithSummary[]> {
-  // 기본 업체 정보 조회
+  // 기본 업체 정보 조회 (id=2 업체 제외)
   const contractorsData = await db
     .select({
       id: contractors.id,
@@ -63,12 +63,8 @@ export async function getContractorsWithSummary(limit: number = 12): Promise<Con
       isRocketResponse: contractors.isRocketResponse,
     })
     .from(contractors)
-    .orderBy(
-      desc(contractors.isVerified), 
-      desc(contractors.hasBusinessLicense),
-      desc(contractors.totalExperience),
-      desc(contractors.createdAt)
-    )
+    .where(ne(contractors.id, 2))
+    .orderBy(contractors.id)
     .limit(limit)
 
   // 각 업체별로 포트폴리오 및 미디어 정보 조회

@@ -124,8 +124,8 @@ function CreatePortfolioContent() {
 
     let processedFile = file;
     
-    // 파일 크기가 900KB를 초과하는 경우 압축
-    if (file.size > 900 * 1024) {
+    // 파일 크기가 450KB를 초과하는 경우 압축
+    if (file.size > 450 * 1024) {
       try {
         setIsCompressing(true);
         setCompressionProgress(0);
@@ -212,7 +212,7 @@ function CreatePortfolioContent() {
     if (validFiles.length === 0) return;
 
     // 압축이 필요한 파일들 확인
-    const filesToCompress = validFiles.filter(file => file.size > 900 * 1024);
+    const filesToCompress = validFiles.filter(file => file.size > 450 * 1024);
     let processedFiles = validFiles;
 
     // 압축이 필요한 파일이 있는 경우
@@ -254,8 +254,8 @@ function CreatePortfolioContent() {
           description: "압축에 실패한 파일은 제외되었습니다.",
           duration: 3000,
         });
-        // 압축에 실패한 경우 원본 파일 중 900KB 이하인 것만 사용
-        processedFiles = validFiles.filter(file => file.size <= 900 * 1024);
+        // 압축에 실패한 경우 원본 파일 중 450KB 이하인 것만 사용
+        processedFiles = validFiles.filter(file => file.size <= 450 * 1024);
       } finally {
         setIsCompressing(false);
         setCompressionCompleted(false);
@@ -613,7 +613,7 @@ function CreatePortfolioContent() {
                   <div className="space-y-1 text-gray-500 text-sm">
                     <p className="flex items-start">
                       <span className="w-1 h-1 bg-gray-500 rounded-full mr-2 mt-2.5 flex-shrink-0"></span>
-                      이미지가 900KB를 초과하면 자동으로 1MB 미만으로 최적화됩니다.
+                      이미지가 450KB를 초과하면 자동으로 500KB 미만으로 최적화됩니다.
                     </p>
                     <p className="flex items-start">
                       <span className="w-1 h-1 bg-gray-500 rounded-full mr-2 mt-2.5 flex-shrink-0"></span>

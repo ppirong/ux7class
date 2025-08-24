@@ -22,7 +22,11 @@ export default function HeroSection() {
         <div className="text-center mb-16">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6">
             <span className="bg-gradient-to-r from-purple-400 via-blue-400 to-teal-400 bg-clip-text text-transparent">
-              아이따셔
+              라온스테이
+            </span>
+            <br />
+            <span className="bg-gradient-to-r from-purple-400 via-blue-400 to-teal-400 bg-clip-text text-transparent">
+              따뜻함에 머물다
             </span>
             <br />
             <span className="text-2xl md:text-3xl lg:text-4xl font-normal text-gray-300">
@@ -55,7 +59,7 @@ export default function HeroSection() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
             {[
               { icon: Star, label: "평균 만족도", value: "4.9★", color: "text-yellow-400" },
-              { icon: Shield, label: "검증된 업체", value: "1,200+", color: "text-green-400" },
+              { icon: Shield, label: "검증된 업체", value: "5+", color: "text-green-400" },
               { icon: Zap, label: "빠른 응답", value: "2시간 내", color: "text-blue-400" }
             ].map((stat, index) => (
               <div key={index} className="text-center">

@@ -263,7 +263,7 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
                       {/* 개선된 툴팁 */}
                       <div className="relative group">
                         <div className="bg-slate-900/90 text-slate-200 text-xs px-3 py-2 rounded-lg shadow-xl backdrop-blur-md border border-slate-600/50 transition-all duration-200 opacity-0 group-hover:opacity-100 transform translate-y-1 group-hover:translate-y-0">
-                          마음에 드는 고수를 찜해보세요
+                          마음에 드는 단열전문가를 찜해보세요
                           <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-2 border-transparent border-t-slate-900/90"></div>
                         </div>
                       </div>
@@ -929,7 +929,7 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
                         <MessageCircle className="w-6 h-6 text-white" />
                       </div>
                       <h3 className="text-lg font-semibold text-white">
-                        {contractor.businessName} 고수에게<br />
+                        {contractor.businessName} 단열전문가에게<br />
                         <span className="text-blue-300">견적을 받아보세요</span>
                       </h3>
                       <Button className="w-full bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 hover:from-blue-700 hover:via-purple-700 hover:to-blue-700 text-white py-3 rounded-xl font-semibold shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] relative overflow-hidden group">

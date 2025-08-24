@@ -15,7 +15,7 @@ interface CompressionOptions {
 }
 
 /**
- * 파일을 1MB 미만으로 압축합니다.
+ * 파일을 500KB 미만으로 압축합니다.
  * @param file 압축할 파일
  * @param options 압축 옵션
  * @param onProgress 진행률 콜백 함수
@@ -29,19 +29,19 @@ export async function compressImage(
   // 동적으로 browser-image-compression을 import
   const { default: imageCompression } = await import('browser-image-compression');
   
-  // 기본 설정 - 1MB 미만으로 압축
+  // 기본 설정 - 500KB 미만으로 압축
   const defaultOptions = {
-    maxSizeMB: 0.9, // 900KB를 목표로 압축 (1MB 여유분 고려)
+    maxSizeMB: 0.45, // 450KB를 목표로 압축 (500KB 여유분 고려)
     maxWidthOrHeight: 1920, // 적절한 해상도 유지
     useWebWorker: true, // 백그라운드 처리로 UI 블로킹 방지
-    initialQuality: 0.8, // 품질 유지하면서 압축
+    initialQuality: 0.75, // 품질 유지하면서 압축
     fileType: 'image/jpeg', // JPEG로 강제 변환하여 크기 줄이기
     ...options
   };
 
   try {
-    // 파일이 이미 1MB 미만이면서 충분히 작으면 그대로 반환
-    if (file.size <= 900 * 1024) { // 900KB 이하면 압축 안 함
+    // 파일이 이미 500KB 미만이면서 충분히 작으면 그대로 반환
+    if (file.size <= 450 * 1024) { // 450KB 이하면 압축 안 함
       onProgress?.(100);
       return file;
     }
