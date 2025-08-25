@@ -22,11 +22,11 @@ export default function HeroSection() {
         <div className="text-center mb-16">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6">
             <span className="bg-gradient-to-r from-purple-400 via-blue-400 to-teal-400 bg-clip-text text-transparent">
-              라온스테이
+              따온
             </span>
             <br />
             <span className="bg-gradient-to-r from-purple-400 via-blue-400 to-teal-400 bg-clip-text text-transparent">
-              따뜻함에 머물다
+              따뜻한 온기에 머물다
             </span>
             <br />
             <span className="text-2xl md:text-3xl lg:text-4xl font-normal text-gray-300">
