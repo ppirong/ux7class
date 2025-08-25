@@ -24,20 +24,10 @@ interface VideoCompressionOptions {
  */
 export async function compressVideo(
   file: File,
-  options: VideoCompressionOptions = {},
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _options: VideoCompressionOptions = {},
   onProgress?: (progress: number) => void
 ): Promise<File> {
-  // 기본 설정 - 4MB 미만으로 압축
-  const defaultOptions = {
-    maxSizeMB: 3.8, // 3.8MB를 목표로 압축 (4MB 여유분 고려)
-    bitrate: 1000000, // 1Mbps
-    framerate: 24, // 24fps
-    maxWidth: 1280, // 최대 너비
-    maxHeight: 720, // 최대 높이
-    quality: 0.7, // 품질 70%
-    ...options
-  };
-
   try {
     // 파일이 이미 4MB 미만이면 그대로 반환
     if (file.size <= 4 * 1024 * 1024) {

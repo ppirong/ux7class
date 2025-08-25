@@ -3,8 +3,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
-import { compressImage, compressMultipleImages, formatFileSize, isSupportedImageFile } from "@/lib/image-compression";
-import { compressVideo, compressMultipleVideos, formatFileSize as formatVideoFileSize, isSupportedVideoFile } from "@/lib/video-compression";
+import { compressMultipleImages, formatFileSize, isSupportedImageFile } from "@/lib/image-compression";
+import { compressMultipleVideos, isSupportedVideoFile } from "@/lib/video-compression";
 import ImageCompressionProgress from "@/components/ImageCompressionProgress";
 import VideoCompressionProgress from "@/components/VideoCompressionProgress";
 import { toast } from "sonner";
@@ -373,9 +373,6 @@ export default function MediaUploadTab({
           await new Promise(resolve => setTimeout(resolve, 1500));
 
           // 압축 성공 메시지
-          const totalOriginalSize = filesToCompress.reduce((sum, file) => sum + file.size, 0);
-          const totalCompressedSize = compressedFiles.reduce((sum, file) => sum + file.size, 0);
-          
           toast.success(`${compressedFiles.length}개의 동영상이 최적화되어 업로드됩니다!`, {
             description: `업로드를 위해 동영상이 최적화되었습니다.`,
             duration: 3000,
