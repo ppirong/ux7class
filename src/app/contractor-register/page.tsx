@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import MediaUploadTab, { MediaFile, SavedMediaFile } from "@/components/MediaUploadTab";
 import PortfolioTab from "@/components/PortfolioTab";
+import ConstructionRecordsTab from "@/components/ConstructionRecordsTab";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 
 function ContractorRegisterContent() {
@@ -91,6 +92,7 @@ function ContractorRegisterContent() {
   
   // 데이터 로딩 완료 상태
   const [isDataLoaded, setIsDataLoaded] = useState(false);
+  const [currentContractorId, setCurrentContractorId] = useState<number | undefined>(undefined);
 
   // URL 쿼리 파라미터에서 탭 설정
   useEffect(() => {
@@ -134,6 +136,9 @@ function ContractorRegisterContent() {
         if (contractorResult.success && contractorResult.contractor) {
           const contractor = contractorResult.contractor;
           console.log('✅ 업체 정보 로드 성공:', contractor);
+          
+          // contractor ID 저장
+          setCurrentContractorId(contractor.id);
           
           if (editMode) {
             // 편집 모드일 때 기존 데이터로 폼 채우기
@@ -433,8 +438,9 @@ function ContractorRegisterContent() {
             setCurrentTab(value);
             handleTabClick(value);
           }} className="w-full">
-            <TabsList className="grid w-full grid-cols-4 bg-gray-800/50 border border-gray-700">
+            <TabsList className="grid w-full grid-cols-5 bg-gray-800/50 border border-gray-700">
               <TabsTrigger value="업체정보" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">업체 정보</TabsTrigger>
+              <TabsTrigger value="시공실적" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">시공실적</TabsTrigger>
               <TabsTrigger value="포트폴리오" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">포트폴리오</TabsTrigger>
               <TabsTrigger value="사진동영상" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">사진/동영상</TabsTrigger>
               <TabsTrigger value="질문답변" className="text-gray-300 data-[state=active]:bg-blue-600 data-[state=active]:text-white">질문답변</TabsTrigger>
@@ -745,6 +751,13 @@ function ContractorRegisterContent() {
             </CardContent>
           </Card>
               </TabsContent>
+
+            <TabsContent value="시공실적" className="space-y-8 mt-8">
+              <ConstructionRecordsTab
+                contractorId={currentContractorId}
+                isEditMode={isEditMode}
+              />
+            </TabsContent>
 
             <TabsContent value="포트폴리오" className="space-y-8 mt-8">
               <PortfolioTab

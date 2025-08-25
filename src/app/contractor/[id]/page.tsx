@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getContractorById } from "@/db/queries/contractors";
 import { getPortfoliosByContractorId } from "@/db/queries/portfolios";
+import { getConstructionRecordsByContractorId } from "@/db/queries/construction-records";
 import ContractorProfile from "@/components/ContractorProfile";
 import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
@@ -22,9 +23,10 @@ export default async function ContractorPage({ params, searchParams }: Contracto
     notFound();
   }
 
-  const [contractor, portfolios] = await Promise.all([
+  const [contractor, portfolios, constructionRecords] = await Promise.all([
     getContractorById(contractorId),
-    getPortfoliosByContractorId(contractorId)
+    getPortfoliosByContractorId(contractorId),
+    getConstructionRecordsByContractorId(contractorId)
   ]);
 
   if (!contractor) {
@@ -49,6 +51,7 @@ export default async function ContractorPage({ params, searchParams }: Contracto
         <ContractorProfile 
           contractor={contractor} 
           portfolios={portfolios}
+          constructionRecords={constructionRecords}
           initialTab={currentTab || "업체 정보"}
         />
       </div>

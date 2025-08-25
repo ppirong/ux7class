@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SavedMediaFile } from "@/components/MediaUploadTab";
 import MediaGalleryCarousel from "@/components/MediaGalleryCarousel";
 import PortfolioTab from "@/components/PortfolioTab";
+import ConstructionRecordsTab, { ExistingConstructionRecord } from "@/components/ConstructionRecordsTab";
 import { 
   Star, 
   MapPin, 
@@ -90,13 +91,16 @@ interface Portfolio {
   updatedAt: Date;
 }
 
+// ConstructionRecord 타입은 ConstructionRecordsTab에서 import
+
 interface ContractorProfileProps {
   contractor: ContractorData;
   portfolios: Portfolio[];
+  constructionRecords: ExistingConstructionRecord[];
   initialTab?: string;
 }
 
-export default function ContractorProfile({ contractor, portfolios, initialTab = "업체 정보" }: ContractorProfileProps) {
+export default function ContractorProfile({ contractor, portfolios, constructionRecords, initialTab = "업체 정보" }: ContractorProfileProps) {
   const searchParams = useSearchParams();
   const [likedReviews, setLikedReviews] = useState<Set<number>>(new Set());
   const [expandedAnswers, setExpandedAnswers] = useState<Set<number>>(new Set());
@@ -233,7 +237,7 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
     loadMediaFiles();
   }, [loadMediaFiles]);
 
-  const tabs = ["업체 정보", "포트폴리오", "사진/동영상", "리뷰 69", "질문답변"];
+  const tabs = ["업체 정보", "포트폴리오", "시공실적", "사진/동영상", "리뷰 69", "질문답변"];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white">
@@ -545,6 +549,14 @@ export default function ContractorProfile({ contractor, portfolios, initialTab =
 
             {activeTab === "포트폴리오" && (
               <PortfolioTab contractorId={contractor.id} portfolios={portfolios} isEditMode={false} />
+            )}
+
+            {activeTab === "시공실적" && (
+              <ConstructionRecordsTab 
+                contractorId={contractor.id} 
+                isEditMode={false}
+                existingRecords={constructionRecords}
+              />
             )}
 
             {activeTab === "사진/동영상" && (

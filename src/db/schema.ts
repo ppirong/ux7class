@@ -301,3 +301,18 @@ export const notifications = pgTable("notifications", {
   
   createdAt: timestamp().notNull().defaultNow(),
 });
+
+// 시공실적 테이블
+export const constructionRecords = pgTable("construction_records", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  contractorId: integer().notNull().references(() => contractors.id),
+  
+  constructionYear: integer().notNull(), // 시공연도
+  siteName: varchar({ length: 500 }).notNull(), // 시공현장명
+  scope: varchar({ length: 500 }).notNull(), // 시공범위
+  
+  displayOrder: integer().default(0), // 표시 순서
+  
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});

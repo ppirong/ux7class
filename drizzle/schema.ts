@@ -273,3 +273,20 @@ export const mediaFiles = pgTable("media_files", {
 			name: "media_files_portfolioId_portfolios_id_fk"
 		}),
 ]);
+
+export const constructionRecords = pgTable("construction_records", {
+	id: integer().primaryKey().generatedAlwaysAsIdentity({ name: "construction_records_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 2147483647, cache: 1 }),
+	contractorId: integer().notNull(),
+	constructionYear: integer().notNull(),
+	siteName: varchar({ length: 500 }).notNull(),
+	scope: varchar({ length: 500 }).notNull(),
+	displayOrder: integer().default(0),
+	createdAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	foreignKey({
+			columns: [table.contractorId],
+			foreignColumns: [contractors.id],
+			name: "construction_records_contractorId_contractors_id_fk"
+		}),
+]);

@@ -9,6 +9,11 @@ import {
   getContractorByUserId,
   checkContractorExists 
 } from '@/db/queries/contractors'
+import { 
+  saveConstructionRecords,
+  getConstructionRecordsByContractorId,
+  deleteConstructionRecord 
+} from '@/db/queries/construction-records'
 
 
 // 전화번호 정규화 함수
@@ -401,6 +406,194 @@ export async function getCurrentContractorActionWithUserId(clerkUserId: string) 
     return {
       success: false,
       error: error instanceof Error ? error.message : '정보 조회 중 오류가 발생했습니다'
+    }
+  }
+}
+
+// 시공실적 스키마
+const ConstructionRecordSchema = z.object({
+  constructionYear: z.number().min(1900).max(2100),
+  siteName: z.string().min(1, '시공현장명은 필수입니다'),
+  scope: z.string().min(1, '시공범위는 필수입니다'),
+})
+
+// 시공실적 저장 액션
+export async function saveConstructionRecordsAction(records: Array<{
+  constructionYear: number;
+  siteName: string;
+  scope: string;
+}>) {
+  try {
+    console.log('🔐 saveConstructionRecordsAction 시작')
+    
+    // 1. 인증 확인
+    const authResult = await auth()
+    let userId = authResult?.userId
+    
+    if (!userId) {
+      const user = await currentUser()
+      userId = user?.id || null
+    }
+    
+    if (!userId) {
+      return {
+        success: false,
+        error: '로그인이 필요합니다'
+      }
+    }
+
+    // 2. 업체 정보 확인
+    const contractor = await getContractorByUserId(userId)
+    if (!contractor) {
+      return {
+        success: false,
+        error: '등록된 시공업체 정보가 없습니다'
+      }
+    }
+
+    // 3. 데이터 검증
+    const validationResults = records.map(record => ConstructionRecordSchema.safeParse(record))
+    const invalidRecords = validationResults.filter(result => !result.success)
+    
+    if (invalidRecords.length > 0) {
+      const errorMessages = invalidRecords.map(result => 
+        result.success ? '' : result.error.issues.map(e => e.message).join(', ')
+      ).filter(Boolean).join('; ')
+      
+      return {
+        success: false,
+        error: `입력 정보를 확인해주세요: ${errorMessages}`
+      }
+    }
+
+    const validatedRecords = validationResults.map(result => 
+      result.success ? result.data : null
+    ).filter(Boolean) as Array<{
+      constructionYear: number;
+      siteName: string;
+      scope: string;
+    }>
+
+    // 4. 시공실적 저장
+    console.log('시공실적 저장 시작 - contractor:', contractor)
+    console.log('시공실적 저장 시작 - contractor.id:', contractor.id, 'typeof:', typeof contractor.id)
+    console.log('시공실적 저장 시작 - validatedRecords:', validatedRecords)
+    
+    // contractor.id가 정말로 number인지 재확인
+    if (typeof contractor.id !== 'number') {
+      console.error('❌ contractor.id가 number가 아닙니다!', contractor.id, typeof contractor.id)
+      throw new Error(`contractor.id is not a number: ${contractor.id} (${typeof contractor.id})`)
+    }
+    
+    const savedRecords = await saveConstructionRecords(contractor.id, validatedRecords)
+
+    console.log('✅ 시공실적 저장 완료:', savedRecords)
+
+    return {
+      success: true,
+      records: savedRecords,
+      message: `총 ${savedRecords.length}개의 시공실적이 저장되었습니다`
+    }
+  } catch (error) {
+    console.error('❌ 시공실적 저장 오류:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : '저장 중 오류가 발생했습니다'
+    }
+  }
+}
+
+// 시공실적 조회 액션
+export async function getConstructionRecordsAction() {
+  try {
+    console.log('🔐 getConstructionRecordsAction 시작')
+    
+    // 1. 인증 확인
+    const authResult = await auth()
+    let userId = authResult?.userId
+    
+    if (!userId) {
+      const user = await currentUser()
+      userId = user?.id || null
+    }
+    
+    if (!userId) {
+      return {
+        success: false,
+        error: '로그인이 필요합니다'
+      }
+    }
+
+    // 2. 업체 정보 확인
+    const contractor = await getContractorByUserId(userId)
+    if (!contractor) {
+      return {
+        success: false,
+        error: '등록된 시공업체 정보가 없습니다'
+      }
+    }
+
+    // 3. 시공실적 조회
+    const records = await getConstructionRecordsByContractorId(contractor.id)
+
+    console.log('✅ 시공실적 조회 완료:', records)
+
+    return {
+      success: true,
+      records
+    }
+  } catch (error) {
+    console.error('❌ 시공실적 조회 오류:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : '조회 중 오류가 발생했습니다'
+    }
+  }
+}
+
+// 시공실적 개별 삭제 액션
+export async function deleteConstructionRecordAction(recordId: number) {
+  try {
+    console.log('🔐 deleteConstructionRecordAction 시작', recordId)
+    
+    // 1. 인증 확인
+    const authResult = await auth()
+    let userId = authResult?.userId
+    
+    if (!userId) {
+      const user = await currentUser()
+      userId = user?.id || null
+    }
+    
+    if (!userId) {
+      return {
+        success: false,
+        error: '로그인이 필요합니다'
+      }
+    }
+
+    // 2. 업체 정보 확인
+    const contractor = await getContractorByUserId(userId)
+    if (!contractor) {
+      return {
+        success: false,
+        error: '등록된 시공업체 정보가 없습니다'
+      }
+    }
+
+    // 3. 시공실적 삭제
+    await deleteConstructionRecord(recordId, contractor.id)
+    console.log('✅ 시공실적 삭제 완료:', recordId)
+
+    return {
+      success: true,
+      message: '시공실적이 삭제되었습니다'
+    }
+  } catch (error) {
+    console.error('❌ 시공실적 삭제 오류:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : '삭제 중 오류가 발생했습니다'
     }
   }
 }
