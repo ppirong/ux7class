@@ -8,13 +8,23 @@ import LoadingGrid from "@/components/LoadingGrid";
 import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 
-async function getHomePageData() {
-  const [contractors, featuredPortfolios] = await Promise.all([
-    getContractorsWithSummary(12),
-    getFeaturedPortfolios(6)
-  ]);
+// 프로덕션 환경에서 새로운 업체 데이터가 즉시 반영되도록 강제 동적 렌더링
+export const dynamic = 'force-dynamic';
+// 캐시를 완전히 비활성화하여 실시간 데이터 반영
+export const revalidate = 0;
 
-  return { contractors, featuredPortfolios };
+async function getHomePageData() {
+  try {
+    const [contractors, featuredPortfolios] = await Promise.all([
+      getContractorsWithSummary(12),
+      getFeaturedPortfolios(6)
+    ]);
+
+    return { contractors, featuredPortfolios };
+  } catch (error) {
+    console.error('홈페이지 데이터 로딩 오류:', error);
+    return { contractors: [], featuredPortfolios: [] };
+  }
 }
 
 export default async function Home() {

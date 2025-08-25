@@ -44,28 +44,33 @@ export interface ContractorWithSummary {
 
 // 홈페이지용 업체 목록 조회 (포트폴리오 및 미디어 요약 포함)
 export async function getContractorsWithSummary(limit: number = 12): Promise<ContractorWithSummary[]> {
-  // 기본 업체 정보 조회 (id=2 업체 제외)
-  const contractorsData = await db
-    .select({
-      id: contractors.id,
-      businessName: contractors.businessName,
-      description: contractors.description,
-      location: contractors.location,
-      serviceRadius: contractors.serviceRadius,
-      totalExperience: contractors.totalExperience,
-      averageRating: contractors.averageRating,
-      totalReviews: contractors.totalReviews,
-      totalJobs: contractors.totalJobs,
-      responseTimeHours: contractors.responseTimeHours,
-      isVerified: contractors.isVerified,
-      hasBusinessLicense: contractors.hasBusinessLicense,
-      hasSumgoPayVerification: contractors.hasSumgoPayVerification,
-      isRocketResponse: contractors.isRocketResponse,
-    })
-    .from(contractors)
-    .where(ne(contractors.id, 2))
-    .orderBy(contractors.id)
-    .limit(limit)
+  try {
+    // 기본 업체 정보 조회 (id=2 업체 제외)
+    const contractorsData = await db
+      .select({
+        id: contractors.id,
+        businessName: contractors.businessName,
+        description: contractors.description,
+        location: contractors.location,
+        serviceRadius: contractors.serviceRadius,
+        totalExperience: contractors.totalExperience,
+        averageRating: contractors.averageRating,
+        totalReviews: contractors.totalReviews,
+        totalJobs: contractors.totalJobs,
+        responseTimeHours: contractors.responseTimeHours,
+        isVerified: contractors.isVerified,
+        hasBusinessLicense: contractors.hasBusinessLicense,
+        hasSumgoPayVerification: contractors.hasSumgoPayVerification,
+        isRocketResponse: contractors.isRocketResponse,
+      })
+      .from(contractors)
+      .where(ne(contractors.id, 2))
+      .orderBy(contractors.id)
+      .limit(limit)
+
+    console.log(`getContractorsWithSummary: ${contractorsData.length}개의 업체 데이터 조회됨`, 
+      contractorsData.map(c => ({ id: c.id, name: c.businessName }))
+    );
 
   // 각 업체별로 포트폴리오 및 미디어 정보 조회
   const contractorsWithSummary = await Promise.all(
@@ -147,7 +152,11 @@ export async function getContractorsWithSummary(limit: number = 12): Promise<Con
     })
   )
 
-  return contractorsWithSummary
+    return contractorsWithSummary
+  } catch (error) {
+    console.error('getContractorsWithSummary 오류:', error);
+    throw error;
+  }
 }
 
 // 개별 업체 상세 정보 조회 (프로필 페이지용)
