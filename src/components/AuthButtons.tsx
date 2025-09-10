@@ -1,17 +1,79 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import {
   SignInButton,
   SignUpButton,
   SignedIn,
   SignedOut,
   UserButton,
+  useUser,
 } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
-import { Building, Settings } from "lucide-react";
+import { Building, Settings, FileText, List } from "lucide-react";
 import ClientOnly from "./ClientOnly";
 
+interface UserTypeInfo {
+  isContractor: boolean;
+  isLoading: boolean;
+}
+
+function useUserType(): UserTypeInfo {
+  const { user, isLoaded } = useUser();
+  const [userType, setUserType] = useState<UserTypeInfo>({
+    isContractor: false,
+    isLoading: true
+  });
+
+  useEffect(() => {
+    if (!isLoaded) {
+      setUserType({ isContractor: false, isLoading: true });
+      return;
+    }
+
+    if (!user?.id) {
+      setUserType({ isContractor: false, isLoading: false });
+      return;
+    }
+
+    // API를 통해 사용자 타입 확인
+    const checkUserType = async () => {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000); // 5초 타임아웃
+
+        const response = await fetch('/api/user/type', {
+          signal: controller.signal,
+        });
+        
+        clearTimeout(timeoutId);
+
+        if (response.ok) {
+          const data = await response.json();
+          setUserType({ isContractor: data.isContractor, isLoading: false });
+        } else {
+          console.warn('사용자 타입 확인 API 응답 오류:', response.status);
+          setUserType({ isContractor: false, isLoading: false });
+        }
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') {
+          console.warn('사용자 타입 확인 API 타임아웃');
+        } else {
+          console.error('사용자 타입 확인 실패:', error);
+        }
+        setUserType({ isContractor: false, isLoading: false });
+      }
+    };
+
+    checkUserType();
+  }, [user?.id, isLoaded]);
+
+  return userType;
+}
+
 export default function AuthButtons() {
+  const { isContractor, isLoading } = useUserType();
+
   return (
     <ClientOnly fallback={
       <div className="flex items-center space-x-2">
@@ -47,15 +109,27 @@ export default function AuthButtons() {
           </SignUpButton>
         </SignedOut>
         <SignedIn>
-          <UserButton>
-            <UserButton.MenuItems>
-              <UserButton.Action
-                label="업체 프로필 수정"
-                labelIcon={<Settings className="w-4 h-4" />}
-                onClick={() => window.location.href = '/contractor-register?mode=edit'}
-              />
-            </UserButton.MenuItems>
-          </UserButton>
+          {isLoading ? (
+            <div className="h-8 w-8 bg-muted rounded-full animate-pulse" />
+          ) : (
+            <UserButton>
+              <UserButton.MenuItems>
+                {isContractor ? (
+                  <UserButton.Action
+                    label="업체 프로필 수정"
+                    labelIcon={<Settings className="w-4 h-4" />}
+                    onClick={() => window.location.href = '/contractor-register?mode=edit'}
+                  />
+                ) : (
+                  <UserButton.Action
+                    label="견적 요청 목록"
+                    labelIcon={<List className="w-4 h-4" />}
+                    onClick={() => window.location.href = '/quote-request/list'}
+                  />
+                )}
+              </UserButton.MenuItems>
+            </UserButton>
+          )}
         </SignedIn>
       </div>
     </ClientOnly>

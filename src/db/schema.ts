@@ -52,20 +52,21 @@ export const contractors = pgTable("contractors", {
 // 견적 요청서 테이블
 export const quoteRequests = pgTable("quote_requests", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  clerkUserId: varchar({ length: 255 }).notNull(), // 요청 고객 Clerk ID
-  title: varchar({ length: 255 }).notNull(),
-  description: text().notNull(),
-  location: varchar({ length: 255 }).notNull(),
-  serviceType: varchar({ length: 100 }).notNull(), // 단열/결로 시공 등
-  budget: numeric({ precision: 10, scale: 2 }), // 예산
-  preferredStartDate: timestamp(),
-  preferredEndDate: timestamp(),
-  urgency: varchar({ length: 50 }).default('normal'), // urgent, normal, flexible
+  clerkUserId: varchar({ length: 255 }), // 요청 고객 Clerk ID (비회원인 경우 null)
   
-  // 추가 정보
-  projectSize: varchar({ length: 100 }), // 프로젝트 규모
-  specialRequirements: text(), // 특별 요구사항
-  photos: json(), // 사진 URL 배열
+  // 요청자 정보
+  requesterName: varchar({ length: 100 }).notNull(),
+  requesterPhone: varchar({ length: 20 }).notNull(),
+  requesterEmail: varchar({ length: 255 }),
+  
+  // 공사 정보
+  projectName: varchar({ length: 100 }).notNull(), // 공사명
+  siteLocation: varchar({ length: 100 }).notNull(), // 현장 위치
+  constructionPeriod: varchar({ length: 100 }).notNull(), // 공사 기간
+  constructionScope: text().notNull(), // 시공 범위 (최대 500자)
+  constructionVolume: text().notNull(), // 공사 물량 (최대 500자)
+  insulationMaterial: text(), // 시공 단열재 (선택, 최대 500자)
+  specialRequirements: text(), // 시공 요청사항 (선택, 최대 500자)
   
   status: varchar({ length: 50 }).default('active'), // active, closed, cancelled
   viewCount: integer().default(0),

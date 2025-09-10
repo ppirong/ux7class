@@ -94,7 +94,12 @@ export default function RootLayout({
             </div>
           </header>
           <main>{children}</main>
-          <Toaster />
+          <Toaster 
+            position="bottom-right"
+            expand={true}
+            richColors={true}
+            closeButton={true}
+          />
         </body>
       </html>
     </ClerkProvider>

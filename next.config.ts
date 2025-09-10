@@ -4,9 +4,19 @@ const nextConfig: NextConfig = {
   images: {
     // 로컬 이미지 최적화 설정
     unoptimized: false,
-    // 로컬 경로 허용 설정
-    domains: ['localhost', '127.0.0.1'],
     remotePatterns: [
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '3000',
+        pathname: '/**',
+      },
+      {
+        protocol: 'http',
+        hostname: '127.0.0.1',
+        port: '3000',
+        pathname: '/**',
+      },
       {
         protocol: 'https',
         hostname: '*.public.blob.vercel-storage.com',

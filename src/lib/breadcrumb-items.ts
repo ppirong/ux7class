@@ -83,4 +83,33 @@ export const defaultBreadcrumbItems = {
       `/portfolio/edit/${portfolioId}`,
       { icon: "Edit" }
     ),
+
+  quoteRequestCreate: () => createBreadcrumbItem(
+    "quote-request-create",
+    "견적 요청",
+    "/quote-request/create",
+    { icon: "FileText" }
+  ),
+
+  quoteRequestList: () => createBreadcrumbItem(
+    "quote-request-list",
+    "견적 요청 목록",
+    "/quote-request/list",
+    { icon: "List" }
+  ),
+
+  quoteRequestEdit: (requestId: string, projectName: string) =>
+    createBreadcrumbItem(
+      "quote-request-edit",
+      `${projectName} 수정`,
+      `/quote-request/edit/${requestId}`,
+      { icon: "Edit" }
+    ),
+
+  quoteRequestSuccess: () => createBreadcrumbItem(
+    "quote-request-success",
+    "요청 완료",
+    "/quote-request/success",
+    { icon: "CheckCircle", isClickable: false }
+  ),
 };

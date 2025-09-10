@@ -1,0 +1,30 @@
+{
+    "mcpServers": {
+      "n8n-mcp": {
+        "command": "npx",
+        "args": ["n8n-mcp"],
+        "env": {
+          "MCP_MODE": "stdio",
+          "LOG_LEVEL": "error",
+          "DISABLE_CONSOLE_OUTPUT": "true",
+          "N8N_API_URL": "https://n8n.srv979175.hstgr.cloud",
+          "N8N_API_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2ZWViM2QyNy1iNDYxLTRiZjMtODgyZS04ODc2MGFlNDYxODQiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwiaWF0IjoxNzU2OTA2NTgwfQ.0eyW78cMpf6F1_p880RQGnM3rLMBCfewOMQG3wcJH4A"
+        }
+      },
+      "n8n-mcp-server": {
+        "command": "npx",
+        "args": [
+          "mcp-remote",
+          "https://n8n.srv979175.hstgr.cloud/mcp/demo/sse",
+          "--allow-http"
+        ]
+      },
+      "weather": {
+        "command": "npx",
+        "args": ["-y", "@timlukahorstmann/mcp-weather"],
+        "env": {
+          "ACCUWEATHER_API_KEY": "LvJq6MvL4177on2pqFqbtn83rHpsrwPr"
+        }
+      }
+    }
+  }

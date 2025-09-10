@@ -110,6 +110,13 @@ class NavigationHistoryManager {
     queryParams?: Record<string, string>,
     breadcrumbItem?: BreadcrumbItem
   ): void {
+    // 홈 페이지 방문 시 기존 히스토리 초기화 (홈 페이지 엔트리 제외)
+    if (pageName === 'home') {
+      // 기존 홈 페이지가 아닌 모든 히스토리 제거
+      this.history = this.history.filter(h => h.pageName === 'home');
+      console.log('홈 페이지 방문으로 인한 히스토리 초기화');
+    }
+
     const entry: NavigationEntry = {
       pageName,
       fullPath,
@@ -208,9 +215,15 @@ class NavigationHistoryManager {
 
   /**
    * 히스토리 클리어
+   * @param keepCurrentHome 현재 홈 페이지 엔트리를 유지할지 여부 (기본값: false)
    */
-  clearHistory(): void {
-    this.history = [];
+  clearHistory(keepCurrentHome: boolean = false): void {
+    if (keepCurrentHome) {
+      // 현재 홈 페이지 엔트리만 유지하고 나머지 제거
+      this.history = this.history.filter(h => h.pageName === 'home').slice(0, 1);
+    } else {
+      this.history = [];
+    }
     this.saveToStorage();
     console.log('네비게이션 히스토리 클리어됨');
   }
@@ -237,6 +250,30 @@ class NavigationHistoryManager {
         icon: 'Home',
         isClickable: false
       };
+      return [homeItem];
+    }
+    
+    // quote-request-create 페이지는 항상 "홈 > 견적 요청"만 표시
+    if (currentPageName === 'quote-request-create') {
+      const homeItem: BreadcrumbItem = {
+        pageName: 'home',
+        displayName: '홈',
+        path: '/',
+        icon: 'Home',
+        isClickable: true
+      };
+      
+      const currentEntry = this.history.find(h => h.pageName === currentPageName);
+      if (currentEntry?.breadcrumbItem) {
+        return [
+          homeItem,
+          {
+            ...currentEntry.breadcrumbItem,
+            isClickable: false // 현재 페이지는 클릭 불가
+          }
+        ];
+      }
+      
       return [homeItem];
     }
     
