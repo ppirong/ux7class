@@ -13,8 +13,7 @@ import {
   Plus, 
   Trash2, 
   Settings,
-  CheckCircle,
-  Circle
+  CheckCircle
 } from "lucide-react";
 import { 
   saveConstructionRecordsAction,
@@ -151,7 +150,7 @@ export default function ConstructionRecordsTab({ contractorId, isEditMode = fals
       // 읽기 전용 모드인데 전달받은 데이터가 없는 경우
       console.log('📋 읽기 전용 모드 - 데이터 없음');
     }
-  }, [contractorId, isEditMode, existingRecords, hasLoadedData]);
+  }, [contractorId, isEditMode, existingRecords, hasLoadedData, loadExistingRecords]);
 
   const handleRecordChange = (index: number, field: keyof ConstructionRecord, value: string | number) => {
     setRecords(prev => prev.map((record, i) => 

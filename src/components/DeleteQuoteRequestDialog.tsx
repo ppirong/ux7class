@@ -37,7 +37,7 @@ export default function DeleteQuoteRequestDialog({
       console.error('삭제 오류:', error)
       
       // NEXT_REDIRECT 오류는 정상적인 리다이렉트이므로 무시
-      if (error instanceof Error && error.digest?.includes('NEXT_REDIRECT')) {
+      if (error instanceof Error && 'digest' in error && typeof error.digest === 'string' && error.digest.includes('NEXT_REDIRECT')) {
         return // 정상적인 리다이렉트
       }
       

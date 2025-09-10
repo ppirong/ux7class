@@ -10,7 +10,7 @@ import {
   useUser,
 } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
-import { Building, Settings, FileText, List } from "lucide-react";
+import { Building, Settings, List } from "lucide-react";
 import ClientOnly from "./ClientOnly";
 
 interface UserTypeInfo {

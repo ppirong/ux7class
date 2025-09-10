@@ -11,6 +11,26 @@ import { Plus, Calendar, MapPin, Clock, FileText, Edit } from 'lucide-react'
 import Link from 'next/link'
 import DeleteQuoteRequestDialog from '@/components/DeleteQuoteRequestDialog'
 
+// 견적 요청 타입 정의
+type QuoteRequest = {
+  id: number
+  clerkUserId: string | null
+  requesterName: string
+  requesterPhone: string
+  requesterEmail: string | null
+  projectName: string
+  siteLocation: string
+  constructionPeriod: string
+  constructionScope: string
+  constructionVolume: string
+  insulationMaterial: string | null
+  specialRequirements: string | null
+  status: string | null
+  viewCount: number | null
+  createdAt: Date
+  updatedAt: Date
+}
+
 export const metadata = {
   title: '견적 요청 목록 - 단열/결로 시공 전문',
   description: '내가 요청한 견적 목록을 확인하고 관리하세요.',
@@ -26,7 +46,7 @@ async function getQuoteRequests(userId: string) {
   }
 }
 
-function QuoteRequestCard({ request }: { request: any }) {
+function QuoteRequestCard({ request }: { request: QuoteRequest }) {
   const createdDate = new Date(request.createdAt).toLocaleDateString('ko-KR', {
     year: 'numeric',
     month: '2-digit',
@@ -35,7 +55,7 @@ function QuoteRequestCard({ request }: { request: any }) {
     minute: '2-digit',
   })
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string | null) => {
     switch (status) {
       case 'active':
         return 'bg-green-500/20 text-green-400 border-green-500/30'
@@ -48,7 +68,7 @@ function QuoteRequestCard({ request }: { request: any }) {
     }
   }
 
-  const getStatusText = (status: string) => {
+  const getStatusText = (status: string | null) => {
     switch (status) {
       case 'active':
         return '접수중'
