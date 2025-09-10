@@ -49,10 +49,9 @@ export default async function Home() {
             </h2>
             <div className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto space-y-3">
               <p>간편하게 견적을 요청하고 여러 업체의 제안을 비교해보세요.</p>
-              <p>무료로 상담받고 최적의 업체를 선택하실 수 있습니다.</p>
               <p className="text-sm text-gray-400 pt-2">
                 💡 회원가입 후 견적을 요청하면 견적 요청 목록에 저장됩니다.<br />
-                회원가입하지 않고 견적을 요청하면 제출한 견적 요청 내용을 확인할 수 없습니다.
+                회원가입하지 않고 견적을 요청할 수 있지만 제출한 견적 요청 내용을 확인할 수 없습니다.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
