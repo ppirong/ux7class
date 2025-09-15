@@ -30,11 +30,8 @@ import {
   Award,
   TrendingUp,
   Calendar,
-  ChevronDown,
   ChevronRight,
   Image as ImageIcon,
-  MoreHorizontal,
-  ThumbsUp,
   Verified,
   Crown,
   Zap,
@@ -102,8 +99,6 @@ interface ContractorProfileProps {
 
 export default function ContractorProfile({ contractor, portfolios, constructionRecords, initialTab = "업체 정보" }: ContractorProfileProps) {
   const searchParams = useSearchParams();
-  const [likedReviews, setLikedReviews] = useState<Set<number>>(new Set());
-  const [expandedAnswers, setExpandedAnswers] = useState<Set<number>>(new Set());
   const [mediaFiles, setMediaFiles] = useState<SavedMediaFile[]>([]);
   const [isLoadingMedia, setIsLoadingMedia] = useState(false);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
@@ -172,25 +167,6 @@ export default function ContractorProfile({ contractor, portfolios, construction
     }
   }, [debugHistory]);
 
-  const toggleLike = (reviewId: number) => {
-    const newLiked = new Set(likedReviews);
-    if (newLiked.has(reviewId)) {
-      newLiked.delete(reviewId);
-    } else {
-      newLiked.add(reviewId);
-    }
-    setLikedReviews(newLiked);
-  };
-
-  const toggleAnswer = (answerId: number) => {
-    const newExpanded = new Set(expandedAnswers);
-    if (newExpanded.has(answerId)) {
-      newExpanded.delete(answerId);
-    } else {
-      newExpanded.add(answerId);
-    }
-    setExpandedAnswers(newExpanded);
-  };
 
   // 갤러리 열기 핸들러
   const openGallery = (index: number) => {
@@ -237,7 +213,7 @@ export default function ContractorProfile({ contractor, portfolios, construction
     loadMediaFiles();
   }, [loadMediaFiles]);
 
-  const tabs = ["업체 정보", "포트폴리오", "시공실적", "사진/동영상", "리뷰 69", "질문답변"];
+  const tabs = ["업체 정보", "포트폴리오", "시공실적", "사진/동영상"];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white">
@@ -404,12 +380,12 @@ export default function ContractorProfile({ contractor, portfolios, construction
               <div className="sticky top-20 z-40 mb-10">
                 <Card className="bg-slate-800/80 border-slate-600/50 backdrop-blur-xl shadow-2xl">
                   <CardContent className="p-0">
-                    <div className="flex overflow-x-auto scrollbar-hide">
+                    <div className="grid grid-cols-4 w-full">
                       {tabs.map((tab) => (
                         <button
                           key={tab}
                           onClick={() => handleTabClickWithScrollPreservation(tab)}
-                          className={`px-6 py-4 whitespace-nowrap font-medium transition-all duration-300 border-b-2 relative ${
+                          className={`px-4 py-4 text-center font-medium transition-all duration-300 border-b-2 relative ${
                             activeTab === tab
                               ? "border-blue-400 text-blue-300 bg-gradient-to-t from-blue-600/20 to-transparent"
                               : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-700/30"
@@ -418,7 +394,7 @@ export default function ContractorProfile({ contractor, portfolios, construction
                           {activeTab === tab && (
                             <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-blue-600/10 rounded-t-lg" />
                           )}
-                          <span className="relative z-10">{tab}</span>
+                          <span className="relative z-10 text-sm md:text-base">{tab}</span>
                         </button>
                       ))}
                     </div>
@@ -679,254 +655,7 @@ export default function ContractorProfile({ contractor, portfolios, construction
               </Card>
             )}
 
-            {activeTab === "리뷰 69" && (
-              <div className="space-y-6">
-                {/* Review Stats */}
-                <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
-                  <CardContent className="p-6">
-                    <div className="flex items-center space-x-4 mb-6">
-                      <div className="flex items-center space-x-2">
-                        <Star className="w-8 h-8 text-yellow-400 fill-current" />
-                        <span className="text-3xl font-bold text-white">{contractor.averageRating}</span>
-                        <span className="text-gray-400">({contractor.totalReviews})</span>
-                      </div>
-                    </div>
 
-                    <div className="space-y-3">
-                      {[
-                        { label: "결과물 완성도가 높아요", count: 34, percentage: 94 },
-                        { label: "가격 대비 만족스러워요", count: 23, percentage: 64 },
-                        { label: "약속 시간을 잘 지켜요", count: 23, percentage: 64 },
-                        { label: "응대가 친절해요", count: 23, percentage: 64 }
-                      ].map((item, index) => (
-                        <div key={index} className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span className="text-gray-300">{item.label}</span>
-                            <span className="text-gray-400">{item.count}</span>
-                          </div>
-                          <div className="w-full bg-gray-700 rounded-full h-2">
-                            <div 
-                              className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300"
-                              style={{ width: `${item.percentage}%` }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Review Filters */}
-                <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4">
-                        <div className="flex items-center space-x-2">
-                          <input type="checkbox" className="rounded" />
-                          <span className="text-gray-300">사진 리뷰</span>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <input type="checkbox" className="rounded" />
-                          <span className="text-gray-300">거래인증 리뷰</span>
-                        </div>
-                      </div>
-                      <Button variant="outline" size="sm" className="border-gray-600">
-                        최신순
-                        <ChevronDown className="w-4 h-4 ml-1" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Reviews */}
-                <div className="space-y-6">
-                  {[
-                    {
-                      id: 1,
-                      name: "정**",
-                      rating: 5.0,
-                      date: "2달 전",
-                      verified: true,
-                      content: "창고가 단열이 안되어있어 겨울동안 폼블럭을 붙이고 지내다 떼었더니 곰팡이가 난리가 났습니다",
-                      tags: ["결과물 완성도가 높아요", "상담이 자세해요", "약속 시간을 잘 지켜요", "요청사항을 정확히 반영해요", "응대가 친절해요"],
-                      images: 2
-                    },
-                    {
-                      id: 2,
-                      name: "서**",
-                      rating: 5.0,
-                      date: "2달 전",
-                      verified: false,
-                      content: "셀프단열했는데 벽지가 떨어져서 부탁드렸는데 너무 깔끔하게 잘해주셨습니다",
-                      tags: ["가격 대비 만족스러워요", "결과물 완성도가 높아요", "경험과 노하우가 많아요"],
-                      images: 0
-                    }
-                  ].map((review) => (
-                    <Card key={review.id} className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl hover:border-gray-600/50 transition-all duration-300">
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between mb-4">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center">
-                              <User className="w-5 h-5 text-white" />
-                            </div>
-                            <div>
-                              <div className="flex items-center space-x-2">
-                                <span className="font-medium text-white">{review.name}</span>
-                                {review.verified && (
-                                  <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-xs">
-                                    숨고페이 거래 인증
-                                  </Badge>
-                                )}
-                              </div>
-                              <div className="text-sm text-gray-400">{review.date}</div>
-                            </div>
-                          </div>
-                          <Button variant="ghost" size="sm">
-                            <MoreHorizontal className="w-4 h-4" />
-                          </Button>
-                        </div>
-
-                        <div className="flex items-center space-x-2 mb-3">
-                          <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                          <span className="text-white font-medium">{review.rating}</span>
-                          <span className="text-blue-400 font-medium">단열/결로 시공</span>
-                        </div>
-
-                        {review.images > 0 && (
-                          <div className="flex space-x-2 mb-4">
-                            {Array.from({ length: review.images }).map((_, index) => (
-                              <div key={index} className="w-20 h-20 bg-gray-800 rounded-lg hover:scale-105 transition-transform cursor-pointer overflow-hidden">
-                                <div className="w-full h-full bg-gradient-to-br from-purple-600/20 to-blue-600/20 flex items-center justify-center">
-                                  <ImageIcon className="w-6 h-6 text-gray-400" />
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        <p className="text-gray-300 mb-4 leading-relaxed">{review.content}</p>
-
-                        <div className="flex flex-wrap gap-2 mb-4">
-                          {review.tags.map((tag, index) => (
-                            <Badge key={index} variant="outline" className="border-gray-600 text-gray-400 hover:border-gray-500">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => toggleLike(review.id)}
-                            className={`${likedReviews.has(review.id) ? 'text-red-400' : 'text-gray-400'} hover:text-red-400`}
-                          >
-                            <ThumbsUp className="w-4 h-4 mr-1" />
-                            도움돼요
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-
-                <div className="text-center">
-                  <Button variant="outline" className="border-gray-600 text-gray-400 hover:bg-gray-800/50">
-                    리뷰 더보기
-                    <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {activeTab === "질문답변" && (
-              <div className="space-y-6">
-                <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
-                  <CardHeader>
-                    <CardTitle className="text-xl text-white flex items-center">
-                      <MessageCircle className="w-5 h-5 mr-2 text-green-400" />
-                      질문답변
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {[
-                      {
-                        id: 1,
-                        question: "서비스가 시작되기 전 어떤 절차로 진행하나요?",
-                        answer: "1)고객님께서 주신사진으로 확인\n*방문상담이 필요한경우* = 출장비발생(3만원)\nA: 사진으로 발생원인파악이 안되는경우\nB: 작업해야되는곳이 여러곳이거나 물량이 많은경우"
-                      },
-                      {
-                        id: 2,
-                        question: "어떤 서비스를 전문적으로 제공하나요?",
-                        answer: "결로 및 단열시공을 전문적으로합니다. 곰팡이생긴경우 곰팡이제거 약품처리후 단열시공합니다\n\n* 환기시키면 결로와 곰팡이발생 막을수있을까요? > 어렵습니다\n* 건설 또는 인테러어 업체에서 책임회피용으로 사용하는 단어 \"환기\" 환기로 곰팡이, 결로 방지 불가능합니다"
-                      },
-                      {
-                        id: 3,
-                        question: "서비스의 견적은 어떤 방식으로 산정 되나요?",
-                        answer: "사진견적이 가능한경우 사진주시면 확인후 견적드립니다. (근접사진. 전체벽면보이게)\n탑층,1층,지하층,필로티2층인경우는 방문점검이 필요합니다. 방문견적시3~5만원의 출장비가 발생합니다\n기타 사무실,창고등의 건물도 방문이 필요할수있습니다"
-                      },
-                      {
-                        id: 4,
-                        question: "완료한 서비스 중 대표적인 서비스는 무엇인가요? 소요 시간은 얼마나 소요 되었나요?",
-                        answer: "침실,거실,베란다,다락방,천장,사무실,치과,병원등 단열공사에 집중하고있습니다\n작업시간은 보통하루이며 많은경우 이틀~사흘정도입니다"
-                      },
-                      {
-                        id: 5,
-                        question: "A/S 또는 환불 규정은 어떻게 되나요?",
-                        answer: "보증기간은 2년입니다. 기간내 같은증상이 발생하면 무상수리해드립니다."
-                      }
-                    ].map((qa) => (
-                      <div key={qa.id} className="border border-gray-700 rounded-lg overflow-hidden">
-                        <div className="p-4 bg-gray-800/50">
-                          <h3 className="text-white font-medium">Q. {qa.question}</h3>
-                        </div>
-                        <div className="p-4 relative">
-                          <div className={`text-gray-300 leading-relaxed transition-all duration-300 ${
-                            expandedAnswers.has(qa.id) ? '' : 'max-h-20 overflow-hidden'
-                          }`}>
-                            {qa.answer.split('\n').map((line, index) => (
-                              <p key={index} className={index > 0 ? 'mt-2' : ''}>{line}</p>
-                            ))}
-                          </div>
-                          {!expandedAnswers.has(qa.id) && qa.answer.length > 100 && (
-                            <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-gray-900 to-transparent flex items-end justify-end p-4">
-                              <Button
-                                variant="link"
-                                size="sm"
-                                onClick={() => toggleAnswer(qa.id)}
-                                className="text-purple-400 hover:text-purple-300"
-                              >
-                                더보기
-                              </Button>
-                            </div>
-                          )}
-                          {expandedAnswers.has(qa.id) && (
-                            <div className="mt-4 text-right">
-                              <Button
-                                variant="link"
-                                size="sm"
-                                onClick={() => toggleAnswer(qa.id)}
-                                className="text-purple-400 hover:text-purple-300"
-                              >
-                                접기
-                              </Button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-
-                <Card className="bg-gradient-to-br from-gray-900/90 to-gray-800/90 border-gray-700/50 shadow-xl">
-                  <CardContent className="p-6 text-center">
-                    <Button variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-800/50">
-                      사업자 정보 확인
-                    </Button>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
           </div>
 
             {/* Enhanced Sidebar */}

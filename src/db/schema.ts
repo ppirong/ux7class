@@ -57,7 +57,7 @@ export const quoteRequests = pgTable("quote_requests", {
   // 요청자 정보
   requesterName: varchar({ length: 100 }).notNull(),
   requesterPhone: varchar({ length: 20 }).notNull(),
-  requesterEmail: varchar({ length: 255 }),
+  requesterEmail: varchar({ length: 255 }).notNull(),
   
   // 공사 정보
   projectName: varchar({ length: 100 }).notNull(), // 공사명

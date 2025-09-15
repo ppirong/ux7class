@@ -1,0 +1,1 @@
+ALTER TABLE "quote_requests" ALTER COLUMN "requesterEmail" SET NOT NULL;

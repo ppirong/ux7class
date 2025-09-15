@@ -44,7 +44,7 @@ export default async function QuoteRequestEditPage({ params }: PageProps) {
   const initialData: QuoteRequestFormData = {
     requesterName: request.requesterName,
     requesterPhone: request.requesterPhone,
-    requesterEmail: request.requesterEmail || '',
+    requesterEmail: request.requesterEmail,
     projectName: request.projectName,
     siteLocation: request.siteLocation,
     constructionPeriod: request.constructionPeriod,
@@ -68,7 +68,7 @@ export default async function QuoteRequestEditPage({ params }: PageProps) {
           mode="edit"
           initialData={initialData}
           requestId={id}
-          userEmail={request.requesterEmail || undefined}
+          userEmail={request.requesterEmail}
         />
       </BreadcrumbWrapper>
     </Suspense>

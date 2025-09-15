@@ -60,7 +60,13 @@ export default function QuoteRequestForm({
       }
     } catch (error) {
       console.error('폼 제출 오류:', error)
-      // 에러 시에만 토스트 표시
+      
+      // NEXT_REDIRECT 오류는 정상적인 리다이렉트이므로 무시
+      if (error instanceof Error && 'digest' in error && typeof error.digest === 'string' && error.digest.includes('NEXT_REDIRECT')) {
+        return // 정상적인 리다이렉트
+      }
+      
+      // 실제 오류만 처리
       setTimeout(() => {
         toast.error(error instanceof Error ? error.message : '오류가 발생했습니다.')
       }, 100)
@@ -101,8 +107,9 @@ export default function QuoteRequestForm({
                     <Input
                       id="requesterName"
                       {...register('requesterName')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 h-12 text-base"
                       placeholder="이름을 입력해주세요"
+                      maxLength={50}
                     />
                     {errors.requesterName && (
                       <p className="text-red-400 text-sm">{errors.requesterName.message}</p>
@@ -116,7 +123,7 @@ export default function QuoteRequestForm({
                     <Input
                       id="requesterPhone"
                       {...register('requesterPhone')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 h-12 text-base"
                       placeholder="010-0000-0000"
                       onChange={(e) => {
                         handlePhoneNumberInput(e.target.value, (formatted) => {
@@ -133,15 +140,22 @@ export default function QuoteRequestForm({
                   <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="requesterEmail" className="text-gray-300 flex items-center space-x-1">
                       <Mail className="w-4 h-4" />
-                      <span>이메일 주소</span>
+                      <span>이메일 주소 <span className="text-red-400">*</span></span>
                     </Label>
                     <Input
                       id="requesterEmail"
                       type="email"
                       {...register('requesterEmail')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400"
-                      placeholder="example@email.com (선택사항)"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 h-12 text-base"
+                      placeholder={userEmail ? userEmail : "example@email.com"}
                       disabled={!!userEmail}
+                      maxLength={100}
+                      value={userEmail || watchedValues.requesterEmail || ''}
+                      onChange={(e) => {
+                        if (!userEmail) {
+                          setValue('requesterEmail', e.target.value, { shouldValidate: true })
+                        }
+                      }}
                     />
                     {errors.requesterEmail && (
                       <p className="text-red-400 text-sm">{errors.requesterEmail.message}</p>
@@ -165,7 +179,7 @@ export default function QuoteRequestForm({
                     <Input
                       id="projectName"
                       {...register('projectName')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 h-12 text-base"
                       placeholder="예: 단독주택 외벽 단열공사"
                       maxLength={100}
                     />
@@ -185,7 +199,7 @@ export default function QuoteRequestForm({
                     <Input
                       id="siteLocation"
                       {...register('siteLocation')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 h-12 text-base"
                       placeholder="예: 서울시 강남구 역삼동"
                       maxLength={100}
                     />
@@ -205,7 +219,7 @@ export default function QuoteRequestForm({
                     <Input
                       id="constructionPeriod"
                       {...register('constructionPeriod')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 h-12 text-base"
                       placeholder="예: 2024년 3월 1일 ~ 3월 15일 (2주간)"
                       maxLength={100}
                     />
@@ -234,9 +248,10 @@ export default function QuoteRequestForm({
                     <Textarea
                       id="constructionScope"
                       {...register('constructionScope')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 min-h-[120px]"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 min-h-[140px] md:min-h-[160px] resize-y"
                       placeholder="시공할 범위를 상세히 기입해주세요. (예: 외벽 전체, 지하실 벽면, 옥상 등)"
                       maxLength={500}
+                      rows={6}
                     />
                     <div className="text-right text-xs text-gray-500">
                       {(watchedValues.constructionScope?.length || 0)}/500자
@@ -254,9 +269,10 @@ export default function QuoteRequestForm({
                     <Textarea
                       id="constructionVolume"
                       {...register('constructionVolume')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 min-h-[120px]"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 min-h-[140px] md:min-h-[160px] resize-y"
                       placeholder="공사 물량을 상세히 기입해주세요. (예: 면적 200㎡, 높이 3m, 벽체 두께 등)"
                       maxLength={500}
+                      rows={6}
                     />
                     <div className="text-right text-xs text-gray-500">
                       {(watchedValues.constructionVolume?.length || 0)}/500자
@@ -274,9 +290,10 @@ export default function QuoteRequestForm({
                     <Textarea
                       id="insulationMaterial"
                       {...register('insulationMaterial')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 min-h-[120px] md:min-h-[140px] resize-y"
                       placeholder="원하는 단열재가 있다면 기입해주세요. (예: 폴리우레탄폼, 압출법보온판 등, 선택사항)"
                       maxLength={500}
+                      rows={5}
                     />
                     <div className="text-right text-xs text-gray-500">
                       {(watchedValues.insulationMaterial?.length || 0)}/500자
@@ -294,9 +311,10 @@ export default function QuoteRequestForm({
                     <Textarea
                       id="specialRequirements"
                       {...register('specialRequirements')}
-                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400"
+                      className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 min-h-[120px] md:min-h-[140px] resize-y"
                       placeholder="특별한 요청사항이나 주의사항이 있다면 기입해주세요. (선택사항)"
                       maxLength={500}
+                      rows={5}
                     />
                     <div className="text-right text-xs text-gray-500">
                       {(watchedValues.specialRequirements?.length || 0)}/500자

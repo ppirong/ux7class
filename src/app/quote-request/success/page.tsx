@@ -64,7 +64,7 @@ export default function QuoteRequestSuccessPage() {
                     연락받지 못한 경우
                   </h3>
                   <p className="text-gray-300 mb-4">
-                    48시간 내에 연락을 받지 못하신 경우, 아래 연락처로 문의해주세요.
+                    24시간 내에 연락을 받지 못하신 경우, 아래 연락처로 문의해주세요.
                   </p>
                   <div className="space-y-2 text-gray-300">
                     <p>• 핸드폰: 010-8887-4728</p>

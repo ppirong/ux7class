@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getContractorsWithSummary } from "@/db/queries/contractors";
-import { getFeaturedPortfolios } from "@/db/queries/portfolios";
+import { getLatestPortfoliosByContractor } from "@/db/queries/portfolios";
 import ContractorGrid from "@/components/ContractorGrid";
 import HeroSection from "@/components/HeroSection";
 import FeaturedPortfolios from "@/components/FeaturedPortfolios";
@@ -15,20 +15,20 @@ export const revalidate = 0;
 
 async function getHomePageData() {
   try {
-    const [contractors, featuredPortfolios] = await Promise.all([
+    const [contractors, latestPortfolios] = await Promise.all([
       getContractorsWithSummary(12),
-      getFeaturedPortfolios(6)
+      getLatestPortfoliosByContractor()
     ]);
 
-    return { contractors, featuredPortfolios };
+    return { contractors, latestPortfolios };
   } catch (error) {
     console.error('홈페이지 데이터 로딩 오류:', error);
-    return { contractors: [], featuredPortfolios: [] };
+    return { contractors: [], latestPortfolios: [] };
   }
 }
 
 export default async function Home() {
-  const { contractors, featuredPortfolios } = await getHomePageData();
+  const { contractors, latestPortfolios } = await getHomePageData();
 
   return (
     <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e]" />}>
@@ -83,21 +83,21 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Featured Portfolios Section */}
-      {featuredPortfolios.length > 0 && (
+      {/* Latest Portfolios by Contractor Section */}
+      {latestPortfolios.length > 0 && (
         <section className="py-16 px-6 bg-gradient-to-r from-gray-900/50 to-gray-800/50">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-                주요 시공 사례
+                최신 시공 사례
               </h2>
               <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-                전문 업체들의 대표적인 시공 사례를 확인해보세요
+                시공업체별 최신 포트폴리오를 업체 ID 순서로 확인해보세요
               </p>
             </div>
 
             <Suspense fallback={<LoadingGrid />}>
-              <FeaturedPortfolios portfolios={featuredPortfolios} />
+              <FeaturedPortfolios portfolios={latestPortfolios} />
             </Suspense>
           </div>
         </section>

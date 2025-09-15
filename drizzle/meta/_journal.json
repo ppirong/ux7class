@@ -64,6 +64,13 @@
       "when": 1757492789931,
       "tag": "0008_simple_venom",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1757942340880,
+      "tag": "0009_rapid_king_bedlam",
+      "breakpoints": true
     }
   ]
 }

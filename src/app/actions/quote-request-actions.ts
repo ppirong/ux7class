@@ -27,6 +27,10 @@ export async function createQuoteRequestAction(data: QuoteRequestFormData) {
     // 4. 이메일 발송 (백그라운드에서 처리, 실패해도 진행)
     const emailData = {
       ...validatedData,
+      // 빈 문자열인 경우 undefined로 변환하여 이메일 발송 로직에 명확히 전달
+      requesterEmail: validatedData.requesterEmail && validatedData.requesterEmail.trim() !== '' 
+        ? validatedData.requesterEmail.trim() 
+        : undefined,
       requestDate: new Date().toLocaleString('ko-KR', {
         year: 'numeric',
         month: '2-digit',
@@ -37,11 +41,21 @@ export async function createQuoteRequestAction(data: QuoteRequestFormData) {
     }
     
     // 이메일 발송은 비동기로 처리하되 오류가 발생해도 전체 프로세스를 중단하지 않음
-    console.log('📧 견적 요청 이메일 발송 시작...')
+    console.log('📧 견적 요청 이메일 발송 시작...', {
+      requesterEmail: emailData.requesterEmail,
+      hasEmail: !!emailData.requesterEmail
+    })
     sendQuoteRequestEmail(emailData)
       .then((result) => {
         if (result.success) {
-          console.log('📬 이메일 발송 완료! 메시지 ID:', result.messageId)
+          console.log('📬 관리자 이메일 발송 완료! 메시지 ID:', result.messageId)
+          if (result.userEmailSent) {
+            console.log('📬 사용자 이메일도 발송 완료!')
+          } else if (validatedData.requesterEmail) {
+            console.log('📬⚠️ 사용자 이메일 발송 실패 (관리자 이메일은 성공)')
+          } else {
+            console.log('📬ℹ️ 사용자 이메일 미제공으로 관리자에게만 발송')
+          }
         } else {
           console.error('📬❌ 이메일 발송 실패:', result.error)
         }

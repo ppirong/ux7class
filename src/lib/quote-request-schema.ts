@@ -25,7 +25,9 @@ export const QuoteRequestSchema = z.object({
     .refine(validatePhoneNumber, {
       message: '올바른 핸드폰 번호를 입력해주세요 (010으로 시작하는 11자리 숫자)'
     }),
-  requesterEmail: z.string().email('올바른 이메일 형식이 아닙니다').optional().or(z.literal('')),
+  requesterEmail: z.string()
+    .min(1, '이메일 주소는 필수입니다')
+    .email('올바른 이메일 형식이 아닙니다'),
   projectName: z.string()
     .min(1, '공사명은 필수입니다')
     .max(100, '공사명은 최대 100자까지 입력 가능합니다'),

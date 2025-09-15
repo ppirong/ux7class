@@ -635,17 +635,6 @@ function ContractorRegisterContent() {
                     로켓응답 서비스
                   </Label>
                 </div>
-                <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                  <Checkbox
-                    id="hasSumgoPayVerification"
-                    checked={formData.hasSumgoPayVerification}
-                    onCheckedChange={(checked) => handleInputChange('hasSumgoPayVerification', checked)}
-                  />
-                  <Label htmlFor="hasSumgoPayVerification" className="text-gray-300 flex items-center">
-                    <Crown className="w-4 h-4 mr-2 text-purple-400" />
-                    아이따셔페이 인증
-                  </Label>
-                </div>
               </div>
             </CardContent>
           </Card>
@@ -683,14 +672,6 @@ function ContractorRegisterContent() {
                     onCheckedChange={(checked) => handleInputChange('acceptsTransfer', checked)}
                   />
                   <Label htmlFor="acceptsTransfer" className="text-gray-300">계좌이체</Label>
-                </div>
-                <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg">
-                  <Checkbox
-                    id="acceptsSumgoPay"
-                    checked={formData.acceptsSumgoPay}
-                    onCheckedChange={(checked) => handleInputChange('acceptsSumgoPay', checked)}
-                  />
-                  <Label htmlFor="acceptsSumgoPay" className="text-gray-300">아이따셔페이</Label>
                 </div>
                 <div className="flex items-center space-x-3 p-4 bg-gray-800/50 rounded-lg md:col-span-2 lg:col-span-1">
                   <Checkbox

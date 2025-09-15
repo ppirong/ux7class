@@ -105,12 +105,6 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
                   사업자
                 </Badge>
               )}
-              {contractor.hasSumgoPayVerification && (
-                <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30 text-xs">
-                  <Crown className="w-3 h-3 mr-1" />
-                  숨고페이
-                </Badge>
-              )}
             </div>
 
             {/* Description */}
