@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { 
@@ -69,7 +69,7 @@ export default function FeaturedPortfolios({ portfolios }: FeaturedPortfoliosPro
     }
     acc[contractorId].portfolios.push(portfolio);
     return acc;
-  }, {} as Record<number, { contractor: any; portfolios: Portfolio[] }>);
+  }, {} as Record<number, { contractor: { id: number; businessName: string; location: string; averageRating: string | null; totalReviews: number | null }; portfolios: Portfolio[] }>);
 
   return (
     <div className="space-y-12">

@@ -5,7 +5,7 @@ import { eq, desc, and } from 'drizzle-orm'
 export interface QuoteRequestData {
   requesterName: string
   requesterPhone: string
-  requesterEmail?: string
+  requesterEmail: string
   projectName: string
   siteLocation: string
   constructionPeriod: string

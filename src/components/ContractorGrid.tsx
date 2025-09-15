@@ -13,7 +13,6 @@ import {
   Shield, 
   Rocket, 
   Building,
-  Crown,
   Camera,
   FileText,
   ChevronRight,

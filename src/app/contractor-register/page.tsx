@@ -27,7 +27,6 @@ import {
   FileText,
   Shield,
   Rocket,
-  Crown,
   Save,
   Award
 } from "lucide-react";
