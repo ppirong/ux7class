@@ -92,7 +92,7 @@ export default async function Home() {
                 최신 시공 사례
               </h2>
               <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-                시공업체별 최신 포트폴리오를 업체 ID 순서로 확인해보세요
+                각 시공업체별 최신 포트폴리오 3개씩을 확인해보세요
               </p>
             </div>
 

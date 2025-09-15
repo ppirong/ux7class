@@ -239,7 +239,7 @@ export async function deletePortfolio(portfolioId: number, userId: string) {
   return true
 }
 
-// 시공업체별 최신 포트폴리오 조회 (홈페이지용 - 업체 ID 순서로 각 업체별 2개씩)
+// 시공업체별 최신 포트폴리오 조회 (홈페이지용 - 업체 ID 순서로 각 업체별 3개씩)
 export async function getLatestPortfoliosByContractor() {
   // 모든 시공업체를 ID 순서로 가져오기
   const allContractors = await db
@@ -253,7 +253,7 @@ export async function getLatestPortfoliosByContractor() {
     .from(contractors)
     .orderBy(contractors.id)
 
-  // 각 업체별로 최신 포트폴리오 2개씩 조회
+  // 각 업체별로 최신 포트폴리오 3개씩 조회
   const portfoliosByContractor = []
   
   for (const contractor of allContractors) {
@@ -287,8 +287,8 @@ export async function getLatestPortfoliosByContractor() {
         eq(portfolios.contractorId, contractor.id),
         eq(portfolios.isPublic, true)
       ))
-      .orderBy(desc(portfolios.createdAt))
-      .limit(2)
+      .orderBy(desc(portfolios.projectYear), desc(portfolios.createdAt))
+      .limit(3)
     
     // 포트폴리오가 있는 업체만 추가
     if (contractorPortfolios.length > 0) {

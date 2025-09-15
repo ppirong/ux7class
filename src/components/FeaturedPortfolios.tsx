@@ -115,7 +115,7 @@ export default function FeaturedPortfolios({ portfolios }: FeaturedPortfoliosPro
           </div>
 
           {/* 포트폴리오 그리드 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {contractorPortfolios.map((portfolio) => (
               <Card 
                 key={portfolio.id} 
