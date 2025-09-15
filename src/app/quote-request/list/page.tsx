@@ -10,6 +10,7 @@ import { defaultBreadcrumbItems } from '@/lib/breadcrumb-items'
 import { Plus, Calendar, MapPin, Clock, FileText, Edit } from 'lucide-react'
 import Link from 'next/link'
 import DeleteQuoteRequestDialog from '@/components/DeleteQuoteRequestDialog'
+import QuoteRequestListNotification from '@/components/QuoteRequestListNotification'
 
 // 견적 요청 타입 정의
 type QuoteRequest = {
@@ -175,6 +176,7 @@ export default async function QuoteRequestListPage() {
         pageName="quote-request-list"
         breadcrumbItem={defaultBreadcrumbItems.quoteRequestList()}
       >
+        <QuoteRequestListNotification />
         <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] py-8 px-6">
           <div className="max-w-6xl mx-auto">
             <div className="flex items-center justify-between mb-8">

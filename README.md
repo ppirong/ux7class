@@ -26,10 +26,40 @@ This project uses [Drizzle ORM](https://orm.drizzle.team/) with [Neon](https://n
 
 ### Setup
 
-1. Create a `.env` file in the root directory and add your database connection string:
+1. Create a `.env.local` file in the root directory and add your database connection string:
 ```
 DATABASE_URL=your_neon_database_connection_string
 ```
+
+## Email Service
+
+This project uses Gmail App Password for sending emails through the quote request system.
+
+### Setup
+
+1. Follow the setup guide in [GMAIL_APP_PASSWORD_SETUP.md](./GMAIL_APP_PASSWORD_SETUP.md)
+
+2. Add the following environment variables to your `.env.local` file:
+```
+GMAIL_USER=ppirongjsp@gmail.com
+GMAIL_APP_PASSWORD=your_16_digit_app_password
+```
+
+### Alternative: OAuth2 Setup
+For enhanced security (recommended for production), you can use OAuth2:
+- Follow the detailed setup guide in [GMAIL_OAUTH2_SETUP.md](./GMAIL_OAUTH2_SETUP.md)
+
+### Features
+
+- Automatic email notifications for quote requests
+- Sends emails to both administrator (ppirongjsp@gmail.com) and requester
+- Simple App Password authentication for easy setup
+- HTML and plain text email formats
+
+### Testing
+
+- App Password method: `http://localhost:3000/api/test-email-simple`
+- OAuth2 method: `http://localhost:3000/api/test-email`
 
 2. Push schema to database:
 ```bash

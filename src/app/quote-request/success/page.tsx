@@ -5,13 +5,24 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import BreadcrumbWrapper from '@/components/BreadcrumbWrapper'
 import { defaultBreadcrumbItems } from '@/lib/breadcrumb-items'
 import Link from 'next/link'
+import Image from 'next/image'
 
 export const metadata = {
   title: '견적 요청 완료 - 단열/결로 시공 전문',
   description: '견적 요청이 성공적으로 접수되었습니다.',
 }
 
-export default function QuoteRequestSuccessPage() {
+interface QuoteRequestSuccessPageProps {
+  searchParams: Promise<{
+    email?: string
+    isLoggedIn?: string
+  }>
+}
+
+export default async function QuoteRequestSuccessPage({ 
+  searchParams 
+}: QuoteRequestSuccessPageProps) {
+  const params = await searchParams
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] flex items-center justify-center">
@@ -47,6 +58,18 @@ export default function QuoteRequestSuccessPage() {
                       <span className="block w-2 h-2 bg-blue-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                       견적 요청 내용이 전문 업체에 전달되었습니다.
                     </li>
+                    {params.isLoggedIn === 'false' && params.email && (
+                      <li className="flex items-start">
+                        <span className="block w-2 h-2 bg-blue-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                        견적 요청 내용이&nbsp;<span className="text-blue-400 font-medium">{params.email}</span>로 발송되었습니다.
+                      </li>
+                    )}
+                    {params.isLoggedIn === 'true' && (
+                      <li className="flex items-start">
+                        <span className="block w-2 h-2 bg-blue-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                        견적 요청 목록은 화면 우측 상단에 있는 사용자 버튼을 클릭하면 찾을 수 있습니다.
+                      </li>
+                    )}
                     <li className="flex items-start">
                       <span className="block w-2 h-2 bg-blue-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                       업체에서 24시간 내에 연락드릴 예정입니다.
@@ -56,6 +79,18 @@ export default function QuoteRequestSuccessPage() {
                       정확한 견적을 위해 현장 방문 상담이 필요할 수 있습니다.
                     </li>
                   </ul>
+                  
+                  {params.isLoggedIn === 'true' && (
+                    <div className="mt-6 flex justify-center">
+                      <Image
+                        src="/견적요청목록.png"
+                        alt="견적 요청 목록 찾기 가이드"
+                        width={400}
+                        height={300}
+                        className="rounded-lg border border-gray-700/50 bg-gray-800/50"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="bg-orange-600/10 border border-orange-600/20 rounded-lg p-6">
