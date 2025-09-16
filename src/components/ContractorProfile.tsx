@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import Image from "next/image";
@@ -135,6 +135,32 @@ export default function ContractorProfile({ contractor, portfolios, construction
 
   const [activeTab, setActiveTab] = useState(determineInitialTab());
 
+  // 탭 목록을 상수로 정의
+  const tabs = useMemo(() => ["업체 정보", "포트폴리오", "시공실적", "사진/동영상"], []);
+
+  // 모바일에서 활성 탭을 중앙으로 스크롤하는 함수
+  const scrollTabIntoView = useCallback((tabIndex: number) => {
+    const tabContainer = document.querySelector('.tab-scroll-container');
+    const tabButtons = document.querySelectorAll('.mobile-tab-button');
+    
+    if (tabContainer && tabButtons[tabIndex]) {
+      const container = tabContainer as HTMLElement;
+      const button = tabButtons[tabIndex] as HTMLElement;
+      
+      const containerWidth = container.offsetWidth;
+      const buttonWidth = button.offsetWidth;
+      const buttonOffsetLeft = button.offsetLeft;
+      
+      // 버튼을 중앙에 위치시키기 위한 스크롤 위치 계산
+      const scrollPosition = buttonOffsetLeft - (containerWidth / 2) + (buttonWidth / 2);
+      
+      container.scrollTo({
+        left: scrollPosition,
+        behavior: 'smooth'
+      });
+    }
+  }, []);
+
   // 탭 클릭 시 스크롤 위치 보존을 위한 핸들러
   const handleTabClickWithScrollPreservation = useCallback((tab: string) => {
     // 현재 스크롤 위치 저장
@@ -142,6 +168,12 @@ export default function ContractorProfile({ contractor, portfolios, construction
     
     // 탭 변경
     setActiveTab(tab);
+    
+    // 모바일에서 활성 탭을 중앙으로 스크롤
+    const tabIndex = tabs.indexOf(tab);
+    if (tabIndex !== -1) {
+      setTimeout(() => scrollTabIntoView(tabIndex), 100);
+    }
     
     // URL 업데이트 (스크롤 방지를 위해 shallow routing 사용)
     const newSearchParams = new URLSearchParams(searchParams);
@@ -158,7 +190,7 @@ export default function ContractorProfile({ contractor, portfolios, construction
     requestAnimationFrame(() => {
       window.scrollTo(0, scrollY);
     });
-  }, [searchParams, setActiveTab, handleTabClick]);
+  }, [searchParams, setActiveTab, handleTabClick, tabs, scrollTabIntoView]);
 
   // 개발 환경에서 네비게이션 히스토리 디버그
   useEffect(() => {
@@ -213,7 +245,13 @@ export default function ContractorProfile({ contractor, portfolios, construction
     loadMediaFiles();
   }, [loadMediaFiles]);
 
-  const tabs = ["업체 정보", "포트폴리오", "시공실적", "사진/동영상"];
+  // 초기 로드 및 탭 변경 시 활성 탭을 중앙으로 스크롤
+  useEffect(() => {
+    const tabIndex = tabs.indexOf(activeTab);
+    if (tabIndex !== -1) {
+      setTimeout(() => scrollTabIntoView(tabIndex), 300);
+    }
+  }, [activeTab, tabs, scrollTabIntoView]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white">
@@ -380,23 +418,51 @@ export default function ContractorProfile({ contractor, portfolios, construction
               <div className="sticky top-20 z-40 mb-10">
                 <Card className="bg-slate-800/80 border-slate-600/50 backdrop-blur-xl shadow-2xl">
                   <CardContent className="p-0">
-                    <div className="grid grid-cols-4 w-full">
-                      {tabs.map((tab) => (
-                        <button
-                          key={tab}
-                          onClick={() => handleTabClickWithScrollPreservation(tab)}
-                          className={`px-4 py-4 text-center font-medium transition-all duration-300 border-b-2 relative ${
-                            activeTab === tab
-                              ? "border-blue-400 text-blue-300 bg-gradient-to-t from-blue-600/20 to-transparent"
-                              : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-700/30"
-                          }`}
-                        >
-                          {activeTab === tab && (
-                            <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-blue-600/10 rounded-t-lg" />
-                          )}
-                          <span className="relative z-10 text-sm md:text-base">{tab}</span>
-                        </button>
-                      ))}
+                    {/* 모바일에서는 스크롤 가능한 탭, 데스크탑에서는 기존 grid */}
+                    <div className="md:grid md:grid-cols-4 w-full">
+                      {/* 모바일 스크롤 탭 컨테이너 (md:hidden) */}
+                      <div className="md:hidden flex overflow-x-auto scrollbar-hide tab-scroll-container px-4">
+                        {tabs.map((tab, index) => (
+                          <button
+                            key={tab}
+                            onClick={() => handleTabClickWithScrollPreservation(tab)}
+                            className={`mobile-tab-button flex-shrink-0 px-6 py-4 text-center font-medium transition-all duration-300 border-b-2 relative whitespace-nowrap ${
+                              index === 0 ? 'ml-0' : ''
+                            } ${
+                              index === tabs.length - 1 ? 'mr-0' : ''
+                            } ${
+                              activeTab === tab
+                                ? "border-blue-400 text-blue-300 bg-gradient-to-t from-blue-600/20 to-transparent"
+                                : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-700/30"
+                            }`}
+                          >
+                            {activeTab === tab && (
+                              <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-blue-600/10 rounded-t-lg" />
+                            )}
+                            <span className="relative z-10 text-sm">{tab}</span>
+                          </button>
+                        ))}
+                      </div>
+                      
+                      {/* 데스크탑 그리드 탭 (hidden md:contents) */}
+                      <div className="hidden md:contents">
+                        {tabs.map((tab) => (
+                          <button
+                            key={tab}
+                            onClick={() => handleTabClickWithScrollPreservation(tab)}
+                            className={`px-4 py-4 text-center font-medium transition-all duration-300 border-b-2 relative ${
+                              activeTab === tab
+                                ? "border-blue-400 text-blue-300 bg-gradient-to-t from-blue-600/20 to-transparent"
+                                : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-700/30"
+                            }`}
+                          >
+                            {activeTab === tab && (
+                              <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-blue-600/10 rounded-t-lg" />
+                            )}
+                            <span className="relative z-10 text-sm md:text-base">{tab}</span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
