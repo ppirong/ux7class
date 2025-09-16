@@ -8,7 +8,6 @@ import {
   MapPin, 
   ChevronRight,
   Image as ImageIcon,
-  DollarSign,
   Building2,
   Clock,
   Calendar
