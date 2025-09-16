@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { 
@@ -207,6 +207,10 @@ export default function MediaGalleryCarousel({
         className="max-w-[100vw] max-h-[100vh] w-screen h-screen p-0 bg-black/95 backdrop-blur-md border-none"
         aria-describedby="media-gallery-description"
       >
+        {/* 접근성을 위한 숨겨진 제목 */}
+        <DialogTitle className="sr-only">
+          미디어 갤러리 - {currentMedia?.originalFileName || '미디어 파일'}
+        </DialogTitle>
         <div className="relative w-full h-full flex flex-col">
           {/* 헤더 */}
           <div className="absolute top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/80 to-transparent">

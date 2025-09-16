@@ -12,7 +12,7 @@ export interface CreatePortfolioData {
   description?: string | null
   serviceType: string
   projectDuration?: number | null
-  projectCost?: string | null
+  projectCost?: number | null
   projectYear?: number | null
   location?: string | null
   images: string[]
@@ -40,7 +40,7 @@ export async function createPortfolio(data: CreatePortfolioData) {
       description: data.description?.trim() || null,
       serviceType: data.serviceType.trim(),
       projectDuration: data.projectDuration,
-      projectCost: data.projectCost?.trim() || null,
+      projectCost: data.projectCost,
       projectYear: data.projectYear,
       location: data.location || null,
       images: data.images,
@@ -172,7 +172,7 @@ export interface UpdatePortfolioData {
   description?: string | null
   serviceType?: string
   projectDuration?: number | null
-  projectCost?: string | null
+  projectCost?: number | null
   projectYear?: number | null
   location?: string | null
   images?: string[]

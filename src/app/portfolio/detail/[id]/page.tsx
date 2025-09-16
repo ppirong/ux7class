@@ -189,10 +189,9 @@ export default function PortfolioDetailPage() {
 
 
   // 가격 포맷팅
-  const formatPrice = (price: string | null) => {
-    if (!price || price === '0') return '가격 협의';
-    const numPrice = parseInt(price);
-    return numPrice.toLocaleString() + '원';
+  const formatPrice = (price: number | null) => {
+    if (!price || price === 0) return '가격 협의';
+    return price.toLocaleString() + '원';
   };
 
   // 로딩 상태

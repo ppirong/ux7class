@@ -159,7 +159,7 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
                         {portfolio.projectCost && (
                           <>
                             <span>•</span>
-                            <span>{Number(portfolio.projectCost).toLocaleString()}원</span>
+                            <span>{portfolio.projectCost?.toLocaleString()}원</span>
                           </>
                         )}
                         {portfolio.projectYear && (

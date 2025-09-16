@@ -167,13 +167,15 @@ export async function updatePortfolioAction(formData: FormData) {
       }
     }
 
-    // 9. 업데이트 데이터 준비
+    // 9. 업데이터 데이터 준비
     const updateData: UpdatePortfolioData = {
       title: validatedData.title,
       description: validatedData.description || null,
       serviceType: validatedData.serviceType,
       projectDuration: validatedData.projectDuration ? parseInt(validatedData.projectDuration) : null,
-      projectCost: validatedData.projectCost || null,
+      // projectCost를 정수로 처리하여 소수점 문제 해결
+      projectCost: validatedData.projectCost && validatedData.projectCost.trim() !== "" ? 
+        parseInt(validatedData.projectCost) : null,
       projectYear: validatedData.workYear ? parseInt(validatedData.workYear) : null,
       location: validatedData.location || null,
       images: newImageUrls,

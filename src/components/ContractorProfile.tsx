@@ -76,7 +76,7 @@ interface Portfolio {
   description: string | null;
   serviceType: string;
   projectDuration: number | null;
-  projectCost: string | null;
+  projectCost: number | null;
   location: string | null;
   images: unknown;
   videos: unknown;

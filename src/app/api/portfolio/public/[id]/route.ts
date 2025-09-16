@@ -59,7 +59,7 @@ export async function GET(
         description: portfolioData.description,
         serviceType: portfolioData.serviceType,
         projectDuration: portfolioData.projectDuration,
-        projectCost: portfolioData.projectCost?.toString() || '0',
+        projectCost: portfolioData.projectCost?.toString() || '',
         projectYear: portfolioData.projectYear,
         location: portfolioData.location,
         images: portfolioData.images,

@@ -31,7 +31,7 @@ export async function GET() {
     return NextResponse.json({ 
       portfolios: portfolioList.map(portfolio => ({
         ...portfolio,
-        projectCost: portfolio.projectCost?.toString() || '0',
+        projectCost: portfolio.projectCost?.toString() || '',
         createdAt: portfolio.createdAt.toISOString(),
         updatedAt: portfolio.updatedAt.toISOString(),
       }))
@@ -143,7 +143,7 @@ export async function POST(request: NextRequest) {
         description: description || null,
         serviceType,
         projectDuration: workDuration && workDuration.trim() !== '' ? parseInt(workDuration) : null,
-        projectCost: finalPrice && finalPrice.trim() !== '' ? finalPrice.trim() : null,
+        projectCost: finalPrice && finalPrice.trim() !== '' ? parseInt(finalPrice) : null,
         projectYear: workYear && workYear.trim() !== '' ? parseInt(workYear) : null,
         location: region || null,
         images: imageUrls,
@@ -160,7 +160,7 @@ export async function POST(request: NextRequest) {
         success: true, 
         portfolio: {
           ...newPortfolio,
-          projectCost: newPortfolio.projectCost?.toString() || '0',
+          projectCost: newPortfolio.projectCost?.toString() || '',
           createdAt: newPortfolio.createdAt.toISOString(),
           updatedAt: newPortfolio.updatedAt.toISOString(),
         }

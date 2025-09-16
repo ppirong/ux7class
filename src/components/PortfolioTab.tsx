@@ -26,7 +26,7 @@ export interface Portfolio {
   description: string | null;
   serviceType: string;
   projectDuration: number | null;
-  projectCost: string | null;
+  projectCost: number | null;
   projectYear: number | null;
   location: string | null;
   images: unknown;
@@ -174,10 +174,9 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
   };
 
   // 가격 포맷팅
-  const formatPrice = (price: string) => {
+  const formatPrice = (price: number | null) => {
     if (!price) return '가격 미정';
-    const numPrice = parseInt(price);
-    return numPrice.toLocaleString() + '원';
+    return price.toLocaleString() + '원';
   };
 
   // 로딩 상태

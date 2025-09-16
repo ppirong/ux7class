@@ -28,7 +28,7 @@ export interface ContractorWithSummary {
     title: string
     description: string | null
     serviceType: string
-    projectCost: string | null
+    projectCost: number | null
     location: string | null
     projectYear: number | null
     customerSatisfaction: number | null

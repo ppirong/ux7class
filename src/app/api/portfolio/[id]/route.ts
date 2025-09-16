@@ -82,7 +82,7 @@ export async function GET(
         description: portfolioData.description,
         serviceType: portfolioData.serviceType,
         projectDuration: portfolioData.projectDuration,
-        projectCost: portfolioData.projectCost?.toString() || '0',
+        projectCost: portfolioData.projectCost?.toString() || '',
         projectYear: portfolioData.projectYear,
         location: portfolioData.location,
         images: portfolioData.images,
@@ -248,7 +248,7 @@ export async function PUT(
         description: description || null,
         serviceType,
         projectDuration: projectDuration ? parseInt(projectDuration) : null,
-        projectCost: projectCost || null,
+        projectCost: projectCost && projectCost.trim() !== '' ? parseInt(projectCost) : null,
         projectYear: workYear ? parseInt(workYear) : null,
         location: location || null,
         images: newImageUrls,
@@ -261,7 +261,7 @@ export async function PUT(
       success: true, 
       portfolio: {
         ...updatedPortfolio[0],
-        projectCost: updatedPortfolio[0].projectCost?.toString() || '0',
+        projectCost: updatedPortfolio[0].projectCost?.toString() || '',
       }
     });
 

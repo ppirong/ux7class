@@ -181,11 +181,37 @@ export default function MediaUploadTab({
     return data.file;
   };
 
+  // 최대 업로드 개수 제한
+  const MAX_UPLOAD_COUNT = 10;
+  
   // 파일 추가 핸들러
   const handleFileAdd = async (files: FileList | File[]) => {
     const fileArray = Array.from(files);
     
     if (fileArray.length === 0) return;
+    
+    // 업로드 개수 제한 확인
+    const currentCount = mediaFiles.length;
+    const newFilesCount = fileArray.length;
+    const totalCount = currentCount + newFilesCount;
+    
+    if (totalCount > MAX_UPLOAD_COUNT) {
+      const availableSlots = MAX_UPLOAD_COUNT - currentCount;
+      if (availableSlots <= 0) {
+        toast.error("업로드 개수 한도 초과", {
+          description: `최대 ${MAX_UPLOAD_COUNT}개의 파일만 업로드할 수 있습니다. 현재 ${currentCount}개의 파일이 업로드되어 있습니다.`,
+          duration: 4000,
+        });
+        return;
+      } else {
+        toast.error("일부 파일만 업로드됩니다", {
+          description: `최대 ${MAX_UPLOAD_COUNT}개까지 업로드 가능합니다. ${availableSlots}개의 파일만 업로드됩니다.`,
+          duration: 4000,
+        });
+        // 업로드 가능한 개수만큼만 선택
+        fileArray.splice(availableSlots);
+      }
+    }
     
     setIsUploading(true);
     
@@ -526,7 +552,7 @@ export default function MediaUploadTab({
           사진/동영상 관리
         </CardTitle>
         <p className="text-gray-400 text-sm mt-2">
-          고객에게 보여줄 작업 사진과 동영상을 업로드하세요. 이미지는 자동으로 500KB 미만, 동영상은 4MB 미만으로 최적화됩니다. (최대 50MB, 이미지: JPEG/PNG/WebP, 동영상: MP4/MOV/AVI/WebM)
+          고객에게 보여줄 작업 사진과 동영상을 업로드하세요. 이미지는 자동으로 500KB 미만, 동영상은 4MB 미만으로 최적화됩니다. (최대 {MAX_UPLOAD_COUNT}개, 파일당 최대 50MB, 이미지: JPEG/PNG/WebP, 동영상: MP4/MOV/AVI/WebM)
         </p>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -553,7 +579,7 @@ export default function MediaUploadTab({
               variant="outline"
               className="bg-blue-600/20 border-blue-500 text-blue-300 hover:bg-blue-600/30 disabled:opacity-50"
               onClick={() => document.getElementById('mediaFileInput')?.click()}
-              disabled={isUploading || isCompressing || isVideoCompressing}
+              disabled={isUploading || isCompressing || isVideoCompressing || mediaFiles.length >= MAX_UPLOAD_COUNT}
             >
               {isUploading ? (
                 <>
@@ -570,10 +596,15 @@ export default function MediaUploadTab({
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-300 mr-2"></div>
                   동영상 최적화 중...
                 </>
+              ) : mediaFiles.length >= MAX_UPLOAD_COUNT ? (
+                <>
+                  <X className="w-4 h-4 mr-2" />
+                  업로드 한도 도달 ({MAX_UPLOAD_COUNT}/{MAX_UPLOAD_COUNT})
+                </>
               ) : (
                 <>
                   <Plus className="w-4 h-4 mr-2" />
-                  파일 선택
+                  파일 선택 ({mediaFiles.length}/{MAX_UPLOAD_COUNT})
                 </>
               )}
             </Button>
@@ -583,7 +614,7 @@ export default function MediaUploadTab({
               multiple
               accept="image/*,video/*"
               className="hidden"
-              disabled={isUploading || isCompressing || isVideoCompressing}
+              disabled={isUploading || isCompressing || isVideoCompressing || mediaFiles.length >= MAX_UPLOAD_COUNT}
               onChange={(e) => {
                 if (e.target.files) {
                   handleFileAdd(e.target.files);
@@ -599,7 +630,15 @@ export default function MediaUploadTab({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-lg font-medium text-white">업로드된 파일</h4>
-              <span className="text-sm text-gray-400">{mediaFiles.length}개 파일</span>
+              <span className={`text-sm font-medium ${
+                mediaFiles.length >= MAX_UPLOAD_COUNT 
+                  ? 'text-red-400' 
+                  : mediaFiles.length >= MAX_UPLOAD_COUNT - 2 
+                    ? 'text-yellow-400' 
+                    : 'text-gray-400'
+              }`}>
+                {mediaFiles.length}/{MAX_UPLOAD_COUNT}개 파일
+              </span>
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -770,6 +809,7 @@ export default function MediaUploadTab({
         <div className="bg-gray-800/30 rounded-lg p-4 border border-gray-700">
           <h5 className="text-sm font-medium text-white mb-2">업로드 가이드라인</h5>
           <ul className="text-xs text-gray-400 space-y-1">
+            <li>• <span className="text-red-400 font-medium">최대 {MAX_UPLOAD_COUNT}개의 파일만 업로드할 수 있습니다</span></li>
             <li>• 고화질의 작업 전후 사진을 업로드하세요</li>
             <li>• <span className="text-purple-400 font-medium">이미지가 450KB를 초과하면 자동으로 500KB 미만으로 최적화됩니다</span></li>
             <li>• <span className="text-blue-400 font-medium">동영상이 4MB를 초과하면 자동으로 4MB 미만으로 최적화됩니다</span></li>

@@ -37,7 +37,7 @@ interface PortfolioData {
   description: string | null;
   serviceType: string;
   projectDuration: number | null;
-  projectCost: string | null;
+  projectCost: number | null;
   projectYear: number | null;
   location: string | null;
   images: string[];
@@ -64,7 +64,7 @@ const regions = [
   "경상남도", "제주특별자치도", "전국"
 ];
 
-const workYears = Array.from({ length: 11 }, (_, i) => (2024 - i).toString());
+const workYears = Array.from({ length: 11 }, (_, i) => (2025 - i).toString());
 
 interface Props {
   portfolio: PortfolioData;
@@ -89,7 +89,8 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
     title: portfolio.title || "",
     description: portfolio.description || "",
     location: portfolio.location || "",
-    projectCost: portfolio.projectCost || "",
+    projectCost: portfolio.projectCost && portfolio.projectCost !== 0 ? 
+      portfolio.projectCost.toString() : "",
     projectDuration: portfolio.projectDuration?.toString() || "",
     workYear: portfolio.projectYear?.toString() || new Date(portfolio.createdAt).getFullYear().toString(),
     representativeImage: null,
@@ -721,19 +722,19 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
                     <Clock className="w-4 h-4 mr-1" />
                     작업 소요기간
                   </Label>
-                  <div className="flex">
+                  <div className="flex max-w-[140px]">
                     <Input
                       type="number"
                       value={formData.projectDuration}
                       onChange={(e) => handleInputChange('projectDuration', e.target.value)}
                       placeholder="6"
-                      className="bg-gray-800/50 border-gray-600 text-white h-12 rounded-r-none text-right"
+                      className="bg-gray-800/50 border-gray-600 text-white h-12 rounded-r-none text-center w-20"
                       min="1"
                       max="99"
                       disabled={isSubmitting}
                     />
-                    <div className="bg-gray-800/50 border border-l-0 border-gray-600 px-3 flex items-center rounded-r-md">
-                      <span className="text-gray-400 text-sm">개월</span>
+                    <div className="bg-gray-800/50 border border-l-0 border-gray-600 px-4 flex items-center rounded-r-md min-w-[60px]">
+                      <span className="text-gray-400 text-sm whitespace-nowrap">개월</span>
                     </div>
                   </div>
                 </div>
@@ -744,16 +745,18 @@ export default function PortfolioEditForm({ portfolio, portfolioId }: Props) {
                     <Coins className="w-4 h-4 mr-1" />
                     계약 금액
                   </Label>
-                  <div className="flex">
+                  <div className="flex max-w-[200px]">
                     <Input
                       type="number"
-                      value={formData.projectCost}
+                      value={formData.projectCost || ""}
                       onChange={(e) => handleInputChange('projectCost', e.target.value)}
-                      placeholder="1000000"
-                      className="bg-gray-800/50 border-gray-600 text-white h-12 rounded-r-none text-right"
+                      placeholder="1,000,000"
+                      className="bg-gray-800/50 border-gray-600 text-white h-12 rounded-r-none text-center w-36"
+                      max="10000000000"
+                      step="1"
                       disabled={isSubmitting}
                     />
-                    <div className="bg-gray-800/50 border border-l-0 border-gray-600 px-3 flex items-center rounded-r-md">
+                    <div className="bg-gray-800/50 border border-l-0 border-gray-600 px-4 flex items-center rounded-r-md min-w-[50px]">
                       <span className="text-gray-400 text-sm">원</span>
                     </div>
                   </div>

@@ -1,0 +1,1 @@
+ALTER TABLE "portfolios" ALTER COLUMN "projectCost" SET DATA TYPE integer;

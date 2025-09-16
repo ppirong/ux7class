@@ -120,7 +120,7 @@ export const portfolios = pgTable("portfolios", {
   description: text(),
   serviceType: varchar({ length: 100 }).notNull(),
   projectDuration: integer(), // 프로젝트 소요 일수
-  projectCost: numeric({ precision: 12, scale: 2 }),
+  projectCost: integer(), // 계약 금액 (정수, 원 단위)
   projectYear: integer(), // 작업 연도
   location: varchar({ length: 255 }),
   
