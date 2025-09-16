@@ -9,7 +9,9 @@ import {
   ChevronRight,
   Image as ImageIcon,
   DollarSign,
-  Building2
+  Building2,
+  Clock,
+  Calendar
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -51,6 +53,7 @@ export default function FeaturedPortfolios({ portfolios }: FeaturedPortfoliosPro
   const handleContractorClick = (contractorId: number) => {
     router.push(`/contractor/${contractorId}`);
   };
+
 
   // 시공업체별로 포트폴리오 그룹화
   const groupedPortfolios = portfolios.reduce((acc, portfolio) => {
@@ -172,26 +175,26 @@ export default function FeaturedPortfolios({ portfolios }: FeaturedPortfoliosPro
                     {portfolio.description || "전문적인 시공 사례입니다."}
                   </p>
 
-                  {/* Portfolio Details */}
-                  <div className="space-y-2 mb-4">
+                  {/* Portfolio Details - 프로젝트 비용 제외 */}
+                  <div className="space-y-2 mb-4 text-xs text-gray-400">
                     {portfolio.location && (
-                      <div className="flex items-center space-x-2 text-sm text-gray-400">
-                        <MapPin className="w-4 h-4" />
+                      <div className="flex items-center space-x-1">
+                        <MapPin className="w-3 h-3" />
                         <span>{portfolio.location}</span>
                       </div>
                     )}
                     
-                    {portfolio.projectCost && (
-                      <div className="flex items-center space-x-2 text-sm text-gray-400">
-                        <DollarSign className="w-4 h-4" />
-                        <span>{Number(portfolio.projectCost).toLocaleString()}원</span>
+                    {portfolio.projectDuration && (
+                      <div className="flex items-center space-x-1">
+                        <Clock className="w-3 h-3" />
+                        <span>{portfolio.projectDuration}개월</span>
                       </div>
                     )}
-
-                    {portfolio.customerSatisfaction && (
-                      <div className="flex items-center space-x-2 text-sm text-gray-400">
-                        <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                        <span>고객 만족도 {portfolio.customerSatisfaction}/5</span>
+                    
+                    {portfolio.projectYear && (
+                      <div className="flex items-center space-x-1">
+                        <Calendar className="w-3 h-3" />
+                        <span>{portfolio.projectYear}년 완료</span>
                       </div>
                     )}
                   </div>
