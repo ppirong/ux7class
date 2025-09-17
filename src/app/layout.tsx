@@ -5,6 +5,7 @@ import { dark } from "@clerk/themes";
 import { koKR } from "@clerk/localizations";
 import Link from "next/link";
 import AuthButtons from "@/components/AuthButtons";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -94,6 +95,7 @@ export default function RootLayout({
             </div>
           </header>
           <main>{children}</main>
+          <GoogleAnalytics GA_TRACKING_ID="G-2NT086J097" />
           <Toaster 
             position="bottom-right"
             expand={true}
