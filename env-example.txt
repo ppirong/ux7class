@@ -1,4 +1,4 @@
-# .env.local 파일 예시 (App Password 방식)
+# .env.local 파일 예시 (Resend 방식)
 
 # Database
 DATABASE_URL="postgresql://username:password@localhost:5432/database_name"
@@ -9,11 +9,14 @@ CLERK_SECRET_KEY="sk_test_..."
 NEXT_PUBLIC_CLERK_SIGN_IN_URL="/sign-in"
 NEXT_PUBLIC_CLERK_SIGN_UP_URL="/sign-up"
 
-# Gmail App Password (현재 사용 중)
-GMAIL_USER="ppirongjsp@gmail.com"
-GMAIL_APP_PASSWORD="abcdefghijklmnop"
+# Resend Email Service (현재 사용 중)
+RESEND_API_KEY="re_xxxxxxxxxxxxxxxxxxxxxxxxxx"
 
-# Gmail OAuth2 (대안, 현재 사용 안 함)
+# Gmail App Password (이전 방식, 사용 안 함)
+# GMAIL_USER="ppirongjsp@gmail.com"
+# GMAIL_APP_PASSWORD="abcdefghijklmnop"
+
+# Gmail OAuth2 (이전 방식, 사용 안 함)
 # GOOGLE_CLIENT_ID="your-google-client-id"
 # GOOGLE_CLIENT_SECRET="your-google-client-secret"
 # GOOGLE_REFRESH_TOKEN="your-google-refresh-token"

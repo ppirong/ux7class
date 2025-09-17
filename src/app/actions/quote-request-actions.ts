@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { createQuoteRequest, updateQuoteRequest, deleteQuoteRequest } from '@/db/queries/quote-requests'
-import { sendQuoteRequestEmailSimple as sendQuoteRequestEmail, sendQuoteRequestUpdateEmailSimple as sendQuoteRequestUpdateEmail } from '@/lib/email-service-simple'
+import { sendQuoteRequestEmailResend as sendQuoteRequestEmail, sendQuoteRequestUpdateEmailResend as sendQuoteRequestUpdateEmail } from '@/lib/email-service-resend'
 import { QuoteRequestSchema, type QuoteRequestFormData } from '@/lib/quote-request-schema'
 
 export async function createQuoteRequestAction(data: QuoteRequestFormData) {

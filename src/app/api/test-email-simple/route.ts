@@ -1,35 +1,34 @@
 import { NextResponse } from 'next/server'
-import { testSimpleEmailService } from '@/lib/email-service-simple'
+import { testResendEmailService } from '@/lib/email-service-resend'
 
 export async function GET() {
   try {
     // 환경 변수 디버깅 정보
     const envCheck = {
-      GMAIL_USER: !!process.env.GMAIL_USER,
-      GMAIL_APP_PASSWORD: !!process.env.GMAIL_APP_PASSWORD,
+      RESEND_API_KEY: !!process.env.RESEND_API_KEY,
       NODE_ENV: process.env.NODE_ENV,
     }
     
-    console.log('🔧 환경 변수 체크:', envCheck)
+    console.log('🔧 Resend 환경 변수 체크:', envCheck)
     
-    const result = await testSimpleEmailService()
+    const result = await testResendEmailService()
     
     return NextResponse.json({
       success: result.success,
-      message: result.success ? result.message : 'Simple email service test failed',
+      message: result.success ? result.message : 'Resend email service test failed',
       error: result.error || null,
+      messageId: result.messageId || null,
       envCheck: envCheck,
-      note: 'This uses Gmail App Password method (simpler alternative to OAuth2)',
+      note: 'This uses Resend email service (updated from Gmail)',
     })
   } catch (error) {
-    console.error('Simple email test API error:', error)
+    console.error('Resend email test API error:', error)
     return NextResponse.json({
       success: false,
-      message: 'Simple email service test failed',
+      message: 'Resend email service test failed',
       error: error instanceof Error ? error.message : 'Unknown error',
       envCheck: {
-        GMAIL_USER: !!process.env.GMAIL_USER,
-        GMAIL_APP_PASSWORD: !!process.env.GMAIL_APP_PASSWORD,
+        RESEND_API_KEY: !!process.env.RESEND_API_KEY,
       }
     }, { status: 500 })
   }

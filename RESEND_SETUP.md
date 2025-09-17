@@ -1,7 +1,10 @@
 # Resend 이메일 서비스 설정 가이드
 
 ## 개요
-견적 요청이 완료되면 Resend를 통해 ppirong@daum.net으로 자동 이메일이 발송됩니다.
+견적 요청이 완료되면 Resend를 통해 ppirongjsp@gmail.com으로 자동 이메일이 발송됩니다.
+
+## 🎉 이미 구현됨!
+이 프로젝트는 이미 Resend 이메일 서비스로 업데이트되었습니다. 기존 Gmail 방식에서 Resend로 완전히 변경되었습니다.
 
 ## 설정 단계
 
@@ -32,11 +35,11 @@ from: 'onboarding@resend.dev' // 테스트용
 ```
 
 ### 4. 이메일 수신자 설정
-현재 ppirong@daum.net으로 설정되어 있습니다.
-수신자 변경이 필요한 경우 `src/lib/email-service.ts`에서 수정하세요:
+현재 ppirongjsp@gmail.com으로 설정되어 있습니다.
+수신자 변경이 필요한 경우 `src/lib/email-service-resend.ts`에서 수정하세요:
 
 ```typescript
-to: ['ppirong@daum.net'], // 수신자 이메일 주소
+to: ['ppirongjsp@gmail.com'], // 수신자 이메일 주소
 ```
 
 ## 이메일 전송 프로세스
