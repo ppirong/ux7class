@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
@@ -46,6 +46,25 @@ export default function QuoteRequestForm({
   })
 
   const watchedValues = watch()
+
+  // 필수 항목이 모두 입력되었는지 확인하는 로직
+  const isFormValid = useMemo(() => {
+    const requiredFields = [
+      'requesterName',
+      'requesterPhone', 
+      'requesterEmail',
+      'projectName',
+      'siteLocation',
+      'constructionPeriod',
+      'constructionScope',
+      'constructionVolume'
+    ] as const
+
+    return requiredFields.every(field => {
+      const value = watchedValues[field]
+      return value && value.toString().trim().length > 0
+    })
+  }, [watchedValues])
 
   const onSubmit = async (data: QuoteRequestFormData) => {
     setIsSubmitting(true)
@@ -338,8 +357,9 @@ export default function QuoteRequestForm({
                 </Button>
                 <Button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="sm:w-auto bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  disabled={isSubmitting || !isFormValid}
+                  className="sm:w-auto bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title={!isFormValid ? '필수 항목을 모두 입력해주세요' : ''}
                 >
                   {isSubmitting ? '처리 중...' : mode === 'edit' ? '완료' : '견적 요청'}
                 </Button>
