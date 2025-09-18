@@ -6,6 +6,7 @@ import { useLoading } from "@/context/LoadingContext"
 import { cn } from "@/lib/utils"
 import { type VariantProps } from "class-variance-authority"
 import { useRouter } from "next/navigation"
+import { waitForNavigationComplete } from "@/lib/smart-navigation"
 
 interface LoadingButtonProps 
   extends React.ComponentProps<"button">,
@@ -50,21 +51,34 @@ export function LoadingButton({
     if (href) {
       // href가 제공된 경우 라우터 네비게이션
       e.preventDefault()
+      
+      // 클라이언트 사이드에서만 스마트 네비게이션 사용
+      if (typeof window === 'undefined') {
+        router.push(href)
+        return
+      }
+
       if (useGlobalLoading) {
         // 네비게이션 타겟 설정
         setLoading(true, navigationTarget)
         try {
-          // 짧은 지연을 추가하여 로딩 상태를 보여줌
-          await new Promise(resolve => setTimeout(resolve, 500))
+          // 스마트 네비게이션: 실제 페이지 로드 완료를 기다림
+          await waitForNavigationComplete(router, href)
+        } catch (error) {
+          console.warn('Navigation error:', error)
+          // 오류 발생 시 기본 네비게이션으로 fallback
           router.push(href)
         } finally {
-          // withLoading 대신 직접 상태 관리
           setLoading(false)
         }
       } else {
         try {
           setIsLocalLoading(true)
-          await new Promise(resolve => setTimeout(resolve, 500))
+          // 스마트 네비게이션: 실제 페이지 로드 완료를 기다림
+          await waitForNavigationComplete(router, href)
+        } catch (error) {
+          console.warn('Navigation error:', error)
+          // 오류 발생 시 기본 네비게이션으로 fallback
           router.push(href)
         } finally {
           setIsLocalLoading(false)

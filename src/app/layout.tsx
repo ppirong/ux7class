@@ -96,7 +96,7 @@ export default function RootLayout({
                   className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent hover:opacity-80 transition-all duration-300 hover:scale-105 cursor-pointer p-0 h-auto hover:bg-transparent"
                   aria-label="홈으로 이동"
                   useGlobalLoading={true}
-                  loadingText="로딩 중..."
+                  loadingText="홈으로 이동 중..."
                 >
                   따온
                 </LoadingButton>

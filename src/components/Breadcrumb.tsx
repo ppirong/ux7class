@@ -5,6 +5,7 @@ import { LoadingButton } from "@/components/LoadingButton";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import navigationHistory from "@/lib/navigationHistory";
+import { waitForNavigationComplete, buildPathWithQuery } from "@/lib/smart-navigation";
 
 import { BreadcrumbItem } from '@/lib/breadcrumb-items';
 
@@ -25,63 +26,6 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export default function Breadcrumb({ items, className }: BreadcrumbProps) {
   const router = useRouter();
-
-  // 스마트 네비게이션 완료 감지 함수
-  const waitForNavigationComplete = (targetPath: string): Promise<void> => {
-    return new Promise((resolve) => {
-      // 최소 로딩 시간 (UX 개선용)
-      const MIN_LOADING_TIME = 300;
-      
-      // 최대 대기 시간 (타임아웃 방지)
-      const MAX_WAIT_TIME = 3000;
-      
-      const startTime = Date.now();
-      let isResolved = false;
-
-      // 타임아웃 설정
-      const timeout = setTimeout(() => {
-        if (!isResolved) {
-          isResolved = true;
-          resolve();
-        }
-      }, MAX_WAIT_TIME);
-
-      // 네비게이션 시작
-      router.push(targetPath);
-      
-      // 페이지 변경 감지
-      const checkPageChange = () => {
-        // 현재 경로가 목표 경로와 일치하는지 확인
-        if (window.location.pathname === new URL(targetPath, window.location.origin).pathname) {
-          const elapsed = Date.now() - startTime;
-          
-          // 최소 로딩 시간을 보장하면서 완료
-          if (elapsed >= MIN_LOADING_TIME) {
-            if (!isResolved) {
-              isResolved = true;
-              clearTimeout(timeout);
-              resolve();
-            }
-          } else {
-            // 최소 시간이 경과하지 않았으면 나머지 시간만큼 더 대기
-            setTimeout(() => {
-              if (!isResolved) {
-                isResolved = true;
-                clearTimeout(timeout);
-                resolve();
-              }
-            }, MIN_LOADING_TIME - elapsed);
-          }
-        } else {
-          // 아직 페이지 변경이 완료되지 않았으면 계속 확인
-          requestAnimationFrame(checkPageChange);
-        }
-      };
-
-      // 다음 프레임에서 체크 시작
-      requestAnimationFrame(checkPageChange);
-    });
-  };
 
 
   if (!items || items.length === 0) {
@@ -120,23 +64,17 @@ export default function Breadcrumb({ items, className }: BreadcrumbProps) {
                 // 브레드크럼에서 이전 단계로 돌아갈 때 히스토리 정리
                 navigationHistory.cleanupHistoryForBreadcrumbNavigation(item.pageName);
 
-                // 이전 단계로 이동
-                let targetPath = item.path;
-                
-                // 쿼리 파라미터가 있으면 추가
-                if (item.queryParams && Object.keys(item.queryParams).length > 0) {
-                  const searchParams = new URLSearchParams();
-                  Object.entries(item.queryParams).forEach(([key, value]) => {
-                    if (value) searchParams.set(key, value);
-                  });
-                  const query = searchParams.toString();
-                  if (query) {
-                    targetPath += (targetPath.includes('?') ? '&' : '?') + query;
-                  }
-                }
+                // 이전 단계로 이동 - 쿼리 파라미터 포함
+                const targetPath = buildPathWithQuery(item.path, item.queryParams);
 
                 // 스마트 네비게이션: 실제 페이지 로드 완료를 기다림
-                await waitForNavigationComplete(targetPath);
+                try {
+                  await waitForNavigationComplete(router, targetPath);
+                } catch (error) {
+                  console.warn('Breadcrumb navigation error:', error);
+                  // 오류 발생 시 기본 네비게이션으로 fallback
+                  router.push(targetPath);
+                }
               }}
               disabled={!isClickable}
               useGlobalLoading={true}
