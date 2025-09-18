@@ -1,10 +1,14 @@
-export default function LoadingGrid() {
+/**
+ * 시공업체 그리드용 스켈레톤 UI (기존 LoadingGrid를 개선)
+ */
+
+export default function ContractorGridSkeleton() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-pulse">
       {[...Array(6)].map((_, index) => (
         <div 
           key={index} 
-          className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border border-gray-700/50 rounded-lg p-6 shadow-xl animate-pulse"
+          className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border border-gray-700/50 rounded-lg p-6 shadow-xl"
         >
           {/* Header */}
           <div className="flex items-start justify-between mb-4">

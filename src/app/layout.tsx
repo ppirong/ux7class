@@ -3,10 +3,12 @@ import { Poppins } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import { koKR } from "@clerk/localizations";
-import Link from "next/link";
 import AuthButtons from "@/components/AuthButtons";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { Toaster } from "@/components/ui/sonner";
+import { LoadingProvider } from "@/context/LoadingContext";
+import { LoadingOverlay } from "@/components/LoadingOverlay";
+import { LoadingButton } from "@/components/LoadingButton";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -85,26 +87,32 @@ export default function RootLayout({
           className={`${poppins.variable} antialiased`}
           suppressHydrationWarning={true}
         >
-          <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
-            <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-              <Link 
-                href="/" 
-                className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent hover:opacity-80 transition-all duration-300 hover:scale-105 cursor-pointer"
-                aria-label="홈으로 이동"
-              >
-                따온
-              </Link>
-              <AuthButtons />
-            </div>
-          </header>
-          <main>{children}</main>
-          <GoogleAnalytics GA_TRACKING_ID="G-2NT086J097" />
-          <Toaster 
-            position="bottom-right"
-            expand={true}
-            richColors={true}
-            closeButton={true}
-          />
+          <LoadingProvider>
+            <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
+              <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+                <LoadingButton
+                  href="/"
+                  variant="ghost"
+                  className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent hover:opacity-80 transition-all duration-300 hover:scale-105 cursor-pointer p-0 h-auto hover:bg-transparent"
+                  aria-label="홈으로 이동"
+                  useGlobalLoading={true}
+                  loadingText="로딩 중..."
+                >
+                  따온
+                </LoadingButton>
+                <AuthButtons />
+              </div>
+            </header>
+            <main>{children}</main>
+            <LoadingOverlay />
+            <GoogleAnalytics GA_TRACKING_ID="G-2NT086J097" />
+            <Toaster 
+              position="bottom-right"
+              expand={true}
+              richColors={true}
+              closeButton={true}
+            />
+          </LoadingProvider>
         </body>
       </html>
     </ClerkProvider>

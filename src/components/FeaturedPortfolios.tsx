@@ -3,6 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/ui/loading-button";
 import { 
   Star, 
   MapPin, 
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useState } from "react";
 
 interface Portfolio {
   id: number;
@@ -44,9 +46,27 @@ interface FeaturedPortfoliosProps {
 
 export default function FeaturedPortfolios({ portfolios }: FeaturedPortfoliosProps) {
   const router = useRouter();
+  const [loadingStates, setLoadingStates] = useState<Record<number, boolean>>({});
 
-  const handlePortfolioClick = (contractorId: number) => {
-    router.push(`/contractor/${contractorId}?tab=포트폴리오`);
+  const handlePortfolioClick = async (contractorId: number) => {
+    console.log('클릭됨, 로딩 시작:', contractorId); // 디버깅용
+    setLoadingStates(prev => {
+      const newState = { ...prev, [contractorId]: true };
+      console.log('새로운 로딩 상태:', newState); // 디버깅용
+      return newState;
+    });
+    
+    // 약간의 지연을 두어 로딩 상태가 UI에 반영되도록 함
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
+    try {
+      router.push(`/contractor/${contractorId}?tab=포트폴리오`);
+    } finally {
+      // 네비게이션 완료 후 로딩 상태 해제 (약간의 지연 후)
+      setTimeout(() => {
+        setLoadingStates(prev => ({ ...prev, [contractorId]: false }));
+      }, 1500);
+    }
   };
 
   const handleContractorClick = (contractorId: number) => {
@@ -199,16 +219,19 @@ export default function FeaturedPortfolios({ portfolios }: FeaturedPortfoliosPro
                   </div>
 
                   {/* Action Button */}
-                  <Button 
+                  <LoadingButton 
                     className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-2 rounded-lg font-medium transition-all duration-200 hover:scale-[1.02] shadow-lg hover:shadow-xl"
+                    loading={loadingStates[portfolio.contractorId] || false}
+                    loadingText="포트폴리오 로딩 중..."
                     onClick={(e) => {
                       e.stopPropagation();
+                      console.log('버튼 클릭, 현재 로딩 상태:', loadingStates[portfolio.contractorId]); // 디버깅용
                       handlePortfolioClick(portfolio.contractorId);
                     }}
                   >
-                    상세보기
-                    <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
+                    포트폴리오 보기
+                    <ChevronRight className={`w-4 h-4 ml-1 ${loadingStates[portfolio.contractorId] ? 'hidden' : ''}`} />
+                  </LoadingButton>
                 </CardContent>
               </Card>
             ))}

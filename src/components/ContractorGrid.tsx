@@ -4,6 +4,7 @@ import { ContractorWithSummary } from "@/db/queries/contractors";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/ui/loading-button";
 import Image from "next/image";
 import { 
   Star, 
@@ -20,6 +21,7 @@ import {
   User
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import navigationHistory from "@/lib/navigationHistory";
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 
@@ -29,22 +31,40 @@ interface ContractorGridProps {
 
 export default function ContractorGrid({ contractors }: ContractorGridProps) {
   const router = useRouter();
+  const [loadingStates, setLoadingStates] = useState<Record<number, boolean>>({});
 
-  const handleContractorClick = (contractor: ContractorWithSummary) => {
-    // 업체 프로필 브레드크럼 정보 미리 저장
-    const contractorBreadcrumb = defaultBreadcrumbItems.contractorProfile(
-      contractor.id, 
-      contractor.businessName
-    );
+  const handleContractorClick = async (contractor: ContractorWithSummary) => {
+    console.log('클릭됨, 로딩 시작:', contractor.id); // 디버깅용
+    setLoadingStates(prev => {
+      const newState = { ...prev, [contractor.id]: true };
+      console.log('새로운 로딩 상태:', newState); // 디버깅용
+      return newState;
+    });
     
-    navigationHistory.logPageVisit(
-      "contractor-profile",
-      `/contractor/${contractor.id}`,
-      {},
-      contractorBreadcrumb
-    );
+    // 약간의 지연을 두어 로딩 상태가 UI에 반영되도록 함
+    await new Promise(resolve => setTimeout(resolve, 100));
     
-    router.push(`/contractor/${contractor.id}`);
+    try {
+      // 업체 프로필 브레드크럼 정보 미리 저장
+      const contractorBreadcrumb = defaultBreadcrumbItems.contractorProfile(
+        contractor.id, 
+        contractor.businessName
+      );
+      
+      navigationHistory.logPageVisit(
+        "contractor-profile",
+        `/contractor/${contractor.id}`,
+        {},
+        contractorBreadcrumb
+      );
+      
+      router.push(`/contractor/${contractor.id}`);
+    } finally {
+      // 네비게이션 완료 후 로딩 상태 해제 (약간의 지연 후)
+      setTimeout(() => {
+        setLoadingStates(prev => ({ ...prev, [contractor.id]: false }));
+      }, 1500);
+    }
   };
 
   return (
@@ -213,7 +233,9 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
                             const errorDiv = document.createElement('div');
                             errorDiv.className = 'w-full h-full bg-gradient-to-br from-purple-600/20 to-blue-600/20 flex items-center justify-center';
                             errorDiv.innerHTML = `<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>`;
-                            target.parentNode?.appendChild(errorDiv);
+                            if (target.parentNode) {
+                              target.parentNode.appendChild(errorDiv);
+                            }
                           }}
                         />
                       ) : (
@@ -228,16 +250,19 @@ export default function ContractorGrid({ contractors }: ContractorGridProps) {
             )}
 
             {/* Action Button */}
-            <Button 
+            <LoadingButton 
               className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-2 rounded-lg font-medium transition-all duration-200 hover:scale-[1.02] shadow-lg hover:shadow-xl"
+              loading={loadingStates[contractor.id] || false}
+              loadingText="프로필 로딩 중..."
               onClick={(e) => {
                 e.stopPropagation();
+                console.log('버튼 클릭, 현재 로딩 상태:', loadingStates[contractor.id]); // 디버깅용
                 handleContractorClick(contractor);
               }}
             >
               프로필 보기
-              <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
+              <ChevronRight className={`w-4 h-4 ml-1 ${loadingStates[contractor.id] ? 'hidden' : ''}`} />
+            </LoadingButton>
           </CardContent>
         </Card>
       ))}

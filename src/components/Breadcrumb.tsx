@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronRight, Home, User, Building2, Settings, Plus, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/LoadingButton";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import navigationHistory from "@/lib/navigationHistory";
@@ -26,32 +26,6 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 export default function Breadcrumb({ items, className }: BreadcrumbProps) {
   const router = useRouter();
 
-  const handleItemClick = (item: BreadcrumbItem, index: number) => {
-    // 마지막 아이템(현재 페이지)은 클릭 불가
-    if (index === items.length - 1 || !item.isClickable) {
-      return;
-    }
-
-    // 브레드크럼에서 이전 단계로 돌아갈 때 히스토리 정리
-    navigationHistory.cleanupHistoryForBreadcrumbNavigation(item.pageName);
-
-    // 이전 단계로 이동
-    let targetPath = item.path;
-    
-    // 쿼리 파라미터가 있으면 추가
-    if (item.queryParams && Object.keys(item.queryParams).length > 0) {
-      const searchParams = new URLSearchParams();
-      Object.entries(item.queryParams).forEach(([key, value]) => {
-        if (value) searchParams.set(key, value);
-      });
-      const query = searchParams.toString();
-      if (query) {
-        targetPath += (targetPath.includes('?') ? '&' : '?') + query;
-      }
-    }
-
-    router.push(targetPath);
-  };
 
   if (!items || items.length === 0) {
     return null;
@@ -73,7 +47,7 @@ export default function Breadcrumb({ items, className }: BreadcrumbProps) {
         return (
           <div key={`${item.pageName}-${index}`} className="flex items-center space-x-1">
             {/* 브레드크럼 아이템 */}
-            <Button
+            <LoadingButton
               variant="ghost"
               size="sm"
               className={cn(
@@ -83,8 +57,40 @@ export default function Breadcrumb({ items, className }: BreadcrumbProps) {
                   : "text-foreground cursor-default",
                 !isClickable && "hover:bg-transparent"
               )}
-              onClick={() => handleItemClick(item, index)}
+              onClick={async () => {
+                if (!isClickable) return;
+                
+                // 브레드크럼에서 이전 단계로 돌아갈 때 히스토리 정리
+                navigationHistory.cleanupHistoryForBreadcrumbNavigation(item.pageName);
+
+                // 이전 단계로 이동
+                let targetPath = item.path;
+                
+                // 쿼리 파라미터가 있으면 추가
+                if (item.queryParams && Object.keys(item.queryParams).length > 0) {
+                  const searchParams = new URLSearchParams();
+                  Object.entries(item.queryParams).forEach(([key, value]) => {
+                    if (value) searchParams.set(key, value);
+                  });
+                  const query = searchParams.toString();
+                  if (query) {
+                    targetPath += (targetPath.includes('?') ? '&' : '?') + query;
+                  }
+                }
+
+                // 로딩 상태를 보여주기 위한 지연 시간 추가
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                
+                // 페이지 전환 시작
+                router.push(targetPath);
+                
+                // 페이지 전환 후에도 로딩 상태를 유지하여 깜빡임 방지
+                await new Promise(resolve => setTimeout(resolve, 800));
+              }}
               disabled={!isClickable}
+              useGlobalLoading={true}
+              loadingText="이동 중..."
+              navigationTarget={item.pageName}
             >
               <div className="flex items-center space-x-1.5">
                 {IconComponent && (
@@ -100,7 +106,7 @@ export default function Breadcrumb({ items, className }: BreadcrumbProps) {
                   {item.displayName}
                 </span>
               </div>
-            </Button>
+            </LoadingButton>
 
             {/* 구분자 */}
             {!isLast && (

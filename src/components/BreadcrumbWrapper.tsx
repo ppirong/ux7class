@@ -2,6 +2,7 @@
 
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import Breadcrumb from "./Breadcrumb";
+import SkeletonLoader from "./SkeletonLoader";
 import { BreadcrumbItem } from "@/lib/breadcrumb-items";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
@@ -37,6 +38,9 @@ export default function BreadcrumbWrapper({
 
   return (
     <div className={cn("space-y-4", className)}>
+      {/* 브레드크럼 네비게이션 로딩 시 스켈레톤 표시 */}
+      <SkeletonLoader currentPageName={pageName} />
+      
       {breadcrumbItems.length > 1 && (
         <div className="border-b border-border/40 pb-4">
           <div className="max-w-7xl mx-auto px-6">

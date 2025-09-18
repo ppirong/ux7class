@@ -1,10 +1,17 @@
 "use client";
 
 import { Search, Star, Shield, Zap } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/LoadingButton";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 
 export default function HeroSection() {
+  const handleSearch = async () => {
+    // 검색 로직 시뮬레이션 (2초 지연)
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    toast.success('검색이 완료되었습니다!')
+  }
+
   return (
     <section className="relative py-20 px-6 overflow-hidden">
       {/* Background Animation */}
@@ -47,11 +54,15 @@ export default function HeroSection() {
                 placeholder="지역 또는 업체명으로 검색하세요..."
                 className="pl-12 pr-4 py-4 text-lg bg-gray-900/50 border-gray-700 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500/20 rounded-xl"
               />
-              <Button 
-                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-lg px-6"
+              <LoadingButton 
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-gradient-to-r from-gray-500 to-gray-600 rounded-lg px-6 cursor-not-allowed opacity-50"
+                disabled={true}
+                onClick={() => {}}
+                useGlobalLoading={false}
+                loadingText="검색 중..."
               >
                 검색
-              </Button>
+              </LoadingButton>
             </div>
           </div>
 

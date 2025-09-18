@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/LoadingButton";
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import {
@@ -173,6 +174,29 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
     }
   };
 
+  // 포트폴리오 상세보기 기능
+  const handleViewPortfolio = async (portfolioId: number) => {
+    try {
+      // 상세 페이지로 이동하기 전 사용자 친화적 토스트 표시
+      toast.success("포트폴리오 상세 페이지로 이동합니다.", {
+        description: "잠시만 기다려주세요...",
+        duration: 2000,
+      });
+      
+      // 약간의 지연을 추가하여 사용자가 피드백을 인지할 수 있도록 함
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // 상세 페이지로 이동
+      router.push(`/portfolio/detail/${portfolioId}`);
+    } catch (error) {
+      console.error('포트폴리오 상세보기 오류:', error);
+      toast.error("페이지 이동 중 오류가 발생했습니다.", {
+        description: "다시 시도해주세요.",
+        duration: 4000,
+      });
+    }
+  };
+
   // 가격 포맷팅
   const formatPrice = (price: number | null) => {
     if (!price) return '가격 미정';
@@ -327,21 +351,23 @@ export default function PortfolioTab({ portfolios: propPortfolios, isEditMode = 
                 <div className="flex space-x-2">
                   {/* 상세보기 버튼 - 편집 모드가 아닐 때만 표시 (contractor-profile?tab=포트폴리오) */}
                   {!isEditMode && (
-                    <Button
+                    <LoadingButton
                       type="button"
                       size="sm"
                       variant="outline"
                       className="h-8 px-3 text-purple-400 border-purple-500/30 hover:bg-purple-500/10 hover:border-purple-400 hover:text-purple-300 transition-all duration-200 flex-1"
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        router.push(`/portfolio/detail/${portfolio.id}`);
+                        await handleViewPortfolio(portfolio.id);
                       }}
                       title="포트폴리오 상세보기"
+                      useGlobalLoading={false}
+                      loadingText="이동중..."
                     >
                       <ExternalLink className="w-3 h-3 mr-1" />
                       상세보기
-                    </Button>
+                    </LoadingButton>
                   )}
 
                   {/* 수정/삭제 버튼 - 편집 모드일 때만 표시 (contractor-register?mode=edit) */}
