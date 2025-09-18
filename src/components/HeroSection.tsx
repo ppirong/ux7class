@@ -3,14 +3,8 @@
 import { Search, Star, Shield, Zap } from "lucide-react";
 import { LoadingButton } from "@/components/LoadingButton";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
 
 export default function HeroSection() {
-  const handleSearch = async () => {
-    // 검색 로직 시뮬레이션 (2초 지연)
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    toast.success('검색이 완료되었습니다!')
-  }
 
   return (
     <section className="relative py-20 px-6 overflow-hidden">

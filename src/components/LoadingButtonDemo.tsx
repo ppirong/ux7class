@@ -36,7 +36,7 @@ export default function LoadingButtonDemo() {
             LoadingButton 컴포넌트 데모
           </h1>
           <p className="text-slate-300 text-lg">
-            contractor/3?tab=포트폴리오 페이지의 "포트폴리오 로딩 중" 디자인을 기반으로 한 로딩 버튼 컴포넌트
+            contractor/3?tab=포트폴리오 페이지의 &quot;포트폴리오 로딩 중&quot; 디자인을 기반으로 한 로딩 버튼 컴포넌트
           </p>
           <Badge className="bg-gradient-to-r from-pink-600/20 to-purple-600/20 text-pink-300 border border-pink-500/40">
             PortfolioTab 스타일 적용

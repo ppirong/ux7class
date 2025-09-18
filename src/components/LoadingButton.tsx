@@ -38,7 +38,7 @@ export function LoadingButton({
   ...props
 }: LoadingButtonProps) {
   const router = useRouter()
-  const { isLoading: globalLoading, setLoading, withLoading } = useLoading()
+  const { isLoading: globalLoading, setLoading } = useLoading()
   const [isLocalLoading, setIsLocalLoading] = React.useState(localLoading)
   
   const isLoading = useGlobalLoading ? globalLoading : isLocalLoading
@@ -81,7 +81,7 @@ export function LoadingButton({
       try {
         if (onClick) {
           const result = onClick(e)
-          if (result instanceof Promise) {
+          if (result != null && typeof result === 'object' && 'then' in result) {
             await result
           }
         }
@@ -93,7 +93,7 @@ export function LoadingButton({
       try {
         setIsLocalLoading(true)
         const result = onClick(e)
-        if (result instanceof Promise) {
+        if (result != null && typeof result === 'object' && 'then' in result) {
           await result
         }
       } finally {
