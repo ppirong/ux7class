@@ -369,12 +369,6 @@ function ContractorProfileContent() {
                             사업자등록증
                           </Badge>
                         )}
-                        {contractorData.hasSumgoPayVerification && (
-                          <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30">
-                            <Crown className="w-3 h-3 mr-1" />
-                            숨고페이
-                          </Badge>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -459,7 +453,6 @@ function ContractorProfileContent() {
                       { 
                         icon: CreditCard, 
                         text: [
-                          contractorData.acceptsSumgoPay && "숨고페이",
                           contractorData.acceptsCard && "카드결제",
                           contractorData.acceptsTransfer && "계좌이체",
                           contractorData.acceptsCash && "현금결제"
@@ -751,11 +744,6 @@ function ContractorProfileContent() {
                             <div>
                               <div className="flex items-center space-x-2">
                                 <span className="font-medium text-white">{review.name}</span>
-                                {review.verified && (
-                                  <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-xs">
-                                    숨고페이 거래 인증
-                                  </Badge>
-                                )}
                               </div>
                               <div className="text-sm text-gray-400">{review.date}</div>
                             </div>

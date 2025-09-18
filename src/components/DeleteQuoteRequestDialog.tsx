@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/LoadingButton'
 import {
   Dialog,
   DialogContent,
@@ -50,14 +50,14 @@ export default function DeleteQuoteRequestDialog({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button 
+        <LoadingButton 
           variant="outline" 
           size="sm" 
           className="border-red-600/30 text-red-400 hover:bg-red-600/10 hover:border-red-500"
         >
           <Trash2 className="w-4 h-4 mr-1" />
           삭제
-        </Button>
+        </LoadingButton>
       </DialogTrigger>
       <DialogContent className="bg-gray-900 border-gray-700">
         <DialogHeader>
@@ -78,22 +78,25 @@ export default function DeleteQuoteRequestDialog({
         </div>
 
         <DialogFooter className="gap-2">
-          <Button
+          <LoadingButton
             variant="outline"
             onClick={() => setIsOpen(false)}
             disabled={isDeleting}
             className="border-gray-600 text-gray-300 hover:bg-gray-800"
+            useGlobalLoading={false}
           >
             취소
-          </Button>
-          <Button
+          </LoadingButton>
+          <LoadingButton
             variant="destructive"
             onClick={handleDelete}
-            disabled={isDeleting}
+            localLoading={isDeleting}
+            loadingText="삭제 중..."
             className="bg-red-600 hover:bg-red-700"
+            useGlobalLoading={false}
           >
-            {isDeleting ? '삭제 중...' : '삭제'}
-          </Button>
+            삭제
+          </LoadingButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

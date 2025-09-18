@@ -12,6 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Building, Settings, List } from "lucide-react";
 import ClientOnly from "./ClientOnly";
+import { useLoading } from "@/context/LoadingContext";
+import { ContractorProfileSkeleton } from "./ContractorProfileSkeleton";
 
 interface UserTypeInfo {
   isContractor: boolean;
@@ -73,73 +75,90 @@ function useUserType(): UserTypeInfo {
 
 export default function AuthButtons() {
   const { isContractor, isLoading } = useUserType();
+  const { setLoading } = useLoading();
+  const [showContractorSkeleton, setShowContractorSkeleton] = useState(false);
+
+  const handleContractorProfileEdit = () => {
+    // 스켈레톤 UI 표시
+    setShowContractorSkeleton(true);
+    setLoading(true, '/contractor-register?mode=edit');
+    
+    // 페이지 이동 전 잠시 대기하여 스켈레톤 UI를 보여줌
+    setTimeout(() => {
+      window.location.href = '/contractor-register?mode=edit';
+    }, 300);
+  };
 
   return (
-    <ClientOnly fallback={
-      <div className="flex items-center space-x-2">
-        <div className="h-8 px-3 bg-muted rounded-md animate-pulse flex items-center justify-center">
-          <div className="w-12 h-4 bg-muted-foreground/20 rounded" />
+    <>
+      {showContractorSkeleton && <ContractorProfileSkeleton />}
+      
+      <ClientOnly fallback={
+        <div className="flex items-center space-x-2">
+          <div className="h-8 px-3 bg-muted rounded-md animate-pulse flex items-center justify-center">
+            <div className="w-12 h-4 bg-muted-foreground/20 rounded" />
+          </div>
+          <div className="h-8 px-3 bg-muted rounded-md animate-pulse flex items-center justify-center">
+            <div className="w-16 h-4 bg-muted-foreground/20 rounded" />
+          </div>
         </div>
-        <div className="h-8 px-3 bg-muted rounded-md animate-pulse flex items-center justify-center">
-          <div className="w-16 h-4 bg-muted-foreground/20 rounded" />
+      }>
+        <div className="flex items-center space-x-2">
+          <SignedOut>
+            <SignInButton 
+              mode="modal"
+              forceRedirectUrl="/"
+              signUpForceRedirectUrl="/"
+            >
+              <Button variant="outline" size="sm">
+                로그인
+              </Button>
+            </SignInButton>
+            <SignUpButton 
+              mode="modal"
+              forceRedirectUrl="/"
+              signInForceRedirectUrl="/"
+            >
+              <Button size="sm">
+                회원가입
+              </Button>
+            </SignUpButton>
+            <SignUpButton 
+              mode="modal"
+              forceRedirectUrl="/contractor-register"
+              signInForceRedirectUrl="/contractor-register"
+            >
+              <Button variant="secondary" size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Building className="w-4 h-4 mr-1" />
+                시공업체가입
+              </Button>
+            </SignUpButton>
+          </SignedOut>
+          <SignedIn>
+            {isLoading ? (
+              <div className="h-8 w-8 bg-muted rounded-full animate-pulse" />
+            ) : (
+              <UserButton>
+                <UserButton.MenuItems>
+                  {isContractor ? (
+                    <UserButton.Action
+                      label="업체 프로필 수정"
+                      labelIcon={<Settings className="w-4 h-4" />}
+                      onClick={handleContractorProfileEdit}
+                    />
+                  ) : (
+                    <UserButton.Action
+                      label="견적 요청 목록"
+                      labelIcon={<List className="w-4 h-4" />}
+                      onClick={() => window.location.href = '/quote-request/list'}
+                    />
+                  )}
+                </UserButton.MenuItems>
+              </UserButton>
+            )}
+          </SignedIn>
         </div>
-      </div>
-    }>
-      <div className="flex items-center space-x-2">
-        <SignedOut>
-          <SignInButton 
-            mode="modal"
-            forceRedirectUrl="/"
-            signUpForceRedirectUrl="/"
-          >
-            <Button variant="outline" size="sm">
-              로그인
-            </Button>
-          </SignInButton>
-          <SignUpButton 
-            mode="modal"
-            forceRedirectUrl="/"
-            signInForceRedirectUrl="/"
-          >
-            <Button size="sm">
-              회원가입
-            </Button>
-          </SignUpButton>
-          <SignUpButton 
-            mode="modal"
-            forceRedirectUrl="/contractor-register"
-            signInForceRedirectUrl="/contractor-register"
-          >
-            <Button variant="secondary" size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
-              <Building className="w-4 h-4 mr-1" />
-              시공업체가입
-            </Button>
-          </SignUpButton>
-        </SignedOut>
-        <SignedIn>
-          {isLoading ? (
-            <div className="h-8 w-8 bg-muted rounded-full animate-pulse" />
-          ) : (
-            <UserButton>
-              <UserButton.MenuItems>
-                {isContractor ? (
-                  <UserButton.Action
-                    label="업체 프로필 수정"
-                    labelIcon={<Settings className="w-4 h-4" />}
-                    onClick={() => window.location.href = '/contractor-register?mode=edit'}
-                  />
-                ) : (
-                  <UserButton.Action
-                    label="견적 요청 목록"
-                    labelIcon={<List className="w-4 h-4" />}
-                    onClick={() => window.location.href = '/quote-request/list'}
-                  />
-                )}
-              </UserButton.MenuItems>
-            </UserButton>
-          )}
-        </SignedIn>
-      </div>
-    </ClientOnly>
+      </ClientOnly>
+    </>
   );
 }

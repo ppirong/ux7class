@@ -33,8 +33,9 @@ export default function BreadcrumbWrapper({
   // 브레드크럼 경로 업데이트
   useEffect(() => {
     const items = getBreadcrumbPath();
+    console.log(`BreadcrumbWrapper - ${pageName} 페이지의 브레드크럼 경로:`, items);
     setBreadcrumbItems(items);
-  }, [getBreadcrumbPath, breadcrumbItem]);
+  }, [getBreadcrumbPath, breadcrumbItem, pageName]);
 
   return (
     <div className={cn("space-y-4", className)}>

@@ -365,12 +365,6 @@ export default function ContractorProfile({ contractor, portfolios, construction
                               사업자등록증
                             </Badge>
                           )}
-                          {contractor.hasSumgoPayVerification && (
-                            <Badge className="bg-gradient-to-r from-purple-600/20 to-pink-600/20 text-purple-300 border border-purple-500/40 hover:from-purple-600/30 hover:to-pink-600/30 transition-all duration-200">
-                              <Crown className="w-3 h-3 mr-1" />
-                              숨고페이
-                            </Badge>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -488,7 +482,6 @@ export default function ContractorProfile({ contractor, portfolios, construction
                       { 
                         icon: CreditCard, 
                         text: [
-                          contractor.acceptsSumgoPay && "숨고페이",
                           contractor.acceptsCard && "카드결제",
                           contractor.acceptsTransfer && "계좌이체",
                           contractor.acceptsCash && "현금결제"

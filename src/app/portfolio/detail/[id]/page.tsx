@@ -52,7 +52,7 @@ export default function PortfolioDetailPage() {
   useUser();
   
   // 네비게이션 히스토리 관리
-  const { getReturnPath } = useNavigationHistory({
+  const navigationHistory = useNavigationHistory({
     pageName: 'portfolio-detail',
     enableTabTracking: false,
   });
@@ -113,6 +113,11 @@ export default function PortfolioDetailPage() {
     }
   }, [portfolioId, fetchPortfolio]);
 
+  // 페이지 로드 시 스크롤을 상단으로 이동
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   // 갤러리 열기
   const openGallery = (index: number) => {
     setSelectedImageIndex(index);
@@ -139,8 +144,19 @@ export default function PortfolioDetailPage() {
 
   // 포트폴리오 네비게이션
   const navigateToPortfolio = useCallback((portfolioId: number) => {
+    // 네비게이션 전에 스크롤을 상단으로 이동
+    window.scrollTo(0, 0);
+    
+    // 중요: 포트폴리오 간 네비게이션 시에도 기존 히스토리를 보존
+    // navigationHistory 라이브러리에 contractor-profile 히스토리가 있는지 확인하고 보존
+    const contractorProfilePath = navigationHistory.getReturnPath('contractor-profile');
+    
+    if (contractorProfilePath) {
+      console.log('contractor-profile 히스토리 보존됨:', contractorProfilePath);
+    }
+    
     router.push(`/portfolio/detail/${portfolioId}`);
-  }, [router]);
+  }, [router, navigationHistory]);
 
   // 키보드 네비게이션
   useEffect(() => {
@@ -173,8 +189,8 @@ export default function PortfolioDetailPage() {
   // 뒤로가기
   const handleBack = () => {
     // 히스토리를 확인하여 이전 페이지로 돌아가기
-    const contractorProfilePath = getReturnPath('contractor-profile');
-    const contractorRegisterPath = getReturnPath('contractor-register');
+    const contractorProfilePath = navigationHistory.getReturnPath('contractor-profile');
+    const contractorRegisterPath = navigationHistory.getReturnPath('contractor-register');
     
     if (contractorProfilePath) {
       router.push(contractorProfilePath);

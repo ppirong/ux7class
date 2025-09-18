@@ -125,6 +125,13 @@ class NavigationHistoryManager {
       breadcrumbItem
     };
 
+    // portfolio-detail 페이지의 경우 기존 portfolio-detail 항목만 제거하고 다른 히스토리는 보존
+    if (pageName === 'portfolio-detail') {
+      // 기존 portfolio-detail 항목만 제거 (contractor-profile 등은 보존)
+      this.history = this.history.filter(h => h.pageName !== 'portfolio-detail');
+      console.log('포트폴리오 페이지 방문: 기존 포트폴리오 히스토리만 제거하고 다른 히스토리 보존');
+    }
+
     this.history.unshift(entry);
     
     // 최대 히스토리 크기 유지
@@ -289,6 +296,25 @@ class NavigationHistoryManager {
         isClickable: false // 현재 페이지는 클릭 불가
       });
       visitedPages.add(currentPageName);
+    }
+    
+    // portfolio-detail 페이지의 경우 contractor-profile 히스토리를 강제로 찾아서 추가
+    if (currentPageName === 'portfolio-detail') {
+      const contractorProfileEntry = this.history.find(h => 
+        h.pageName === 'contractor-profile' && 
+        h.breadcrumbItem
+      );
+      
+      if (contractorProfileEntry && !visitedPages.has('contractor-profile')) {
+        breadcrumbPath.unshift({
+          ...contractorProfileEntry.breadcrumbItem,
+          isClickable: true
+        });
+        visitedPages.add('contractor-profile');
+        console.log('포트폴리오 페이지에서 contractor-profile 브레드크럼 강제 추가:', contractorProfileEntry.breadcrumbItem);
+      } else {
+        console.log('contractor-profile 히스토리를 찾을 수 없음 - 히스토리:', this.history);
+      }
     }
     
     // 현재 페이지를 기준으로 이전 페이지들을 찾아서 역순으로 추가

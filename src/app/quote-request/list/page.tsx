@@ -2,15 +2,15 @@ import { Suspense } from 'react'
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { getQuoteRequestsByUserId } from '@/db/queries/quote-requests'
-import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/LoadingButton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import BreadcrumbWrapper from '@/components/BreadcrumbWrapper'
 import { defaultBreadcrumbItems } from '@/lib/breadcrumb-items'
 import { Plus, Calendar, MapPin, Clock, FileText, Edit } from 'lucide-react'
-import Link from 'next/link'
 import DeleteQuoteRequestDialog from '@/components/DeleteQuoteRequestDialog'
 import QuoteRequestListNotification from '@/components/QuoteRequestListNotification'
+import QuoteRequestListSkeleton from '@/components/skeletons/QuoteRequestListSkeleton'
 
 // 견적 요청 타입 정의
 type QuoteRequest = {
@@ -119,12 +119,15 @@ function QuoteRequestCard({ request }: { request: QuoteRequest }) {
         </div>
 
         <div className="flex justify-end gap-2 pt-2 border-t border-gray-700">
-          <Link href={`/quote-request/edit/${request.id}`}>
-            <Button variant="outline" size="sm" className="border-gray-600 text-gray-300 hover:bg-gray-800">
-              <Edit className="w-4 h-4 mr-1" />
-              수정
-            </Button>
-          </Link>
+          <LoadingButton 
+            variant="outline" 
+            size="sm" 
+            className="border-gray-600 text-gray-300 hover:bg-gray-800"
+            href={`/quote-request/edit/${request.id}`}
+          >
+            <Edit className="w-4 h-4 mr-1" />
+            수정
+          </LoadingButton>
           <DeleteQuoteRequestDialog 
             requestId={request.id.toString()}
             projectName={request.projectName}
@@ -146,14 +149,57 @@ function EmptyState() {
         <p className="text-gray-400 mb-6">
           전문 업체의 견적을 받아보세요
         </p>
-        <Link href="/quote-request/create">
-          <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
-            <Plus className="w-4 h-4 mr-2" />
-            첫 견적 요청하기
-          </Button>
-        </Link>
+        <LoadingButton 
+          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+          href="/quote-request/create"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          첫 견적 요청하기
+        </LoadingButton>
       </CardContent>
     </Card>
+  )
+}
+
+// 견적 요청 목록을 표시하는 컴포넌트 (Server Component)
+async function QuoteRequestList({ userId }: { userId: string }) {
+  const requests = await getQuoteRequests(userId)
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] py-8 px-6">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-white mb-2">
+              견적 요청 목록
+            </h1>
+            <p className="text-gray-400">
+              요청하신 견적 목록을 확인하고 관리하세요
+            </p>
+          </div>
+        <LoadingButton 
+          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+          href="/quote-request/create"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          견적 요청하기
+        </LoadingButton>
+        </div>
+
+        {requests.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <div className="space-y-4">
+            <div className="text-right text-sm text-gray-400 mb-4">
+              총 {requests.length}개의 요청
+            </div>
+            {requests.map((request) => (
+              <QuoteRequestCard key={request.id} request={request} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -164,53 +210,15 @@ export default async function QuoteRequestListPage() {
     redirect('/sign-in')
   }
 
-  const requests = await getQuoteRequests(user.id)
-
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] flex items-center justify-center">
-        <div className="text-white text-lg">페이지를 불러오는 중...</div>
-      </div>
-    }>
-      <BreadcrumbWrapper
-        pageName="quote-request-list"
-        breadcrumbItem={defaultBreadcrumbItems.quoteRequestList()}
-      >
-        <QuoteRequestListNotification />
-        <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] py-8 px-6">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h1 className="text-3xl font-bold text-white mb-2">
-                  견적 요청 목록
-                </h1>
-                <p className="text-gray-400">
-                  요청하신 견적 목록을 확인하고 관리하세요
-                </p>
-              </div>
-              <Link href="/quote-request/create">
-                <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
-                  <Plus className="w-4 h-4 mr-2" />
-                  견적 요청하기
-                </Button>
-              </Link>
-            </div>
-
-            {requests.length === 0 ? (
-              <EmptyState />
-            ) : (
-              <div className="space-y-4">
-                <div className="text-right text-sm text-gray-400 mb-4">
-                  총 {requests.length}개의 요청
-                </div>
-                {requests.map((request) => (
-                  <QuoteRequestCard key={request.id} request={request} />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </BreadcrumbWrapper>
-    </Suspense>
+    <BreadcrumbWrapper
+      pageName="quote-request-list"
+      breadcrumbItem={defaultBreadcrumbItems.quoteRequestList()}
+    >
+      <QuoteRequestListNotification />
+      <Suspense fallback={<QuoteRequestListSkeleton />}>
+        <QuoteRequestList userId={user.id} />
+      </Suspense>
+    </BreadcrumbWrapper>
   )
 }

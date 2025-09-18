@@ -34,11 +34,13 @@ import MediaUploadTab, { MediaFile, SavedMediaFile } from "@/components/MediaUpl
 import PortfolioTab from "@/components/PortfolioTab";
 import ConstructionRecordsTab from "@/components/ConstructionRecordsTab";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
+import { useLoading } from "@/context/LoadingContext";
 
 function ContractorRegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isLoaded } = useUser();
+  const { setLoading } = useLoading();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingRegistration, setIsCheckingRegistration] = useState(true);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -214,8 +216,10 @@ function ContractorRegisterContent() {
       console.log('✅ 데이터 로딩 완료 - 로딩 상태 해제');
       setIsLoadingData(false);
       setIsCheckingRegistration(false);
+      // LoadingContext의 로딩 상태도 해제
+      setLoading(false);
     }
-  }, [isDataLoaded]);
+  }, [isDataLoaded, setLoading]);
 
   // isEditMode가 변경될 때마다 브레드크럼 아이템 업데이트
   useEffect(() => {
