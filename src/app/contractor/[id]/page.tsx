@@ -3,6 +3,7 @@ import { getContractorById } from "@/db/queries/contractors";
 import { getPortfoliosByContractorId } from "@/db/queries/portfolios";
 import { getConstructionRecordsByContractorId } from "@/db/queries/construction-records";
 import ContractorProfile from "@/components/ContractorProfile";
+import ContractorNavigation from "@/components/ContractorNavigation";
 import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 
@@ -45,8 +46,12 @@ export default async function ContractorPage({ params, searchParams }: Contracto
         currentTab
       )}
       enableTabTracking={true}
+      className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white"
     >
-      <div className="container mx-auto px-4 py-2">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
+        {/* 업체 프로필 네비게이션 */}
+        <ContractorNavigation contractorId={contractorId} />
+        
         {/* 시공업체 프로필 */}
         <ContractorProfile 
           contractor={contractor} 

@@ -345,3 +345,54 @@ export async function checkContractorExists(clerkUserId: string): Promise<boolea
 
   return result.length > 0
 }
+
+// 업체 네비게이션 정보 조회
+export interface ContractorNavigation {
+  prevContractor: { id: number; businessName: string } | null
+  nextContractor: { id: number; businessName: string } | null
+  currentIndex: number
+  totalCount: number
+}
+
+export async function getContractorNavigation(contractorId: number): Promise<ContractorNavigation> {
+  try {
+    // 전체 업체 수 조회 (id=2 업체 제외)
+    const totalCountResult = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(contractors)
+      .where(ne(contractors.id, 2))
+    
+    const totalCount = totalCountResult[0]?.count || 0
+
+    // 모든 업체 ID 목록 조회 (id=2 제외, id 순으로 정렬)
+    const allContractors = await db
+      .select({
+        id: contractors.id,
+        businessName: contractors.businessName,
+      })
+      .from(contractors)
+      .where(ne(contractors.id, 2))
+      .orderBy(contractors.id)
+
+    // 현재 업체의 인덱스 찾기
+    const currentIndex = allContractors.findIndex(c => c.id === contractorId)
+    
+    if (currentIndex === -1) {
+      throw new Error('업체를 찾을 수 없습니다.')
+    }
+
+    // 이전 및 다음 업체 정보
+    const prevContractor = currentIndex > 0 ? allContractors[currentIndex - 1] : null
+    const nextContractor = currentIndex < allContractors.length - 1 ? allContractors[currentIndex + 1] : null
+
+    return {
+      prevContractor,
+      nextContractor,
+      currentIndex: currentIndex + 1, // 1-based index
+      totalCount,
+    }
+  } catch (error) {
+    console.error('getContractorNavigation 오류:', error)
+    throw error
+  }
+}
