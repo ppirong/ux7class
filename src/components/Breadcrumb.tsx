@@ -4,7 +4,6 @@ import { ChevronRight, Home, User, Building2, Settings, Plus, Search } from "luc
 import { LoadingButton } from "@/components/LoadingButton";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
 import navigationHistory from "@/lib/navigationHistory";
 
 import { BreadcrumbItem } from '@/lib/breadcrumb-items';
@@ -26,7 +25,6 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export default function Breadcrumb({ items, className }: BreadcrumbProps) {
   const router = useRouter();
-  const navigationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // 스마트 네비게이션 완료 감지 함수
   const waitForNavigationComplete = (targetPath: string): Promise<void> => {
@@ -85,14 +83,6 @@ export default function Breadcrumb({ items, className }: BreadcrumbProps) {
     });
   };
 
-  // 컴포넌트 언마운트 시 타임아웃 정리
-  useEffect(() => {
-    return () => {
-      if (navigationTimeoutRef.current) {
-        clearTimeout(navigationTimeoutRef.current);
-      }
-    };
-  }, []);
 
   if (!items || items.length === 0) {
     return null;
