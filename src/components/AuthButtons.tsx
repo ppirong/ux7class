@@ -87,12 +87,20 @@ export default function AuthButtons() {
     }>
       <div className="flex items-center space-x-2">
         <SignedOut>
-          <SignInButton mode="modal">
+          <SignInButton 
+            mode="modal"
+            forceRedirectUrl="/"
+            signUpForceRedirectUrl="/"
+          >
             <Button variant="outline" size="sm">
               로그인
             </Button>
           </SignInButton>
-          <SignUpButton mode="modal">
+          <SignUpButton 
+            mode="modal"
+            forceRedirectUrl="/"
+            signInForceRedirectUrl="/"
+          >
             <Button size="sm">
               회원가입
             </Button>

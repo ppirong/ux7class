@@ -28,6 +28,9 @@ export default function RootLayout({
   return (
     <ClerkProvider
       localization={koKR}
+      signInFallbackRedirectUrl="/"
+      signUpFallbackRedirectUrl="/"
+      afterSignOutUrl="/"
       appearance={{
         baseTheme: dark,
         elements: {

@@ -48,7 +48,7 @@ export default function QuoteRequestForm({
   const watchedValues = watch()
 
   // 필수 항목이 모두 입력되었는지 확인하는 로직
-  const isFormValid = useMemo(() => {
+  const requiredFieldsInfo = useMemo(() => {
     const requiredFields = [
       'requesterName',
       'requesterPhone', 
@@ -60,11 +60,22 @@ export default function QuoteRequestForm({
       'constructionVolume'
     ] as const
 
-    return requiredFields.every(field => {
+    const filledFields = requiredFields.filter(field => {
       const value = watchedValues[field]
       return value && value.toString().trim().length > 0
     })
+
+    const isFormValid = filledFields.length === requiredFields.length
+
+    return {
+      isFormValid,
+      totalRequired: requiredFields.length,
+      filledCount: filledFields.length,
+      missingCount: requiredFields.length - filledFields.length
+    }
   }, [watchedValues])
+
+  const isFormValid = requiredFieldsInfo.isFormValid
 
   const onSubmit = async (data: QuoteRequestFormData) => {
     setIsSubmitting(true)
@@ -340,6 +351,18 @@ export default function QuoteRequestForm({
                     </div>
                     {errors.specialRequirements && (
                       <p className="text-red-400 text-sm">{errors.specialRequirements.message}</p>
+                    )}
+                    
+                    {/* 필수 항목 미입력 알림 메시지 */}
+                    {!isFormValid && (
+                      <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+                        <p className="text-red-400 text-sm flex items-center space-x-2">
+                          <span className="text-red-500">⚠️</span>
+                          <span>
+                            필수 항목 {requiredFieldsInfo.totalRequired}개 중에서 {requiredFieldsInfo.missingCount}개가 미입력 상태입니다.
+                          </span>
+                        </p>
+                      </div>
                     )}
                   </div>
                 </div>
