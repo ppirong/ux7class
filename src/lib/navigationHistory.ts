@@ -305,7 +305,7 @@ class NavigationHistoryManager {
         h.breadcrumbItem
       );
       
-      if (contractorProfileEntry && !visitedPages.has('contractor-profile')) {
+      if (contractorProfileEntry && contractorProfileEntry.breadcrumbItem && !visitedPages.has('contractor-profile')) {
         breadcrumbPath.unshift({
           ...contractorProfileEntry.breadcrumbItem,
           isClickable: true
