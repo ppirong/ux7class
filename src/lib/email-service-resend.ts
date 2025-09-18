@@ -119,7 +119,7 @@ export async function sendQuoteRequestEmailResend(data: QuoteRequestEmailData) {
     // 1. 관리자에게 이메일 발송
     try {
       const adminResult = await resend.emails.send({
-        from: 'noreply@따온.kr <noreply@warm-it-is.com>',
+        from: 'noreply@warmon.kr',
         to: ['ppirongjsp@gmail.com'],
         subject: `[견적 요청] ${data.projectName} - ${data.requesterName}`,
         html: adminEmailContent,
@@ -139,7 +139,7 @@ export async function sendQuoteRequestEmailResend(data: QuoteRequestEmailData) {
       
       try {
         const userResult = await resend.emails.send({
-          from: 'noreply@따온.kr <noreply@warm-it-is.com>',
+          from: 'noreply@warmon.kr',
           to: [userEmailAddress],
           subject: `[견적 요청 접수 확인] ${data.projectName}`,
           html: userEmailContent,
@@ -267,7 +267,7 @@ export async function sendQuoteRequestUpdateEmailResend(data: QuoteRequestEmailD
     // 1. 관리자에게 이메일 발송
     try {
       const adminResult = await resend.emails.send({
-        from: 'noreply@따온.kr <noreply@warm-it-is.com>',
+        from: 'noreply@warmon.kr',
         to: ['ppirongjsp@gmail.com'],
         subject: `[견적 요청 수정] ${data.projectName} - ${data.requesterName}`,
         html: adminEmailContent,
@@ -287,7 +287,7 @@ export async function sendQuoteRequestUpdateEmailResend(data: QuoteRequestEmailD
       
       try {
         const userResult = await resend.emails.send({
-          from: 'noreply@따온.kr <noreply@warm-it-is.com>',
+          from: 'noreply@warmon.kr',
           to: [userEmailAddress],
           subject: `[견적 요청 수정 완료] ${data.projectName}`,
           html: userEmailContent,
@@ -349,7 +349,7 @@ export async function testResendEmailService() {
     // 테스트 이메일 발송
     console.log('🔗 테스트 이메일 발송 중...')
     const testResult = await resend.emails.send({
-      from: 'noreply@따온.kr <noreply@warm-it-is.com>',
+      from: 'noreply@warmon.kr',
       to: ['ppirongjsp@gmail.com'],
       subject: '[테스트] Resend 이메일 서비스 테스트',
       html: `
