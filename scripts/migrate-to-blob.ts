@@ -13,6 +13,7 @@ interface MigrationFile {
   localPath: string;
   fileName: string;
   isPortfolioFile: boolean;
+  isJinnyParkFile: boolean;
 }
 
 async function getAllFilesToMigrate(): Promise<MigrationFile[]> {
@@ -30,7 +31,8 @@ async function getAllFilesToMigrate(): Promise<MigrationFile[]> {
         files.push({
           localPath: filePath,
           fileName: file,
-          isPortfolioFile: false
+          isPortfolioFile: false,
+          isJinnyParkFile: false
         });
       }
     }
@@ -47,12 +49,34 @@ async function getAllFilesToMigrate(): Promise<MigrationFile[]> {
           files.push({
             localPath: filePath,
             fileName: file,
-            isPortfolioFile: true
+            isPortfolioFile: true,
+            isJinnyParkFile: false
           });
         }
       }
     } catch (error) {
       console.log('portfolios 디렉토리가 없거나 접근할 수 없습니다:', error);
+    }
+    
+    // jinnypark/life 하위 디렉토리의 파일들
+    const jinnyParkDir = join(uploadsDir, 'jinnypark', 'life');
+    try {
+      const jinnyParkFiles = await readdir(jinnyParkDir);
+      for (const file of jinnyParkFiles) {
+        const filePath = join(jinnyParkDir, file);
+        const stats = await stat(filePath);
+        
+        if (stats.isFile()) {
+          files.push({
+            localPath: filePath,
+            fileName: file,
+            isPortfolioFile: false,
+            isJinnyParkFile: true
+          });
+        }
+      }
+    } catch (error) {
+      console.log('jinnypark/life 디렉토리가 없거나 접근할 수 없습니다:', error);
     }
     
   } catch (error) {
@@ -72,9 +96,15 @@ async function migrateFileToBlob(file: MigrationFile): Promise<string> {
     
     // Blob Storage에 업로드
     const contentType = getContentType(file.fileName);
-    const blobPath = file.isPortfolioFile 
-      ? `portfolios/${file.fileName}` 
-      : file.fileName;
+    let blobPath: string;
+    
+    if (file.isPortfolioFile) {
+      blobPath = `portfolios/${file.fileName}`;
+    } else if (file.isJinnyParkFile) {
+      blobPath = `jinnypark/life/${file.fileName}`;
+    } else {
+      blobPath = file.fileName;
+    }
     
     const blob = await put(blobPath, fileBuffer, {
       access: 'public',
@@ -157,9 +187,15 @@ async function main() {
         const blobUrl = await migrateFileToBlob(file);
         
         // 데이터베이스 URL 업데이트
-        const oldPath = file.isPortfolioFile 
-          ? `/uploads/portfolios/${file.fileName}`
-          : `/uploads/${file.fileName}`;
+        let oldPath: string;
+        
+        if (file.isPortfolioFile) {
+          oldPath = `/uploads/portfolios/${file.fileName}`;
+        } else if (file.isJinnyParkFile) {
+          oldPath = `/uploads/jinnypark/life/${file.fileName}`;
+        } else {
+          oldPath = `/uploads/${file.fileName}`;
+        }
         
         await updateDatabaseUrls(oldPath, blobUrl);
         
@@ -192,7 +228,11 @@ async function dryRun() {
     console.log(`📁 총 ${files.length}개의 파일이 마이그레이션 대상입니다:`);
     
     files.forEach((file, index) => {
-      console.log(`${index + 1}. ${file.fileName} (${file.isPortfolioFile ? 'portfolios/' : 'root'})`);
+      let location = 'root';
+      if (file.isPortfolioFile) location = 'portfolios/';
+      if (file.isJinnyParkFile) location = 'jinnypark/life/';
+      
+      console.log(`${index + 1}. ${file.fileName} (${location})`);
     });
     
     console.log('\n✅ Dry run 완료! 실제 마이그레이션을 위해서는 npm run migrate:blob을 실행하세요.');

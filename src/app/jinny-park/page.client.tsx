@@ -87,24 +87,24 @@ export default function JinnyParkClient() {
   const router = useRouter();
   const [activeMenu, setActiveMenu] = useState("life-journey");
 
-  // 섹션별 이미지 데이터
+  // 섹션별 이미지 데이터 (Vercel Blob Storage)
   const sectionImages = {
-    section1: ["/uploads/jinnypark/life/section-1-1.png"],
+    section1: ["https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-1-1.png"],
     section2: [
-      "/uploads/jinnypark/life/section-2-1.png",
-      "/uploads/jinnypark/life/section-2-2.png", 
-      "/uploads/jinnypark/life/section-2-3.png"
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-2-1.png",
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-2-2.png", 
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-2-3.png"
     ],
     section3: [
-      "/uploads/jinnypark/life/section-3-1.jpeg",
-      "/uploads/jinnypark/life/section-3-2.jpg",
-      "/uploads/jinnypark/life/section-3-3.png",
-      "/uploads/jinnypark/life/section-3-4.jpg"
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-3-1.jpeg",
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-3-2.jpg",
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-3-3.png",
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-3-4.jpg"
     ],
     section4: [
-      "/uploads/jinnypark/life/section-4-1.jpg",
-      "/uploads/jinnypark/life/section-4-2.jpg",
-      "/uploads/jinnypark/life/section-4-3.jpg"
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-4-1.jpg",
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-4-2.jpg",
+      "https://pv1n2k2p26yp1tyw.public.blob.vercel-storage.com/jinnypark/life/section-4-3.jpg"
     ],
     section5: [], // 이미지 없음
     section6: []  // 이미지 없음
