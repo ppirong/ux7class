@@ -1,22 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { 
   Home, 
   User, 
   Heart, 
   ArrowRight,
-  ArrowLeft,
   ChevronLeft,
   ChevronRight
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import Image from "next/image";
 
 // 캐로셀 컴포넌트
 function ImageCarousel({ images, sectionName }: { images: string[], sectionName: string }) {
@@ -43,10 +39,11 @@ function ImageCarousel({ images, sectionName }: { images: string[], sectionName:
   return (
     <div className="w-1/2 relative">
       <div className="aspect-[4/3] bg-gradient-to-br from-gray-800 to-gray-700 rounded-lg overflow-hidden relative">
-        <img 
+        <Image 
           src={images[currentIndex]} 
           alt={`${sectionName} ${currentIndex + 1}`} 
-          className="w-full h-full object-cover transition-opacity duration-300"
+          fill
+          className="object-cover transition-opacity duration-300"
         />
         
         {images.length > 1 && (
@@ -88,7 +85,6 @@ function ImageCarousel({ images, sectionName }: { images: string[], sectionName:
 
 export default function JinnyParkClient() {
   const router = useRouter();
-  const { user } = useUser();
   const [activeMenu, setActiveMenu] = useState("life-journey");
 
   // 섹션별 이미지 데이터
@@ -279,10 +275,10 @@ export default function JinnyParkClient() {
                             <p className="text-base mb-4"><strong className="text-[#D2CEC8]">삶을 지탱하는 아름다운 것들</strong></p>
                             <p className="text-base">🎯 인생의 철학</p>
                             <p className="text-base">· 가장 중요한 것: 소중한 사람들과 소중한 순간에 집중하는 것</p>
-                            <p className="text-base">· 좌우명: "내일이 없다고 생각하고, 매순간 모든 것에 최선을 다하자."</p>
+                            <p className="text-base">· 좌우명: &ldquo;내일이 없다고 생각하고, 매순간 모든 것에 최선을 다하자.&rdquo;</p>
                             <p className="text-base">삶의 한가운데에서 나를 지탱해 준 것들.</p>
                             <p className="text-base">몸을 움직이며, 마음을 다스리며, 세상과 나를 연결해 왔습니다.</p>
-                            <p className="text-base">"꾸준함은 진심, 실력은 가벼움! 재미는 나의 목표!"</p>
+                            <p className="text-base">&ldquo;꾸준함은 진심, 실력은 가벼움! 재미는 나의 목표!&rdquo;</p>
                           </div>
                         </div>
                       </div>
@@ -301,9 +297,9 @@ export default function JinnyParkClient() {
                           </div>
                           <div className="space-y-4 text-[#B5AFA5] leading-relaxed">
                             <p className="text-base"><strong className="text-[#D2CEC8]">📚 인생책</strong></p>
-                            <p className="text-base">《사라트라》(헤르만 헤세) - "당신이 사랑하는 것이 당신을 만들어 간다."</p>
-                            <p className="text-base">《지금 알고 있는 것을 그때도 알았더라면》류시화 - "내가 가장 두려워했던 일이 결국 나를 가장 성장시켰다."</p>
-                            <p className="text-base">《아름다운 것들》(이해인 수녀) - "사람이 사람에게 꽃이 될 수 있다면, 이 세상은 얼마나 아름다울까."</p>
+                            <p className="text-base">《사라트라》(헤르만 헤세) - &ldquo;당신이 사랑하는 것이 당신을 만들어 간다.&rdquo;</p>
+                            <p className="text-base">《지금 알고 있는 것을 그때도 알았더라면》류시화 - &ldquo;내가 가장 두려워했던 일이 결국 나를 가장 성장시켰다.&rdquo;</p>
+                            <p className="text-base">《아름다운 것들》(이해인 수녀) - &ldquo;사람이 사람에게 꽃이 될 수 있다면, 이 세상은 얼마나 아름다울까.&rdquo;</p>
                             <p className="text-base"><strong className="text-[#D2CEC8]">🎬 인생영화</strong></p>
                             <p className="text-base">쉰들러 리스트, 라스베가스를 떠나며, 벤자민 버튼의 시간은 거꾸로 간다, 가위손, 쇼생크 탈출</p>
                           </div>
@@ -348,11 +344,11 @@ export default function JinnyParkClient() {
                           </div>
                           <div className="space-y-4 text-[#B5AFA5] leading-relaxed">
                             <p className="text-base"><strong className="text-[#D2CEC8]">🌈 삶의 이야기</strong></p>
-                            <p className="text-base">터닝포인트: 긍정심리학을 배우며, '행복'과 '나의 강점'이 삶의 방향이 되었어요.</p>
+                            <p className="text-base">터닝포인트: 긍정심리학을 배우며, &lsquo;행복&rsquo;과 &lsquo;나의 강점&rsquo;이 삶의 방향이 되었어요.</p>
                             <p className="text-base">영감을 주는 것들: 깊은 생각을 나누는 사람, 추천받은 좋은 책, 그리고 산책 중의 깨달음들.</p>
                             <p className="text-base">자연이란: 힐링이고, 위로이고, 격려이며 행복입니다.</p>
                             <p className="text-base">내 멘토들: 나를 진심으로 사랑해주는 사람들.</p>
-                            <p className="text-base">삶의 길 위에서: "내 삶의 길 위엔 늘 좋은 사람들이 나타나 밝고 따뜻한 빛이 비추는 듯해요."</p>
+                            <p className="text-base">삶의 길 위에서: &ldquo;내 삶의 길 위엔 늘 좋은 사람들이 나타나 밝고 따뜻한 빛이 비추는 듯해요.&rdquo;</p>
                           </div>
                         </div>
                       </div>
@@ -375,7 +371,7 @@ export default function JinnyParkClient() {
                             <p className="text-base"><strong className="text-[#D2CEC8]">무용하지만 소중한 것들</strong></p>
                             <p className="text-base">하늘, 바람, 별, 구름, 휘파람 소리, 웃음소리, 책 냄새, 아이의 미소,</p>
                             <p className="text-base">겨울나무의 앙상한 선, 정다운 친구들과의 말 없이 함께 하기</p>
-                            <p className="text-base">"진짜 나를 만난 순간은, 유용함이 아닌 '무용한 시간들' 속에서였습니다."</p>
+                            <p className="text-base">&ldquo;진짜 나를 만난 순간은, 유용함이 아닌 &lsquo;무용한 시간들&rsquo; 속에서였습니다.&rdquo;</p>
                             <div className="flex justify-between items-center mt-8">
                               <div className="flex items-center gap-3">
                                 <div className="flex items-center gap-2 px-4 py-2 border border-[#807769] rounded-full">

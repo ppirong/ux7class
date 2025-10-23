@@ -38,7 +38,6 @@ import {
   MoreHorizontal,
   ThumbsUp,
   Verified,
-  Crown,
   Zap,
   Target,
   CheckCircle2,

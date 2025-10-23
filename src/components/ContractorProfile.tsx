@@ -33,7 +33,6 @@ import {
   ChevronRight,
   Image as ImageIcon,
   Verified,
-  Crown,
   Zap,
   Target,
   CheckCircle2,
