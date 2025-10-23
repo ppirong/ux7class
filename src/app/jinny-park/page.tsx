@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import JinnyParkClient from "./page.client";
 
 export const metadata: Metadata = {
-  title: "Jinny Park",
-  description: "Jinny Park personal page",
+  title: "Jinny Park - 개발자의 삶과 이야기",
+  description: "Jinny Park의 개발자로서의 여정과 삶의 이야기를 공유하는 개인 페이지입니다.",
 };
 
 export default async function JinnyParkPage() {
