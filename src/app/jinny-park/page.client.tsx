@@ -64,13 +64,13 @@ export default function JinnyParkClient() {
   }
 
   const renderHomeSection = () => (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800 flex items-center">
       <div className="container mx-auto px-4 py-16">
         <div className="text-center">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-            안녕하세요,<br className="sm:hidden" /> <span className="text-indigo-600">Jinny Park</span>입니다
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
+            안녕하세요,<br className="sm:hidden" /> <span className="text-indigo-600 dark:text-indigo-400">Jinny Park</span>입니다
           </h1>
-          <p className="text-lg sm:text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
             숫자로 표현할 수 없는 삶의 깊이, 호기심으로 채워가는 배움의 여정, 그리고 일상의 작은 행복들.<br />
             일과 삶의 아름다운 균형 속에서 끊임없이 성장하는 한 사람의 진솔한 이야기를 들려드립니다.
           </p>
@@ -100,13 +100,13 @@ export default function JinnyParkClient() {
   const renderCareerSection = () => (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-3xl font-bold text-gray-900 mb-8">경력 발자취</h2>
+        <h2 className="text-3xl font-bold text-foreground mb-8">경력 발자취</h2>
         <Card>
           <CardHeader>
             <CardTitle>개발 경력</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-600 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               현재 개발 중인 페이지입니다. 곧 업데이트될 예정입니다.
             </p>
           </CardContent>
@@ -120,7 +120,7 @@ export default function JinnyParkClient() {
       return (
         <div className="container mx-auto px-4 py-8">
           <div className="text-center">
-            <p className="text-gray-600">콘텐츠를 불러오는 중...</p>
+            <p className="text-muted-foreground">콘텐츠를 불러오는 중...</p>
           </div>
         </div>
       )
@@ -129,7 +129,7 @@ export default function JinnyParkClient() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">삶의 발자취</h2>
+          <h2 className="text-3xl font-bold text-foreground mb-8 text-center">삶의 발자취</h2>
           <div className="space-y-12">
             {sections.map((section, index) => {
               const images = sectionImages[section.id as keyof typeof sectionImages] || []
@@ -140,12 +140,12 @@ export default function JinnyParkClient() {
                   <div className={`${index % 2 === 1 ? 'lg:order-2' : ''} order-1`}>
                     <Card className="h-full shadow-lg hover:shadow-xl transition-shadow duration-300">
                       <CardHeader className="pb-4">
-                        <CardTitle className="text-xl lg:text-2xl text-indigo-600 font-bold">
+                        <CardTitle className="text-xl lg:text-2xl text-indigo-600 dark:text-indigo-400 font-bold">
                           {section.title}
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="pt-0 max-h-96 lg:max-h-none overflow-y-auto custom-scrollbar">
-                        <div className="text-gray-700 leading-relaxed text-sm lg:text-base whitespace-pre-line pr-2">
+                        <div className="text-foreground leading-relaxed text-sm lg:text-base whitespace-pre-line pr-2">
                           {section.content}
                         </div>
                       </CardContent>
@@ -168,13 +168,13 @@ export default function JinnyParkClient() {
   const renderFutureSection = () => (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-3xl font-bold text-gray-900 mb-8">나아갈 길</h2>
+        <h2 className="text-3xl font-bold text-foreground mb-8">나아갈 길</h2>
         <Card>
           <CardHeader>
             <CardTitle>미래의 계획</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-600 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               현재 개발 중인 페이지입니다. 곧 업데이트될 예정입니다.
             </p>
           </CardContent>
@@ -199,7 +199,7 @@ export default function JinnyParkClient() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       {currentSection !== 'home' && (
         <JinnyParkNavigation 
           currentSection={currentSection}

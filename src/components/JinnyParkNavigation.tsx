@@ -25,12 +25,12 @@ export default function JinnyParkNavigation({ currentSection = 'home', onSection
   }
 
   return (
-    <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
+    <nav className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* 로고/타이틀 */}
           <div className="flex-shrink-0">
-            <h1 className="text-xl font-bold text-gray-900">Jinny Park</h1>
+            <h1 className="text-xl font-bold text-foreground">Jinny Park</h1>
           </div>
 
           {/* 데스크톱 메뉴 */}
@@ -65,7 +65,7 @@ export default function JinnyParkNavigation({ currentSection = 'home', onSection
         {/* 모바일 메뉴 */}
         {isMenuOpen && (
           <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-background border-t border-border">
               {menuItems.map((item) => (
                 <Button
                   key={item.id}

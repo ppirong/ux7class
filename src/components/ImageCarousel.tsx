@@ -19,8 +19,8 @@ export default function ImageCarousel({ images, title }: ImageCarouselProps) {
 
   if (!images || images.length === 0) {
     return (
-      <div className="w-full h-48 sm:h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500 text-sm">이미지가 없습니다</p>
+      <div className="w-full h-48 sm:h-64 bg-muted rounded-lg flex items-center justify-center">
+        <p className="text-muted-foreground text-sm">이미지가 없습니다</p>
       </div>
     )
   }
@@ -29,8 +29,8 @@ export default function ImageCarousel({ images, title }: ImageCarouselProps) {
 
   if (validImages.length === 0) {
     return (
-      <div className="w-full h-48 sm:h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500 text-sm">이미지를 불러올 수 없습니다</p>
+      <div className="w-full h-48 sm:h-64 bg-muted rounded-lg flex items-center justify-center">
+        <p className="text-muted-foreground text-sm">이미지를 불러올 수 없습니다</p>
       </div>
     )
   }
@@ -70,7 +70,7 @@ export default function ImageCarousel({ images, title }: ImageCarouselProps) {
           {validImages.map((_, index) => (
             <div
               key={index}
-              className="w-2 h-2 rounded-full bg-gray-300"
+              className="w-2 h-2 rounded-full bg-muted-foreground/30"
             />
           ))}
         </div>
