@@ -185,7 +185,7 @@ export default function JinnyParkClient() {
 
   const renderCurrentSection = () => {
     switch (currentSection) {
-      case 'home':
+      case 'main':
         return renderHomeSection()
       case 'career':
         return renderCareerSection()
@@ -194,13 +194,13 @@ export default function JinnyParkClient() {
       case 'future':
         return renderFutureSection()
       default:
-        return renderHomeSection()
+        return renderLifeSection()
     }
   }
 
   return (
     <div className="min-h-screen bg-background">
-      {currentSection !== 'home' && (
+      {currentSection !== 'main' && (
         <JinnyParkNavigation 
           currentSection={currentSection}
           onSectionChange={setCurrentSection}

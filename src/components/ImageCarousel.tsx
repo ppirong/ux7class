@@ -42,13 +42,13 @@ export default function ImageCarousel({ images, title }: ImageCarouselProps) {
           {validImages.map((src, index) => (
             <CarouselItem key={index}>
               <Card>
-                <CardContent className="flex aspect-video items-center justify-center p-1 sm:p-2">
+                <CardContent className="flex items-center justify-center p-1 sm:p-2" style={{ aspectRatio: '16 / 10.8' }}>
                   <div className="relative w-full h-full">
                     <Image
                       src={src}
                       alt={`${title} 이미지 ${index + 1}`}
                       fill
-                      className="object-cover rounded-md"
+                      className="object-contain rounded-md"
                       onError={() => handleImageError(src)}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />

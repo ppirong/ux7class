@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Menu, X } from 'lucide-react'
 
@@ -9,18 +10,25 @@ interface JinnyParkNavigationProps {
   onSectionChange: (section: string) => void
 }
 
-export default function JinnyParkNavigation({ currentSection = 'home', onSectionChange }: JinnyParkNavigationProps) {
+export default function JinnyParkNavigation({ currentSection = 'main', onSectionChange }: JinnyParkNavigationProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const router = useRouter()
 
   const menuItems = [
-    { id: 'home', label: '홈' },
+    { id: 'main', label: '메인' },
     { id: 'career', label: '경력 발자취' },
     { id: 'life', label: '삶의 발자취' },
     { id: 'future', label: '나아갈 길' }
   ]
 
   const handleSectionClick = (sectionId: string) => {
-    onSectionChange(sectionId)
+    if (sectionId === 'main') {
+      router.push('/jinny-park/main')
+    } else if (sectionId === 'life') {
+      router.push('/jinny-park/life')
+    } else {
+      onSectionChange(sectionId)
+    }
     setIsMenuOpen(false)
   }
 
