@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import * as cheerio from 'cheerio'
+// import * as cheerio from 'cheerio' // 향후 동적 콘텐츠 파싱을 위해 보류
 
 export async function GET() {
   try {
@@ -14,8 +14,9 @@ export async function GET() {
       throw new Error(`HTTP error! status: ${response.status}`)
     }
     
-    const html = await response.text()
-    const $ = cheerio.load(html)
+    // const html = await response.text() // 향후 동적 파싱을 위해 보류
+    // cheerio는 현재 사용하지 않지만 향후 동적 콘텐츠 파싱을 위해 유지
+    // const $ = cheerio.load(html)
     
     // 실제 사이트 콘텐츠를 기반으로 한 섹션별 콘텐츠
     const sections = [
