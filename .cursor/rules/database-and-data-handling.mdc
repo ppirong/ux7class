@@ -1,142 +1,121 @@
 ---
-alwaysApply: true
+alwaysApply: false
+description: MetaTrans 프로젝트의 Database·Data Handling 절대 규칙 및 구현 패턴
 ---
 
-# Database and Data Handling Guidelines
+# 📌 Database & Data Handling Rules
 
-## 🔐 핵심 원칙 (Core Principles)
+## 🚨 CRITICAL RULES (절대 규칙)
 
-### 1. 데이터베이스 상호작용 (Database Interactions)
-**모든 데이터베이스 상호작용은 반드시 db/queries 디렉토리의 헬퍼 함수를 통해 수행해야 합니다.**
+### 1. Database Access
+**모든 데이터베이스 접근은 반드시 `db/queries` 디렉토리의 헬퍼 함수만 사용한다.**
 
-- ✅ **db/queries helper functions**: 모든 데이터 접근은 db/queries 디렉토리의 함수만 사용
-- ✅ **Drizzle ORM**: [drizzle/schema.ts](mdc:drizzle/schema.ts)의 스키마 사용 필수
-- ✅ **Type-safe queries**: Drizzle의 타입 안전 쿼리만 사용
-- ❌ **NO direct db imports**: 컴포넌트나 액션에서 db 직접 import 금지
-- ❌ **NO inline queries**: 컴포넌트나 액션에서 직접 쿼리 작성 금지
-- ❌ **NO raw SQL**: 직접적인 SQL 쿼리 작성 금지
-- ❌ **NO other ORMs**: Prisma, TypeORM 등 다른 ORM 사용 금지
+**MUST**
+- Drizzle ORM 스키마(`db/schema.ts`) 사용
+- Type-safe Drizzle query만 사용
+- 데이터 접근 함수는 반드시 `db/queries/*.ts`에 정의
 
-### 2. 인증 및 데이터 보안 (Authentication & Data Security)
-**모든 인증은 Clerk에서 처리하며, 사용자는 오직 자신의 데이터에만 접근할 수 있어야 합니다.**
+**MUST NOT**
+- 컴포넌트/서버액션에서 `db` 직접 import 금지
+- 인라인 Drizzle 쿼리 금지
+- Raw SQL 금지
+- Prisma/TypeORM 등 타 ORM 사용 금지
 
-- ✅ **User isolation**: 사용자별 데이터 격리 보장
-- ✅ **Clerk auth checks**: 모든 데이터 접근 시 Clerk 인증 확인
-- ✅ **Server-side validation**: 서버에서 사용자 권한 검증
-- ❌ **NO cross-user access**: 다른 사용자 데이터 접근 절대 금지
-- ❌ **NO client-side auth**: 클라이언트 측 인증 의존 금지
 
-### 3. 데이터 검색 (Data Retrieval)
-**모든 데이터 검색은 반드시 Server Components에서 db/queries 헬퍼 함수를 통해 수행해야 합니다.**
+---
 
-- ✅ **Server Components only**: React Server Components에서만 데이터 fetch
-- ✅ **db/queries functions**: 모든 데이터 조회는 db/queries 헬퍼 함수 사용
-- ✅ **Static rendering**: 가능한 한 정적 렌더링 활용
-- ❌ **NO direct db imports**: Server Components에서 db 직접 import 금지
-- ❌ **NO client-side fetching**: useEffect, useSWR 등 클라이언트 fetching 금지
-- ❌ **NO API routes for simple queries**: 단순 조회용 API 라우트 금지
+### 2. Authentication & Data Security
+**Clerk 인증 기반으로 사용자별 데이터 격리가 보장되어야 한다.**
 
-### 4. 데이터 변경 (Data Mutations)
-**모든 데이터 생성/수정/삭제는 반드시 Server Actions에서 db/queries 헬퍼 함수를 통해 수행해야 합니다.**
+**MUST**
+- 모든 DB 액세스 전에 Clerk 인증 체크
+- userId 기반 데이터 격리 필수  
+- 서버에서 권한 검증 수행
 
-- ✅ **Server Actions only**: 'use server' 지시어 사용한 서버 액션만
-- ✅ **db/queries functions**: 모든 데이터 변경은 db/queries 헬퍼 함수 사용
-- ✅ **Form submissions**: 폼 제출을 통한 데이터 변경
-- ❌ **NO direct db imports**: Server Actions에서 db 직접 import 금지
-- ❌ **NO API routes for mutations**: 데이터 변경용 API 라우트 금지
-- ❌ **NO client-side mutations**: 클라이언트에서 직접 데이터 변경 금지
+**MUST NOT**
+- 다른 사용자 데이터 조회/수정 금지
+- 클라이언트 단에서 인증 로직 의존 금지
 
-### 5. 데이터 검증 (Data Validation)
-**모든 데이터 검증은 반드시 Zod를 사용해야 합니다.**
 
-- ✅ **Zod validation**: 모든 입력 데이터 Zod로 검증
-- ✅ **TypeScript types**: Zod 스키마에서 TypeScript 타입 추론
-- ✅ **Server-side validation**: 서버 액션에서 데이터 검증
-- ❌ **NO FormData types**: FormData를 직접 타입으로 사용 금지
-- ❌ **NO manual validation**: 수동 검증 로직 작성 금지
+---
 
-## 🏗️ 구현 패턴 (Implementation Patterns)
+### 3. Data Retrieval
+**모든 데이터 조회는 서버 컴포넌트(Server Components)에서만 수행한다.**
 
-### 1. db/queries 헬퍼 함수 사용 패턴
-```typescript
-// ✅ 올바른 방법 - db/queries 헬퍼 함수 사용
+**MUST**
+- 모든 fetch는 Server Components 내부
+- 반드시 `db/queries` 헬퍼 함수 사용
+
+**MUST NOT**
+- Server Components에서 db 직접 import 금지
+- 클라이언트 fetching(useEffect, useSWR 등) 금지
+- 단순 조회용 API Route 생성 금지
+
+
+---
+
+### 4. Data Mutations
+**모든 데이터 생성/수정/삭제는 Server Actions만 허용한다.**
+
+**MUST**
+- `'use server'` Server Action에서만 수행
+- `db/queries` 헬퍼 함수 사용
+- Form submission 기반 처리 권장
+
+**MUST NOT**
+- 클라이언트에서 mutate 금지
+- 데이터 변경용 API Route 금지
+- Server Actions에서 db 직접 import 금지
+
+
+---
+
+### 5. Data Validation
+**모든 입력 데이터는 반드시 Zod로 검증해야 한다.**
+
+**MUST**
+- Zod 스키마 생성 후 parse()로 검증
+- Zod → TypeScript 타입 infer 사용
+
+**MUST NOT**
+- FormData를 타입처럼 사용 금지
+- 커스텀 수동 검증 금지
+
+
+---
+
+# 🧱 Implementation Patterns (구현 패턴)
+
+## ✅ db/queries 헬퍼 패턴 (표준)
+```ts
 // db/queries/portfolios.ts
 import { db } from '@/db'
 import { portfolios } from '@/db/schema'
 import { eq, and } from 'drizzle-orm'
 
 export async function getPortfoliosByUserId(userId: string) {
-  return await db
-    .select()
-    .from(portfolios)
+  return await db.select().from(portfolios)
     .where(eq(portfolios.userId, userId))
 }
 
 export async function getPortfolioById(id: string, userId: string) {
-  const result = await db
-    .select()
-    .from(portfolios)
+  const rows = await db.select().from(portfolios)
     .where(and(
       eq(portfolios.id, id),
       eq(portfolios.userId, userId)
     ))
     .limit(1)
-  
-  return result[0] || null
+  return rows[0] ?? null
 }
+❌ 금지 예시
 
-// Server Component에서 사용
-import { getPortfoliosByUserId } from '@/db/queries/portfolios'
-import { auth } from '@clerk/nextjs'
-
-async function getMyPortfolios() {
-  const { userId } = auth()
-  if (!userId) throw new Error('Unauthorized')
-  
-  return await getPortfoliosByUserId(userId)
-}
-
-// ❌ 잘못된 방법 - 직접 db import 및 쿼리 작성
+ts
+코드 복사
 import { db } from '@/db'
-import { portfolios } from '@/db/schema'
-import { eq } from 'drizzle-orm'
-
-async function getMyPortfolios() {
-  const { userId } = auth()
-  if (!userId) throw new Error('Unauthorized')
-  
-  return await db
-    .select()
-    .from(portfolios)
-    .where(eq(portfolios.userId, userId))
-}
-```
-
-### 2. Server Actions with db/queries 패턴
-```typescript
-// ✅ 올바른 방법 - db/queries 헬퍼 함수 사용
-// db/queries/portfolios.ts
-import { db } from '@/db'
-import { portfolios } from '@/db/schema'
-
-export async function createPortfolio(data: {
-  title: string
-  description: string
-  category: string
-  userId: string
-}) {
-  const [portfolio] = await db
-    .insert(portfolios)
-    .values({
-      ...data,
-      createdAt: new Date()
-    })
-    .returning()
-  
-  return portfolio
-}
-
-// Server Action
+db.select() ... // 규칙 위반
+✅ Server Actions + Validation 패턴
+ts
+코드 복사
 'use server'
 
 import { z } from 'zod'
@@ -145,365 +124,109 @@ import { redirect } from 'next/navigation'
 import { createPortfolio } from '@/db/queries/portfolios'
 
 const CreatePortfolioSchema = z.object({
-  title: z.string().min(1, '제목은 필수입니다'),
-  description: z.string().min(10, '설명은 최소 10자 이상이어야 합니다'),
-  category: z.enum(['renovation', 'construction', 'interior'])
+  title: z.string().min(1),
+  description: z.string().min(10),
+  category: z.enum(['renovation','construction','interior'])
 })
 
-type CreatePortfolioInput = z.infer<typeof CreatePortfolioSchema>
-
-export async function createPortfolioAction(data: CreatePortfolioInput) {
-  // 1. 인증 확인
+export async function createPortfolioAction(data: unknown) {
   const { userId } = auth()
-  if (!userId) throw new Error('로그인이 필요합니다')
-  
-  // 2. 데이터 검증
-  const validatedData = CreatePortfolioSchema.parse(data)
-  
-  // 3. 데이터베이스 작업 (헬퍼 함수 사용)
-  const portfolio = await createPortfolio({
-    ...validatedData,
-    userId
-  })
-  
-  // 4. 리다이렉트
+  if (!userId) throw new Error('Unauthorized')
+
+  const input = CreatePortfolioSchema.parse(data)
+  const portfolio = await createPortfolio({ ...input, userId })
   redirect(`/portfolio/${portfolio.id}`)
 }
+❌ 금지 예시
 
-// ❌ 잘못된 방법 - 직접 db import 및 쿼리 작성
-'use server'
-
-import { db } from '@/db'
-import { portfolios } from '@/db/schema'
-
-export async function createPortfolio(data: CreatePortfolioInput) {
-  const [portfolio] = await db
-    .insert(portfolios)
-    .values({
-      ...data,
-      userId,
-      createdAt: new Date()
-    })
-    .returning()
-}
-```
-
-### 3. 데이터 보안 패턴 with db/queries
-```typescript
-// ✅ 올바른 방법 - db/queries에서 사용자별 데이터 격리
-// db/queries/portfolios.ts
-export async function getPortfolioById(id: string, userId: string) {
-  const result = await db
-    .select()
-    .from(portfolios)
-    .where(and(
-      eq(portfolios.id, id),
-      eq(portfolios.userId, userId) // 사용자 소유 확인
-    ))
-    .limit(1)
-  
-  return result[0] || null
-}
-
-// Server Component에서 사용
-import { getPortfolioById } from '@/db/queries/portfolios'
-import { auth } from '@clerk/nextjs'
-
-async function getPortfolio(id: string) {
-  const { userId } = auth()
-  if (!userId) throw new Error('Unauthorized')
-  
-  const portfolio = await getPortfolioById(id, userId)
-  if (!portfolio) {
-    throw new Error('포트폴리오를 찾을 수 없습니다')
-  }
-  
-  return portfolio
-}
-
-// ❌ 잘못된 방법 - 직접 db import 및 사용자 확인 없이 데이터 접근
-import { db } from '@/db'
-import { portfolios } from '@/db/schema'
-import { eq } from 'drizzle-orm'
-
-async function getPortfolio(id: string) {
-  return await db
-    .select()
-    .from(portfolios)
-    .where(eq(portfolios.id, id))
-    .limit(1)
-}
-```
-
-### 4. Zod 스키마 정의 패턴
-```typescript
-// ✅ 올바른 방법
-import { z } from 'zod'
-
-// 재사용 가능한 스키마 정의
-export const ContractorProfileSchema = z.object({
-  companyName: z.string().min(1, '회사명은 필수입니다'),
-  businessNumber: z.string().regex(/^\d{3}-\d{2}-\d{5}$/, '올바른 사업자등록번호 형식이 아닙니다'),
-  phoneNumber: z.string().regex(/^010-\d{4}-\d{4}$/, '올바른 전화번호 형식이 아닙니다'),
-  address: z.string().min(5, '주소는 최소 5자 이상이어야 합니다'),
-  categories: z.array(z.enum(['renovation', 'construction', 'interior'])).min(1),
-  description: z.string().min(20, '소개는 최소 20자 이상이어야 합니다')
-})
-
-export type ContractorProfile = z.infer<typeof ContractorProfileSchema>
-
-// Server Action에서 사용
-export async function updateContractorProfile(data: ContractorProfile) {
-  const { userId } = auth()
-  if (!userId) throw new Error('Unauthorized')
-  
-  const validatedData = ContractorProfileSchema.parse(data)
-  // ... 데이터베이스 업데이트
-}
-
-// ❌ 잘못된 방법
-export async function updateContractorProfile(formData: FormData) {
-  // FormData를 직접 사용하거나 수동 검증
-}
-```
-
-### 5. Server Component with db/queries 패턴
-```typescript
-// ✅ 올바른 방법 - db/queries 헬퍼 함수 사용
+ts
+코드 복사
+const data = formData.get("title") // 수동 검증 금지
+db.insert(...) // 직접 DB 접근 금지
+✅ Server Component + db/queries
+ts
+코드 복사
 import { auth } from '@clerk/nextjs'
 import { getPortfoliosByUserId } from '@/db/queries/portfolios'
-
-// Server Component
-export default async function PortfolioListPage() {
-  const { userId } = auth()
-  
-  if (!userId) {
-    return <div>로그인이 필요합니다</div>
-  }
-  
-  // db/queries 헬퍼 함수로 데이터 로드
-  const userPortfolios = await getPortfoliosByUserId(userId)
-  
-  return (
-    <div>
-      {userPortfolios.map(portfolio => (
-        <PortfolioCard key={portfolio.id} portfolio={portfolio} />
-      ))}
-    </div>
-  )
-}
-
-// ❌ 잘못된 방법 1 - 직접 db import
-import { auth } from '@clerk/nextjs'
-import { db } from '@/db'
-import { portfolios } from '@/db/schema'
-import { eq } from 'drizzle-orm'
 
 export default async function PortfolioListPage() {
   const { userId } = auth()
   if (!userId) return <div>로그인이 필요합니다</div>
-  
-  // 직접 db 쿼리 작성 금지
-  const userPortfolios = await db
-    .select()
-    .from(portfolios)
-    .where(eq(portfolios.userId, userId))
-  
-  return <div>...</div>
-}
 
-// ❌ 잘못된 방법 2 - 클라이언트 fetching
+  const portfolios = await getPortfoliosByUserId(userId)
+  return <PortfolioList portfolios={portfolios} />
+}
+❌ 금지 예시 (Client fetching)
+
+ts
+코드 복사
 'use client'
-import { useEffect, useState } from 'react'
-
-export default function PortfolioListPage() {
-  const [portfolios, setPortfolios] = useState([])
-  
-  useEffect(() => {
-    // 클라이언트에서 데이터 fetch 금지
-    fetch('/api/portfolios')
-      .then(res => res.json())
-      .then(setPortfolios)
-  }, [])
-  
-  // ...
-}
-```
-
-### 6. db/queries 디렉토리 구조 및 파일 작성 패턴
-```typescript
-// ✅ 올바른 방법 - db/queries/users.ts 예시
-import { db } from '@/db'
-import { users } from '@/db/schema'
-import { eq } from 'drizzle-orm'
-
-export async function getUserById(userId: string) {
-  const result = await db
-    .select()
-    .from(users)
-    .where(eq(users.id, userId))
-    .limit(1)
-  
-  return result[0] || null
-}
-
-export async function createUser(userData: {
-  id: string
-  email: string
-  name: string
-}) {
-  const [user] = await db
-    .insert(users)
-    .values(userData)
-    .returning()
-  
-  return user
-}
-
-export async function updateUser(userId: string, data: {
-  name?: string
-  email?: string
-}) {
-  const [user] = await db
-    .update(users)
-    .set({
-      ...data,
-      updatedAt: new Date()
-    })
-    .where(eq(users.id, userId))
-    .returning()
-  
-  return user
-}
-
-// ✅ 올바른 방법 - db/queries/portfolios.ts 예시
-import { db } from '@/db'
-import { portfolios } from '@/db/schema'
-import { eq, and, desc } from 'drizzle-orm'
-
-export async function getPortfoliosByUserId(userId: string) {
-  return await db
-    .select()
-    .from(portfolios)
-    .where(eq(portfolios.userId, userId))
-    .orderBy(desc(portfolios.createdAt))
-}
-
-export async function getPortfolioById(id: string, userId: string) {
-  const result = await db
-    .select()
-    .from(portfolios)
-    .where(and(
-      eq(portfolios.id, id),
-      eq(portfolios.userId, userId)
-    ))
-    .limit(1)
-  
-  return result[0] || null
-}
-
-export async function createPortfolio(data: {
-  title: string
-  description: string
-  category: string
-  userId: string
-}) {
-  const [portfolio] = await db
-    .insert(portfolios)
-    .values({
-      ...data,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    })
-    .returning()
-  
-  return portfolio
-}
-
-export async function updatePortfolio(
-  portfolioId: string, 
-  userId: string, 
-  data: {
-    title?: string
-    description?: string
-    category?: string
-  }
-) {
-  const [portfolio] = await db
-    .update(portfolios)
-    .set({
-      ...data,
-      updatedAt: new Date()
-    })
-    .where(and(
-      eq(portfolios.id, portfolioId),
-      eq(portfolios.userId, userId)
-    ))
-    .returning()
-  
-  return portfolio
-}
-
-export async function deletePortfolio(portfolioId: string, userId: string) {
-  await db
-    .delete(portfolios)
-    .where(and(
-      eq(portfolios.id, portfolioId),
-      eq(portfolios.userId, userId)
-    ))
-}
-```
-
-## 📋 필수 체크리스트 (Required Checklist)
-
-### 모든 데이터 작업 시 확인사항:
-- [ ] **db/queries 헬퍼 함수 사용**: 모든 데이터 접근은 db/queries를 통해서만
-- [ ] **직접 db import 금지**: 컴포넌트나 액션에서 db 직접 import 없음
-- [ ] Drizzle ORM 사용 확인 (db/queries 내에서만)
-- [ ] Clerk 인증 확인 로직 포함
-- [ ] 사용자별 데이터 격리 보장
-- [ ] Server Components에서 데이터 조회
-- [ ] Server Actions로 데이터 변경
-- [ ] Zod로 데이터 검증
-- [ ] TypeScript 타입 안전성 확보
-- [ ] FormData 직접 사용 금지
-
-### 보안 체크리스트:
-- [ ] 모든 db/queries 함수에 userId 조건 포함
-- [ ] 서버에서 권한 검증
-- [ ] 민감한 데이터 클라이언트 노출 방지
-- [ ] 적절한 에러 처리
-
-### db/queries 구조 체크리스트:
-- [ ] **개별 테이블별 파일**: 각 테이블마다 별도 queries 파일 생성
-- [ ] **명확한 함수명**: 용도가 명확한 함수명 사용 (예: getUserById, createPortfolio)
-- [ ] **타입 안전성**: 모든 함수의 매개변수와 반환값 타입 정의
-- [ ] **에러 핸들링**: 적절한 에러 처리 및 null 반환
-
-## 🚫 절대 금지사항 (Absolute Prohibitions)
-
-1. **컴포넌트나 액션에서 직접 db import** - 모든 데이터 접근은 db/queries를 통해서만
-2. **인라인 쿼리 작성** - 컴포넌트나 액션에서 직접 Drizzle 쿼리 작성 금지
-3. **직접 SQL 쿼리 작성**
-4. **다른 사용자 데이터 접근**
-5. **클라이언트 측 데이터 fetching**
-6. **API routes를 통한 단순 CRUD**
-7. **FormData 직접 타입 사용**
-8. **Zod 없는 데이터 검증**
-9. **인증 확인 없는 데이터 접근**
-
-## 📁 db/queries 디렉토리 구조 예시 (Directory Structure Example)
-
-```
+useEffect(() => { fetch('/api/portfolios') }) // 금지
+📁 db/queries Structure Rules
+markdown
+코드 복사
 db/
-├── queries/
-│   ├── users.ts          # 사용자 관련 쿼리
-│   ├── portfolios.ts     # 포트폴리오 관련 쿼리
-│   ├── contractors.ts    # 시공업체 관련 쿼리
-│   ├── projects.ts       # 프로젝트 관련 쿼리
-│   └── reviews.ts        # 리뷰 관련 쿼리
-├── schema.ts             # Drizzle 스키마 정의
-└── index.ts              # DB 연결 설정
-```
+└── queries/
+    ├── users.ts
+    ├── portfolios.ts
+    ├── contractors.ts
+    ├── projects.ts
+    └── reviews.ts
+규칙
 
-**이 규칙들을 위반하는 어떤 데이터 처리 코드도 허용되지 않습니다.**
+파일은 “테이블 단위”로 분리
+
+함수명은 용도 명확히: getUserById, createPortfolio, updateProject
+
+모든 함수는 타입 안전 처리
+
+✔️ Required Checklist
+Database Rules
+ 컴포넌트/서버액션에서 direct db import 없음
+
+ 모든 DB 접근은 db/queries 경유
+
+ Drizzle ORM만 사용
+
+ Raw SQL 없음
+
+Authentication Rules
+ Clerk userId 확인 완료
+
+ userId 기반 데이터 격리
+
+Retrieval Rules
+ Server Components에서만 fetch 수행
+
+ 클라이언트 fetching 없음
+
+Mutation Rules
+ Server Actions 사용
+
+ Mutation API Route 없음
+
+Validation Rules
+ 모든 입력 데이터 Zod 검사 통과
+
+ FormData 직접 검증 없음
+
+🚫 Absolute Prohibitions (절대 금지)
+컴포넌트/액션에서 db 직접 import
+
+인라인 Drizzle 쿼리
+
+Raw SQL
+
+사용자 권한 체크 없는 데이터 접근
+
+클라이언트 fetch로 DB 조회
+
+API routes로 CRUD 구현
+
+Zod 없는 검증
+
+FormData 타입 사용
+
+타 사용자 데이터 접근
+
+이 규칙을 위반하는 모든 Database/Data Handling 코드는 자동으로 수정 대상이다.

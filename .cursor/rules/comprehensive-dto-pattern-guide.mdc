@@ -1,0 +1,164 @@
+---
+alwaysApply: false
+description: 종합적인 DTO 패턴 구현 및 활용 가이드
+---
+# 📦 DTO 패턴 규칙 (MetaTrans Project)
+
+## 🚨 CRITICAL RULES (절대 규칙)
+**DTO 매퍼 없이 데이터베이스 모델을 클라이언트로 직접 전달하는 모든 코드는 금지된다.**
+
+### MUST (필수)
+- 모든 데이터 전송은 DTO 매퍼(`dto-mappers.ts`, `admin-dto-mappers.ts`)를 통해 변환해야 함
+- 날짜(Date) 타입은 반드시 `string`으로 명시적으로 변환
+- 배열, 숫자, 중첩 객체는 **안전 변환 유틸리티** 사용 (`toSafeNumber`, `toSafeArray`, `toRecord`, `mapArraySafely`)
+- 관리자 페이지는 반드시 `admin-dto-mappers` 전용 DTO를 사용
+- API 응답은 반드시 통합 포맷(`createSuccessResponse`, `createErrorResponse`) 사용
+
+### MUST NOT (금지)
+- DB 타입을 클라이언트 컴포넌트로 직접 전달 금지  
+- 날짜 변환 생략 금지 (자동 변환 기대 금지)
+- unknown / null / undefined 데이터를 직접 전달 금지
+- snake_case → camelCase 변환 누락 금지
+- 관리자 데이터에 기본 DTO 매퍼 사용 금지
+
+---
+
+# 📚 DTO 구조 표준
+
+## 📁 디렉토리 구조
+src/lib/
+├── dto-mappers.ts # 기본 DTO 매퍼
+└── admin-dto-mappers.ts # 관리자 전용 DTO 매퍼
+
+arduino
+코드 복사
+
+## DTO 네이밍 규칙
+- 일반 DTO: `Client<Entity>`
+- 관리자 DTO: `Client<Entity>ManagementData`, `Client<Entity>SummaryStats`
+- 매퍼 함수: `map<Entity>ForClient()`
+
+예시:
+```ts
+export interface ClientTest { ... }
+export function mapTestForClient(dbTest: Test): ClientTest { ... }
+🔧 DTO 변환 규칙
+1. 날짜 변환 (필수)
+ts
+코드 복사
+createdAt: toISOStringOrNull(db.createdAt)
+updatedAt: toISOString(db.updatedAt)
+2. 숫자 변환
+ts
+코드 복사
+totalTests: toSafeNumber(db.totalTests)
+3. 배열 변환
+ts
+코드 복사
+specialties: toSafeArray(db.specialties)
+answers: mapArraySafely(db.answers, mapAnswerForClient)
+4. 중첩 객체
+ts
+코드 복사
+metadata: toRecord(db.metadata)
+5. snake_case → camelCase 변환
+ts
+코드 복사
+createdAt: toISOString(db.created_at)
+updatedAt: toISOString(db.updated_at)
+🛠️ 표준 유틸리티 목록 (반드시 사용)
+ts
+코드 복사
+function toISOStringOrNull(date: Date | string | null | undefined): string | null
+function toISOString(date: Date | string): string
+function toSafeNumber(value: unknown): number
+function toSafeArray<T>(value: T[] | null | undefined): T[]
+function toRecord(value: unknown): Record<string, unknown>
+function mapArraySafely<T, U>(array: T[] | null | undefined, mapFn: (item: T) => U): U[]
+function mapNestedObject<T>(obj: unknown, defaultValue: T): T
+🧱 DTO 매퍼 패턴 (표준 템플릿)
+일반 엔티티
+ts
+코드 복사
+export function map<Entity>ForClient(db: Entity): ClientEntity {
+  return {
+    ...db,
+    createdAt: toISOStringOrNull(db.createdAt),
+    updatedAt: toISOStringOrNull(db.updatedAt),
+  };
+}
+관리자 엔티티
+ts
+코드 복사
+export function map<Entity>ManagementForClient(db: MgmtEntity): ClientEntityManagementData {
+  return {
+    id: db.id,
+    createdAt: toISOString(db.createdAt),
+    totalTests: toSafeNumber(db.totalTests),
+    specialties: toSafeArray(db.specialties),
+  };
+}
+🧩 API 규칙
+금지 예시 (❌)
+ts
+코드 복사
+return NextResponse.json({
+  professionals // DB 타입 직접 전달
+})
+올바른 예시 (✅)
+ts
+코드 복사
+const professionals = mapProfessionalsManagementForClient(dbProfessionals)
+return NextResponse.json(createSuccessResponse({ professionals }))
+🧭 서버 컴포넌트 규칙
+금지 (❌)
+tsx
+코드 복사
+<ProfessionalsManagementClient initialProfessionals={dbProfessionals} />
+올바른 사용 (✅)
+tsx
+코드 복사
+<ProfessionalsManagementClient initialProfessionals={mapProfessionalsManagementForClient(db)} />
+🖥️ 클라이언트 컴포넌트 규칙
+타입 선언은 반드시 DTO 타입만 사용
+ts
+코드 복사
+const [professionals, setProfessionals] = useState<ClientProfessionalManagementData[]>([])
+✔️ DTO 체크리스트 (필수 점검)
+타입 & 구조
+ Client DTO 인터페이스가 존재하는가?
+
+ 명시적 타입 변환(날짜/숫자/배열/객체)을 수행했는가?
+
+ snake_case → camelCase 변환했는가?
+
+매퍼 & 유틸리티
+ DTO 매퍼 함수를 사용했는가?
+
+ 안전 변환 유틸리티 사용했는가?
+
+ 배열은 mapArraySafely로 변환했는가?
+
+API & 컴포넌트
+ API 응답이 createSuccessResponse/ createErrorResponse인가?
+
+ 클라이언트 컴포넌트는 DB 타입이 아닌 DTO 타입을 사용하고 있는가?
+
+🚀 의도 및 효과
+타입 안전성 극대화
+
+빌드 오류 근본 제거
+
+관리자/일반 페이지 전체 일관성 확보
+
+유지보수성·확장성 상승
+
+📌 결론 (핵심 요약)
+반드시 지켜야 하는 3가지
+DTO 매퍼 없이 데이터를 클라이언트로 절대 전달하지 말 것
+
+모든 날짜/숫자/배열/중첩 객체는 안전 변환 함수로 처리할 것
+
+관리자 페이지는 반드시 전용 DTO를 사용할 것
+
+이 규칙을 위반하는 모든 DTO 관련 코드는 자동으로 수정 대상이 된다.

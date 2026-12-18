@@ -1,0 +1,164 @@
+---
+always_apply: false
+description: TypeScript 타입 안전성을 위한 필수 규칙
+---
+# 🎯 목적
+
+MetaTrans 프로젝트에서 타입 안전성 확보와 빌드 오류 예방을 위한 핵심 규칙을 간결하게 정리합니다.
+
+---
+
+# 🚫 금지 사항
+
+## 1. any 사용 금지
+```typescript
+// ❌ 암시적 any
+let items = []
+let data: any = fetch()
+
+// ✅ unknown 또는 명시 타입 사용
+let items: { id: number; name: string }[] = []
+let data: unknown = fetch()
+```
+
+## 2. 타입 단언(as) 남용 금지
+```typescript
+// ❌
+values(data as any)
+
+// ✅ 명시적 필드 매핑
+values({
+  id: data.id,
+  name: data.name,
+})
+```
+
+## 3. 암시적 타입 추론 금지
+```typescript
+// ❌
+let result = {}
+
+// ✅
+let result: Record<string, unknown> = {}
+```
+
+---
+
+# ✅ 필수 규칙
+
+## 1. 중앙 타입 시스템 사용
+
+모든 DB 관련 타입은 `src/types/database.ts`에서 import.
+
+```typescript
+import type { Test, Professional } from "@/types/database"
+```
+
+필요 시 확장:
+
+```typescript
+interface ClientTest extends Omit<Test, "createdAt"> {
+  createdAt: string
+}
+```
+
+## 2. DTO 매퍼 필수 적용
+```typescript
+const dbTest = await getTestById(id)
+return <TestPage test={mapTestForClient(dbTest)} />
+```
+
+## 3. DB 필드명 규칙 준수
+
+- DB → snake_case
+- Client → camelCase (필요 시 변환)
+
+```typescript
+// DB
+interface Professional { created_at: string }
+
+// Client
+interface ClientProfessional { createdAt: string }
+```
+
+## 4. 명시적 데이터 변환
+```typescript
+// 날짜 변환
+birthDate: data.birthDate instanceof Date
+  ? data.birthDate.toISOString().split("T")[0]
+  : data.birthDate
+```
+
+## 5. null/undefined 안전성
+```typescript
+const percentage = maxScore
+  ? (total / maxScore) * 100
+  : 0
+```
+
+---
+
+# 🔄 데이터베이스 쿼리 규칙
+
+## 1. 자동 타임스탬프 사용
+```typescript
+// ❌ createdAt 수동 설정
+.values({ createdAt: new Date() })
+
+// ✅
+.values(data)
+```
+
+## 2. 명시적 필드 매핑
+```typescript
+.values({
+  name: data.name,
+  birthDate: toDateString(data.birthDate),
+})
+```
+
+## 3. 문자열/숫자 변환 명시
+```typescript
+const examCount = Number(taker.examCount || 0)
+```
+
+---
+
+# 🧪 코드 리뷰 체크리스트
+
+- [ ] any 사용 여부
+- [ ] 불필요한 as 제거
+- [ ] 모든 변수/매개변수에 타입 선언
+- [ ] 중앙 타입 시스템 사용
+- [ ] DTO로 DB→Client 변환 처리
+- [ ] null/undefined 안전 처리
+- [ ] DB 필드명 규칙 준수
+
+---
+
+# 🛠️ 유틸리티 (필수 최소 버전)
+
+```typescript
+export const toISOString = (d: Date | string) =>
+  typeof d === "string" ? d : d.toISOString()
+
+export const toRecord = (v: unknown): Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v) ? v : {}
+
+export const isString = (v: unknown): v is string =>
+  typeof v === "string"
+
+export const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v)
+```
+
+---
+
+# 📝 결론
+
+1. **any 금지**
+2. **DTO 매퍼·중앙 타입 시스템 필수**
+3. **DB 필드명/타입 변환 명확히**
+4. **명시적 타입 지정**
+
+이 네 가지 원칙만 지켜도 대부분의 TS/빌드 오류를 방지할 수 있습니다.

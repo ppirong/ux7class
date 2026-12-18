@@ -1,0 +1,192 @@
+---
+alwaysApply: false
+description: Next.js 15.5.5 빌드 오류 해결 및 예방 규칙
+---
+🎯 목적
+
+Next.js 15.5.5 업그레이드 이후 발생할 수 있는 빌드 오류를 사전에 예방하고, 발생 시 즉시 해결할 수 있도록 정리된 룰셋입니다.
+(130건 이상 오류 해결 경험 기반)
+
+1. Next.js 15.5.5 호환성 규칙
+1.1 Next.js API는 모두 await 필요
+auth()
+// ❌
+const { userId } = auth()
+// ✅
+const { userId } = await auth()
+
+headers()
+// ❌
+const headerPayload = headers()
+// ✅
+const headerPayload = await headers()
+
+params 타입 변경: 반드시 Promise
+// ❌
+function Page({ params }: { params: { id: string } })
+
+// ✅
+function Page({ params }: { params: Promise<{ id: string }> })
+
+const { id } = await params
+
+2. TypeScript 타입 안전성 규칙
+2.1 unknown 렌더링 금지
+// ❌
+{userTranslation}
+{question.questionText}
+
+// ✅ 항상 안전 변환
+{String(userTranslation ?? '번역을 입력하지 않았습니다.')}
+{String(question.questionText ?? '질문이 없습니다.')}
+
+
+타입 가드 제공:
+
+const isString = (v: unknown): v is string => typeof v === 'string'
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+2.2 반환 타입 명시
+// ❌
+const renderQuestionContent = () => { ... }
+
+// ✅
+const renderQuestionContent = (): React.ReactNode => { ... }
+
+2.3 React import 필수
+
+(ReactNode, Hooks 사용 시)
+
+import React, { useState, useRef, useEffect } from 'react'
+
+3. Server Actions + Zod 규칙
+3.1 사용자 ID null 처리
+// ❌
+actualUserId = user?.id
+
+// ✅
+actualUserId = user?.id ?? null
+if (!actualUserId) throw new Error('로그인이 필요합니다')
+
+3.2 Zod 스키마 변환은 transform으로 통일
+const SettingsSchema = z.object({
+  points: z.union([z.string(), z.number()]).transform(v =>
+    typeof v === 'string' ? parseInt(v) || 1 : v
+  ),
+  randomizeAnswers: z.union([z.enum(['yes', 'no']), z.boolean()]).transform(v =>
+    typeof v === 'boolean' ? v : v === 'yes'
+  )
+})
+
+4. React 컴포넌트 규칙
+4.1 useEffect 의존성 배열 100% 완료
+const handlePrevious = useCallback(() => {
+  if (!isFirstQuestionVar) setCurrentQuestionIndex(i => i - 1)
+}, [isFirstQuestionVar])
+
+useEffect(() => {
+  ...
+}, [currentQuestionIndex, questions, handlePrevious, handleNext])
+
+4.2 변수명 중복 금지
+// ❌
+const isFirstQuestion = ...
+const isFirstQuestion = ...
+
+// ✅
+const isFirstQuestionVar = ...
+const isLastQuestion = ...
+
+5. 데이터베이스 쿼리 규칙
+5.1 함수 매개변수 순서/타입 확인
+// ❌ string userId 전달
+await getTestById(testId, userId)
+
+// ✅ 전문가용
+await getTestById(testId, professional.id)
+// ✅ 응시자용
+await getPublicTestById(testId)
+
+5.2 올바른 스키마 참조
+// ❌ answers
+// ✅ multipleChoiceAnswers
+import { multipleChoiceAnswers } from '@/db/schema'
+
+6. 인터페이스 및 타입 규칙
+6.1 정확한 속성명만 사용
+// ❌
+breadcrumbItem={{ name: '전문가 프로필' }}
+
+// ✅
+breadcrumbItem={{
+  pageName: 'professional-profile',
+  displayName: '전문가 프로필',
+  path: '/professional-profile',
+  icon: 'User'
+}}
+
+6.2 필수 속성 누락 금지
+interface CompletedAttempt {
+  id: number
+  testId: number
+  testTitle: string
+}
+
+7. 타입 변환 & 캐스팅 규칙
+7.1 unknown 안전 변환
+{String(test.title)}
+key={String(test.id)}
+onClick={() => handleTestClick(Number(test.id))}
+
+7.2 복잡한 타입 충돌 시 예외적으로 as any 허용
+await updateQuestionAction(updateData as any)
+
+📋 빌드 전 체크리스트 (핵심 요약)
+Next.js
+
+ auth(), headers() → 반드시 await
+
+ params는 Promise<T> 형식
+
+ API Route는 무조건 async
+
+TypeScript
+
+ unknown 렌더링 금지
+
+ ReactNode 반환 타입 명시
+
+ React import 확인
+
+DB
+
+ 함수 시그니처/매개변수 올바른지 확인
+
+ 전문가/응시자용 API 혼동 금지
+
+ 정확한 스키마 테이블 참조
+
+React
+
+ useEffect 의존성 완전성
+
+ useCallback 적용
+
+ 변수명 중복 금지
+
+타입/인터페이스
+
+ 속성명 정확성
+
+ 필수 속성 누락 X
+
+🚫 절대 금지사항
+
+Next.js 비동기 API를 동기식으로 사용
+
+any 남용 / unknown 렌더링
+
+DB 함수 인자 순서/타입 무시
+
+존재하지 않는 스키마 필드 사용

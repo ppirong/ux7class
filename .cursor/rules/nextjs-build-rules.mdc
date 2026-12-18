@@ -1,0 +1,207 @@
+---
+always_apply: false
+description: Next.js 15.5.5 + TypeScript strict 환경 통합 빌드 오류 예방 규칙
+---
+
+# Next.js + TypeScript 통합 빌드 오류 예방 규칙 (Final Optimized)
+
+# 🎯 목적
+Next.js 15.5.5 & TypeScript strict 환경에서 Cursor가 자동 수정 시 적용해야 할 통합 규칙입니다.  
+비동기 API, 타입 오류, DB 사용 오류, React 컴포넌트 오류 등을 사전에 방지합니다.
+
+---
+
+# 1. Next.js 15.5.5 호환성 규칙
+
+## 1.1 모든 Next.js API는 `await` 필수
+```typescript
+const { userId } = await auth();
+const headerPayload = await headers();
+```
+
+## 1.2 params는 Promise 타입
+```typescript
+function Page({ params }: { params: Promise<{ id: string }> }) {}
+const { id } = await params;
+```
+
+---
+
+# 2. TypeScript 타입 안전성 규칙
+## 2.1 unknown 렌더링 금지 → 항상 안전 변환
+```tsx
+{String(userTranslation ?? '번역 없음')}
+{String(question.questionText ?? '질문 없음')}
+```
+
+### 타입 가드
+```typescript
+const isString = (v: unknown): v is string => typeof v === 'string';
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+```
+
+## 2.2 반환 타입 명시
+```typescript
+const render = (): React.ReactNode => { ... };
+```
+
+## 2.3 React import 필수
+```typescript
+import React, { useState, useEffect, useRef } from 'react';
+```
+
+## 2.4 any 금지
+```typescript
+let value: unknown;
+```
+
+## 2.5 타입 단언 남용 금지
+```typescript
+// ❌ values(data as any)
+values({
+  id: data.id,
+  name: data.name,
+});
+```
+
+---
+
+# 3. Server Actions + Zod 규칙
+## 3.1 사용자 ID null 처리
+```typescript
+const actualUserId = user?.id ?? null;
+if (!actualUserId) throw new Error("로그인이 필요합니다");
+```
+
+## 3.2 Zod transform 통일
+```typescript
+const SettingsSchema = z.object({
+  points: z.union([z.string(), z.number()]).transform(v =>
+    typeof v === 'string' ? parseInt(v) || 1 : v
+  ),
+  randomizeAnswers: z.union([z.enum(['yes','no']), z.boolean()]).transform(v =>
+    typeof v === 'boolean' ? v : v === 'yes'
+  )
+});
+```
+
+---
+
+# 4. React 컴포넌트 규칙
+## 4.1 useEffect 의존성 배열 완성
+```typescript
+useEffect(() => {
+  ...
+}, [currentQuestionIndex, questions, handlePrevious, handleNext]);
+```
+
+## 4.2 useCallback 사용
+```typescript
+const handlePrevious = useCallback(() => {
+  if (!isFirstQuestionVar) setCurrentQuestionIndex(i => i - 1);
+}, [isFirstQuestionVar]);
+```
+
+## 4.3 변수명 중복 금지
+```typescript
+const isFirstQuestionVar = ...
+```
+
+---
+
+# 5. Database 쿼리 규칙
+## 5.1 함수 매개변수 순서 확인
+```typescript
+await getTestById(testId, professional.id); // 전문가
+await getPublicTestById(testId);            // 응시자
+```
+
+## 5.2 올바른 스키마 참조
+```typescript
+import { multipleChoiceAnswers } from '@/db/schema';
+```
+
+## 5.3 자동 타임스탬프 사용
+```typescript
+.values(data); // createdAt/updatedAt 직접 넣지 않음
+```
+
+## 5.4 문자열/숫자 변환 명시
+```typescript
+const newExamCount = Number(testTaker.examCount ?? 0) + 1;
+```
+
+---
+
+# 6. 환경변수 & 배포 안정성
+## 6.1 환경변수 체크
+```typescript
+["DATABASE_URL","NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY","CLERK_SECRET_KEY"]
+  .forEach(v => { if (!process.env[v]) throw new Error(`Missing ${v}`); });
+```
+
+## 6.2 Node/PNPM 버전 고정
+```json
+"engines": { "node": ">=18", "pnpm": ">=9" }
+```
+
+## 6.3 Git 대소문자 민감 모드
+```bash
+git config core.ignorecase false
+```
+
+---
+
+# 7. UI / Image 규칙
+- `<img>` 금지 → 반드시 `next/image`
+- 외부 이미지 URL은 `next.config.js`에 domain 등록
+- Server Component에서는 `useEffect`/`useState` 불가
+
+---
+
+# 8. 자주 발생 오류 패턴
+
+| 오류 | 원인 | 해결 |
+|------|------|------|
+| Module not found | 경로/대소문자 오류 | import 경로 재확인 |
+| Cannot read properties of undefined | null 체크 부족 | 기본값 / optional chaining |
+| Hydration failed | 클라이언트 로직을 서버에서 실행 | useEffect로 이동 |
+
+---
+
+# 9. 빌드 전 체크리스트
+
+## Next.js
+- [ ] `auth()`/`headers()` → `await`
+- [ ] `params` → `Promise<T>`
+- [ ] 모든 Route Handler → `async`
+
+## TypeScript
+- [ ] `unknown` 렌더링 금지
+- [ ] 반환 타입 명시
+- [ ] `any` 금지
+
+## DB
+- [ ] 함수 인자 순서/타입 정확
+- [ ] 올바른 스키마만 참조
+
+## React
+- [ ] useEffect 의존성 100%
+- [ ] useCallback 적용
+- [ ] 변수명 중복 없음
+
+## 인터페이스
+- [ ] 필드명 정확
+- [ ] 필수 속성 누락 없음
+
+---
+
+# 🚫 절대 금지사항
+
+- **Next.js API(`auth`, `headers`, `params`) 동기식 호출**
+- **`any` 남용 / `unknown` 직접 렌더링**
+- **존재하지 않는 스키마 필드 참조**
+- **DB 함수 매개변수 순서 무시**
+- **Server Component에서 Hooks 사용**
+- **`<img>` 사용**
