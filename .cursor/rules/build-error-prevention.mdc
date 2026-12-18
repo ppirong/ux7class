@@ -1,0 +1,328 @@
+---
+alwaysApply: false
+---
+# description: Next.js 15.5.5 + TypeScript strict 환경 통합 빌드 오류 예방 규칙
+# 🏗️ MetaTrans 빌드 오류 예방 통합 규칙
+
+## 🎯 목적
+Next.js 15.5.5 & TypeScript strict 환경에서 빌드 오류를 사전에 방지하기 위한 통합 규칙입니다.  
+비동기 API, 타입 오류, DB 사용 오류, React 컴포넌트 오류 등을 종합적으로 관리합니다.
+
+---
+
+# 1. Next.js 15.5.5 호환성 규칙
+
+## 1.1 모든 Next.js API는 `await` 필수
+```typescript
+const { userId } = await auth();
+const headerPayload = await headers();
+```
+
+## 1.2 params는 Promise 타입
+```typescript
+function Page({ params }: { params: Promise<{ id: string }> }) {}
+const { id } = await params;
+```
+
+---
+
+# 2. TypeScript 타입 안전성 규칙
+
+## 2.1 any 사용 금지
+```typescript
+// ❌ 암시적 any
+let items = []
+let data: any = fetch()
+
+// ✅ unknown 또는 명시 타입 사용
+let items: { id: number; name: string }[] = []
+let data: unknown = fetch()
+```
+
+## 2.2 타입 단언(as) 남용 금지
+```typescript
+// ❌
+values(data as any)
+
+// ✅ 명시적 필드 매핑
+values({
+  id: data.id,
+  name: data.name,
+})
+```
+
+## 2.3 unknown 렌더링 금지 → 항상 안전 변환
+```tsx
+{String(userTranslation ?? '번역 없음')}
+{String(question.questionText ?? '질문 없음')}
+```
+
+## 2.4 타입 가드 사용
+```typescript
+const isString = (v: unknown): v is string => typeof v === 'string';
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+```
+
+## 2.5 반환 타입 명시
+```typescript
+const render = (): React.ReactNode => { ... };
+```
+
+## 2.6 React import 필수
+```typescript
+import React, { useState, useEffect, useRef } from 'react';
+```
+
+## 2.7 암시적 타입 추론 금지
+```typescript
+// ❌
+let result = {}
+
+// ✅
+let result: Record<string, unknown> = {}
+```
+
+---
+
+# 3. 중앙 타입 시스템 & DTO 규칙
+
+## 3.1 중앙 타입 시스템 사용
+모든 DB 관련 타입은 `src/types/database.ts`에서 import.
+
+```typescript
+import type { Test, Professional } from "@/types/database"
+```
+
+필요 시 확장:
+```typescript
+interface ClientTest extends Omit<Test, "createdAt"> {
+  createdAt: string
+}
+```
+
+## 3.2 DTO 매퍼 필수 적용
+```typescript
+const dbTest = await getTestById(id)
+return <TestPage test={mapTestForClient(dbTest)} />
+```
+
+## 3.3 DB 필드명 규칙 준수
+- DB → snake_case
+- Client → camelCase (필요 시 변환)
+
+```typescript
+// DB
+interface Professional { created_at: string }
+
+// Client
+interface ClientProfessional { createdAt: string }
+```
+
+## 3.4 명시적 데이터 변환
+```typescript
+// 날짜 변환
+birthDate: data.birthDate instanceof Date
+  ? data.birthDate.toISOString().split("T")[0]
+  : data.birthDate
+```
+
+## 3.5 null/undefined 안전성
+```typescript
+const percentage = maxScore
+  ? (total / maxScore) * 100
+  : 0
+```
+
+---
+
+# 4. 데이터베이스 쿼리 규칙
+
+## 4.1 자동 타임스탬프 사용
+```typescript
+// ❌ createdAt 수동 설정
+.values({ createdAt: new Date() })
+
+// ✅
+.values(data)
+```
+
+## 4.2 명시적 필드 매핑
+```typescript
+.values({
+  name: data.name,
+  birthDate: toDateString(data.birthDate),
+})
+```
+
+## 4.3 문자열/숫자 변환 명시
+```typescript
+const newExamCount = Number(testTaker.examCount ?? 0) + 1;
+const examCount = Number(taker.examCount || 0)
+```
+
+## 4.4 함수 매개변수 순서 확인
+```typescript
+await getTestById(testId, professional.id); // 전문가
+await getPublicTestById(testId);            // 응시자
+```
+
+## 4.5 올바른 스키마 참조
+```typescript
+import { multipleChoiceAnswers } from '@/db/schema';
+```
+
+---
+
+# 5. Server Actions + Zod 규칙
+
+## 5.1 사용자 ID null 처리
+```typescript
+const actualUserId = user?.id ?? null;
+if (!actualUserId) throw new Error("로그인이 필요합니다");
+```
+
+## 5.2 Zod transform 통일
+```typescript
+const SettingsSchema = z.object({
+  points: z.union([z.string(), z.number()]).transform(v =>
+    typeof v === 'string' ? parseInt(v) || 1 : v
+  ),
+  randomizeAnswers: z.union([z.enum(['yes','no']), z.boolean()]).transform(v =>
+    typeof v === 'boolean' ? v : v === 'yes'
+  )
+});
+```
+
+---
+
+# 6. React 컴포넌트 규칙
+
+## 6.1 useEffect 의존성 배열 완성
+```typescript
+useEffect(() => {
+  ...
+}, [currentQuestionIndex, questions, handlePrevious, handleNext]);
+```
+
+## 6.2 useCallback 사용
+```typescript
+const handlePrevious = useCallback(() => {
+  if (!isFirstQuestionVar) setCurrentQuestionIndex(i => i - 1);
+}, [isFirstQuestionVar]);
+```
+
+## 6.3 변수명 중복 금지
+```typescript
+const isFirstQuestionVar = ...
+```
+
+---
+
+# 7. 환경변수 & 배포 안정성
+
+## 7.1 환경변수 체크
+```typescript
+["DATABASE_URL","NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY","CLERK_SECRET_KEY"]
+  .forEach(v => { if (!process.env[v]) throw new Error(`Missing ${v}`); });
+```
+
+## 7.2 Node/PNPM 버전 고정
+```json
+"engines": { "node": ">=18", "pnpm": ">=9" }
+```
+
+## 7.3 Git 대소문자 민감 모드
+```bash
+git config core.ignorecase false
+```
+
+---
+
+# 8. UI / Image 규칙
+- `<img>` 금지 → 반드시 `next/image`
+- 외부 이미지 URL은 `next.config.js`에 domain 등록
+- Server Component에서는 `useEffect`/`useState` 불가
+
+---
+
+# 9. 자주 발생 오류 패턴
+
+| 오류 | 원인 | 해결 |
+|------|------|------|
+| Module not found | 경로/대소문자 오류 | import 경로 재확인 |
+| Cannot read properties of undefined | null 체크 부족 | 기본값 / optional chaining |
+| Hydration failed | 클라이언트 로직을 서버에서 실행 | useEffect로 이동 |
+
+---
+
+# 10. 필수 유틸리티 함수
+
+```typescript
+export const toISOString = (d: Date | string) =>
+  typeof d === "string" ? d : d.toISOString()
+
+export const toRecord = (v: unknown): Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v) ? v : {}
+
+export const isString = (v: unknown): v is string =>
+  typeof v === "string"
+
+export const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v)
+```
+
+---
+
+# 11. 빌드 전 체크리스트
+
+## Next.js
+- [ ] `auth()`/`headers()` → `await`
+- [ ] `params` → `Promise<T>`
+- [ ] 모든 Route Handler → `async`
+
+## TypeScript
+- [ ] `any` 사용 여부 확인
+- [ ] 불필요한 `as` 제거
+- [ ] 모든 변수/매개변수에 타입 선언
+- [ ] `unknown` 렌더링 금지
+- [ ] 반환 타입 명시
+
+## 데이터베이스 & DTO
+- [ ] 중앙 타입 시스템 사용
+- [ ] DTO로 DB→Client 변환 처리
+- [ ] DB 필드명 규칙 준수
+- [ ] 함수 인자 순서/타입 정확
+- [ ] 올바른 스키마만 참조
+
+## React
+- [ ] useEffect 의존성 100%
+- [ ] useCallback 적용
+- [ ] 변수명 중복 없음
+- [ ] null/undefined 안전 처리
+
+## 인터페이스
+- [ ] 필드명 정확
+- [ ] 필수 속성 누락 없음
+
+---
+
+# 🚫 절대 금지사항
+
+1. **Next.js API(`auth`, `headers`, `params`) 동기식 호출**
+2. **`any` 남용 / `unknown` 직접 렌더링**
+3. **존재하지 않는 스키마 필드 참조**
+4. **DB 함수 매개변수 순서 무시**
+5. **Server Component에서 Hooks 사용**
+6. **`<img>` 사용**
+
+---
+
+# 📝 핵심 원칙 (Top 4)
+
+1. **any 금지 & 명시적 타입 지정**
+2. **DTO 매퍼·중앙 타입 시스템 필수**
+3. **DB 필드명/타입 변환 명확히**
+4. **Next.js 15.5.5 비동기 API 준수**
+
+이 네 가지 원칙만 지켜도 대부분의 빌드 오류를 방지할 수 있습니다.
