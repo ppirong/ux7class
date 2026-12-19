@@ -317,3 +317,92 @@ export const constructionRecords = pgTable("construction_records", {
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp().notNull().defaultNow(),
 });
+
+// UX Class 관리자 테이블
+export const admins = pgTable("admins", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  email: varchar({ length: 255 }).notNull().unique(),
+  clerkUserId: varchar({ length: 255 }),
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// UX Class 대 카테고리
+export const majorCategories = pgTable("major_categories", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: varchar({ length: 100 }).notNull().unique(),
+  sortOrder: integer().notNull().default(0),
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// UX Class 중 카테고리
+export const midCategories = pgTable("mid_categories", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  majorCategoryId: integer().notNull().references(() => majorCategories.id),
+  name: varchar({ length: 100 }).notNull(),
+  sortOrder: integer().notNull().default(0),
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// UX Class 그룹
+export const uxGroups = pgTable("ux_groups", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: varchar({ length: 255 }).notNull(),
+  majorCategoryId: integer().notNull().references(() => majorCategories.id),
+  midCategoryId: integer().references(() => midCategories.id),
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// UX Class 회사
+export const uxCompanies = pgTable("ux_companies", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  groupId: integer().notNull().references(() => uxGroups.id),
+  uxClass: integer().notNull(),
+  name: varchar({ length: 255 }).notNull(),
+  ecommerceHomeUrl: varchar({ length: 500 }).notNull(),
+  signupUrl: varchar({ length: 500 }).notNull(),
+  loginId: varchar({ length: 255 }).notNull(),
+  loginPassword: varchar({ length: 255 }).notNull(),
+  uxSummaryFileUrl: varchar({ length: 1000 }),
+  uxSummaryFileName: varchar({ length: 255 }),
+  uxDetailFileUrl: varchar({ length: 1000 }),
+  uxDetailFileName: varchar({ length: 255 }),
+  downloadPrice: integer().notNull().default(0),
+  isPublic: boolean().notNull().default(false),
+  showOnHomepage: boolean().notNull().default(false),
+  viewCount: integer().notNull().default(0),
+  downloadCount: integer().notNull().default(0),
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// UX Class 결제 내역
+export const uxPayments = pgTable("ux_payments", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  clerkUserId: varchar({ length: 255 }).notNull(),
+  companyId: integer().notNull().references(() => uxCompanies.id),
+  amount: integer().notNull(),
+  status: varchar({ length: 50 }).notNull().default("paid"),
+  createdAt: timestamp().notNull().defaultNow(),
+  paidAt: timestamp().notNull().defaultNow(),
+});
+
+// UX 평가 요청 테이블
+export const uxEvaluationRequests = pgTable("ux_evaluation_requests", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  clerkUserId: varchar({ length: 255 }).notNull(),
+  requesterName: varchar({ length: 100 }).notNull(),
+  requesterPhone: varchar({ length: 20 }).notNull(),
+  requesterEmail: varchar({ length: 255 }).notNull(),
+  siteUrl: varchar({ length: 500 }).notNull(),
+  signupUrl: varchar({ length: 500 }).notNull(),
+  loginId: varchar({ length: 255 }).notNull(),
+  loginPassword: varchar({ length: 255 }).notNull(),
+  requestNotes: text(),
+  status: varchar({ length: 50 }).notNull().default("pending_payment"),
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});

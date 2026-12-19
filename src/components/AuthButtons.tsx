@@ -1,22 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  SignInButton,
-  SignUpButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
-  useUser,
-} from "@clerk/nextjs";
+import { SignInButton, SignUpButton, Show, UserButton, useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
-import { Building, Settings, List } from "lucide-react";
+import { Building, Settings, List, LayoutDashboard } from "lucide-react";
 import ClientOnly from "./ClientOnly";
 import { useLoading } from "@/context/LoadingContext";
 import { ContractorProfileSkeleton } from "./ContractorProfileSkeleton";
 
 interface UserTypeInfo {
   isContractor: boolean;
+  isAdmin: boolean;
   isLoading: boolean;
 }
 
@@ -24,17 +18,18 @@ function useUserType(): UserTypeInfo {
   const { user, isLoaded } = useUser();
   const [userType, setUserType] = useState<UserTypeInfo>({
     isContractor: false,
+    isAdmin: false,
     isLoading: true
   });
 
   useEffect(() => {
     if (!isLoaded) {
-      setUserType({ isContractor: false, isLoading: true });
+      setUserType({ isContractor: false, isAdmin: false, isLoading: true });
       return;
     }
 
     if (!user?.id) {
-      setUserType({ isContractor: false, isLoading: false });
+      setUserType({ isContractor: false, isAdmin: false, isLoading: false });
       return;
     }
 
@@ -51,11 +46,15 @@ function useUserType(): UserTypeInfo {
         clearTimeout(timeoutId);
 
         if (response.ok) {
-          const data = await response.json();
-          setUserType({ isContractor: data.isContractor, isLoading: false });
+          const data: { isContractor?: boolean; isAdmin?: boolean } = await response.json();
+          setUserType({
+            isContractor: Boolean(data.isContractor),
+            isAdmin: Boolean(data.isAdmin),
+            isLoading: false
+          });
         } else {
           console.warn('사용자 타입 확인 API 응답 오류:', response.status);
-          setUserType({ isContractor: false, isLoading: false });
+          setUserType({ isContractor: false, isAdmin: false, isLoading: false });
         }
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') {
@@ -63,7 +62,7 @@ function useUserType(): UserTypeInfo {
         } else {
           console.error('사용자 타입 확인 실패:', error);
         }
-        setUserType({ isContractor: false, isLoading: false });
+        setUserType({ isContractor: false, isAdmin: false, isLoading: false });
       }
     };
 
@@ -74,7 +73,7 @@ function useUserType(): UserTypeInfo {
 }
 
 export default function AuthButtons() {
-  const { isContractor, isLoading } = useUserType();
+  const { isContractor, isAdmin, isLoading } = useUserType();
   const { setLoading } = useLoading();
   const [showContractorSkeleton, setShowContractorSkeleton] = useState(false);
 
@@ -92,7 +91,7 @@ export default function AuthButtons() {
   return (
     <>
       {showContractorSkeleton && <ContractorProfileSkeleton />}
-      
+
       <ClientOnly fallback={
         <div className="flex items-center space-x-2">
           <div className="h-8 px-3 bg-muted rounded-md animate-pulse flex items-center justify-center">
@@ -104,7 +103,7 @@ export default function AuthButtons() {
         </div>
       }>
         <div className="flex items-center space-x-2">
-          <SignedOut>
+          <Show when="signed-out">
             <SignInButton 
               mode="modal"
               forceRedirectUrl="/"
@@ -133,13 +132,26 @@ export default function AuthButtons() {
                 시공업체가입
               </Button>
             </SignUpButton>
-          </SignedOut>
-          <SignedIn>
+          </Show>
+          <Show when="signed-in">
             {isLoading ? (
               <div className="h-8 w-8 bg-muted rounded-full animate-pulse" />
             ) : (
               <UserButton>
                 <UserButton.MenuItems>
+                  {isAdmin ? (
+                    <UserButton.Action
+                      label="대시보드"
+                      labelIcon={<LayoutDashboard className="w-4 h-4" />}
+                      onClick={() => window.location.href = '/admin'}
+                    />
+                  ) : (
+                    <UserButton.Action
+                      label="대시보드"
+                      labelIcon={<LayoutDashboard className="w-4 h-4" />}
+                      onClick={() => window.location.href = '/dashboard'}
+                    />
+                  )}
                   {isContractor ? (
                     <UserButton.Action
                       label="업체 프로필 수정"
@@ -156,7 +168,7 @@ export default function AuthButtons() {
                 </UserButton.MenuItems>
               </UserButton>
             )}
-          </SignedIn>
+          </Show>
         </div>
       </ClientOnly>
     </>

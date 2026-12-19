@@ -9,6 +9,7 @@ import PortfolioDetailSkeleton from './PortfolioDetailSkeleton';
 import PortfolioFormSkeleton from './PortfolioFormSkeleton';
 import QuoteRequestFormSkeleton from './QuoteRequestFormSkeleton';
 import QuoteRequestListSkeleton from './QuoteRequestListSkeleton';
+import UxEvaluationRequestFormSkeleton from './UxEvaluationRequestFormSkeleton';
 
 // 페이지별 스켈레톤 매핑
 export const pageSkeletonMap = {
@@ -28,6 +29,10 @@ export const pageSkeletonMap = {
   'quote-request-edit': QuoteRequestFormSkeleton,
   'quote-request-list': QuoteRequestListSkeleton,
   'quote-request-success': QuoteRequestListSkeleton, // 성공 페이지는 간단한 리스트 형태
+
+  // UX 평가 요청 관련
+  'ux-evaluation-request-create': UxEvaluationRequestFormSkeleton,
+  'ux-evaluation-request-success': UxEvaluationRequestFormSkeleton,
   
   // 업체 등록/수정
   'contractor-register': PortfolioFormSkeleton, // 폼 형태이므로 재사용
@@ -49,6 +54,7 @@ export {
   PortfolioFormSkeleton,
   QuoteRequestFormSkeleton,
   QuoteRequestListSkeleton,
+  UxEvaluationRequestFormSkeleton,
 };
 
 // 브레드크럼 네비게이션 로딩 시 목적지 페이지에 따른 스켈레톤 선택

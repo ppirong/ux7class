@@ -260,8 +260,11 @@ class NavigationHistoryManager {
       return [homeItem];
     }
     
-    // quote-request-create 페이지는 항상 "홈 > 견적 요청"만 표시
-    if (currentPageName === 'quote-request-create') {
+    // quote-request-create, ux-evaluation-request-create 페이지는 항상 "홈 > 요청"만 표시
+    if (
+      currentPageName === 'quote-request-create' ||
+      currentPageName === 'ux-evaluation-request-create'
+    ) {
       const homeItem: BreadcrumbItem = {
         pageName: 'home',
         displayName: '홈',

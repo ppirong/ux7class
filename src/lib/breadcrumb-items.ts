@@ -112,4 +112,18 @@ export const defaultBreadcrumbItems = {
     "/quote-request/success",
     { icon: "CheckCircle", isClickable: false }
   ),
+
+  uxEvaluationRequestCreate: () => createBreadcrumbItem(
+    "ux-evaluation-request-create",
+    "UX 평가 요청",
+    "/ux-evaluation-request/create",
+    { icon: "FileText" }
+  ),
+
+  uxEvaluationRequestSuccess: () => createBreadcrumbItem(
+    "ux-evaluation-request-success",
+    "요청 완료",
+    "/ux-evaluation-request/success",
+    { icon: "CheckCircle", isClickable: false }
+  ),
 };
