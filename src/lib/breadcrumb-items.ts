@@ -126,4 +126,16 @@ export const defaultBreadcrumbItems = {
     "/ux-evaluation-request/success",
     { icon: "CheckCircle", isClickable: false }
   ),
+
+  uxReportDetail: (companyId: number, companyName: string, sort?: string) =>
+    createBreadcrumbItem(
+      "ux-report-detail",
+      companyName,
+      `/ux-report/${companyId}`,
+      {
+        icon: "FileText",
+        queryParams: sort ? { sort } : undefined,
+        metadata: { companyId, companyName },
+      }
+    ),
 };

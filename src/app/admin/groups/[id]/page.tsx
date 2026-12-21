@@ -66,20 +66,24 @@ export default async function AdminGroupCompaniesPage({
             대시보드로 돌아가기
           </Link>
           <h1 className="text-3xl font-bold text-white mt-2">{clientGroup.name}</h1>
-          <p className="text-gray-400 mt-2">{categoryLabel} 그룹의 회사 목록입니다.</p>
+          <p className="text-gray-400 mt-2">{categoryLabel} 그룹의 웹사이트 목록입니다.</p>
         </div>
 
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <SortSelect
             value={sort}
-            options={COMPANY_SORT_OPTIONS}
+            options={COMPANY_SORT_OPTIONS.map((option) =>
+              option.value === "name"
+                ? { value: option.value, label: "웹사이트이름순(오름차순)" }
+                : option
+            )}
             pathname={`/admin/groups/${groupId}`}
           />
           <div className="flex justify-end">
             <Button asChild>
               <Link href={`/admin/groups/${groupId}/companies/new`}>
                 <Plus className="w-4 h-4" />
-                회사 생성
+                웹사이트 생성
               </Link>
             </Button>
           </div>
@@ -93,7 +97,7 @@ export default async function AdminGroupCompaniesPage({
                   <tr className="border-b text-left text-muted-foreground">
                     <th className="px-6 py-3 font-medium">등록날짜</th>
                     <th className="px-6 py-3 font-medium">UX Class</th>
-                    <th className="px-6 py-3 font-medium">회사 이름</th>
+                    <th className="px-6 py-3 font-medium">웹사이트 이름</th>
                     <th className="px-6 py-3 font-medium">조회 수</th>
                     <th className="px-6 py-3 font-medium">다운로드 수</th>
                   </tr>
@@ -102,7 +106,7 @@ export default async function AdminGroupCompaniesPage({
                   {clientCompanies.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
-                        등록된 회사가 없습니다. 회사 생성 버튼으로 첫 회사를 등록해보세요.
+                        등록된 웹사이트가 없습니다. 웹사이트 생성 버튼으로 첫 웹사이트를 등록해보세요.
                       </td>
                     </tr>
                   ) : (

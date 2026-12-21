@@ -1,6 +1,6 @@
 import { db } from "@/db"
 import { uxEvaluationRequests } from "@/db/schema"
-import { desc, eq } from "drizzle-orm"
+import { count, desc, eq } from "drizzle-orm"
 
 export interface UxEvaluationRequestData {
   clerkUserId: string
@@ -41,4 +41,12 @@ export async function getUxEvaluationRequestsByUserId(userId: string) {
     .from(uxEvaluationRequests)
     .where(eq(uxEvaluationRequests.clerkUserId, userId))
     .orderBy(desc(uxEvaluationRequests.createdAt))
+}
+
+export async function getUxEvaluationRequestCount(): Promise<number> {
+  const rows = await db
+    .select({ value: count() })
+    .from(uxEvaluationRequests)
+
+  return rows[0]?.value ?? 0
 }

@@ -19,6 +19,7 @@ interface SortSelectProps {
   options: readonly SortOption[]
   pathname: string
   paramName?: string
+  extraParams?: Record<string, string>
 }
 
 export default function SortSelect({
@@ -26,6 +27,7 @@ export default function SortSelect({
   options,
   pathname,
   paramName = "sort",
+  extraParams,
 }: SortSelectProps) {
   const router = useRouter()
 
@@ -34,6 +36,11 @@ export default function SortSelect({
       value={value}
       onValueChange={(nextValue: string) => {
         const params = new URLSearchParams()
+        if (extraParams) {
+          for (const [key, extraValue] of Object.entries(extraParams)) {
+            params.set(key, extraValue)
+          }
+        }
         params.set(paramName, nextValue)
         router.push(`${pathname}?${params.toString()}`)
       }}

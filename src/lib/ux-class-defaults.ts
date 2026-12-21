@@ -45,4 +45,17 @@ export type GroupSortValue = (typeof GROUP_SORT_OPTIONS)[number]["value"]
 export type CompanySortValue = (typeof COMPANY_SORT_OPTIONS)[number]["value"]
 export type PaymentSortValue = (typeof PAYMENT_SORT_OPTIONS)[number]["value"]
 
+export function parseCompanySort(value: string | undefined): CompanySortValue {
+  if (
+    value === "name" ||
+    value === "uxClass" ||
+    value === "viewCount" ||
+    value === "downloadCount" ||
+    value === "createdAt"
+  ) {
+    return value
+  }
+  return "createdAt"
+}
+
 export const UX_CLASS_OPTIONS = [1, 2, 3, 4, 5, 6, 7] as const

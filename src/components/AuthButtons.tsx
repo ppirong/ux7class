@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { SignInButton, SignUpButton, Show, UserButton, useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
-import { Building, Settings, List, LayoutDashboard } from "lucide-react";
+import { Settings, List, LayoutDashboard } from "lucide-react";
 import ClientOnly from "./ClientOnly";
 import { useLoading } from "@/context/LoadingContext";
 import { ContractorProfileSkeleton } from "./ContractorProfileSkeleton";
@@ -120,16 +120,6 @@ export default function AuthButtons() {
             >
               <Button size="sm">
                 회원가입
-              </Button>
-            </SignUpButton>
-            <SignUpButton 
-              mode="modal"
-              forceRedirectUrl="/contractor-register"
-              signInForceRedirectUrl="/contractor-register"
-            >
-              <Button variant="secondary" size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
-                <Building className="w-4 h-4 mr-1" />
-                시공업체가입
               </Button>
             </SignUpButton>
           </Show>

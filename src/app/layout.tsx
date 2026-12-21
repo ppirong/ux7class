@@ -18,7 +18,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "따온",
+  title: "UX7CLASS",
   description: "Weather app with authentication",
 };
 
@@ -101,7 +101,7 @@ export default function RootLayout({
                   useGlobalLoading={true}
                   loadingText="홈으로 이동 중..."
                 >
-                  따온
+                  UX7CLASS
                 </LoadingButton>
                 <AuthButtons />
               </div>

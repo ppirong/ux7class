@@ -52,7 +52,10 @@ export interface ClientCompanyManagementData {
   uxSummaryFileName: string | null
   uxDetailFileUrl: string | null
   uxDetailFileName: string | null
+  uxImprovementFileUrl: string | null
+  uxImprovementFileName: string | null
   downloadPrice: number
+  improvementDownloadPrice: number
   isPublic: boolean
   showOnHomepage: boolean
   viewCount: number
@@ -142,7 +145,10 @@ export function mapCompanyManagementForClient(
     uxSummaryFileName: db.uxSummaryFileName,
     uxDetailFileUrl: db.uxDetailFileUrl,
     uxDetailFileName: db.uxDetailFileName,
+    uxImprovementFileUrl: db.uxImprovementFileUrl,
+    uxImprovementFileName: db.uxImprovementFileName,
     downloadPrice: toSafeNumber(db.downloadPrice),
+    improvementDownloadPrice: toSafeNumber(db.improvementDownloadPrice),
     isPublic: Boolean(db.isPublic),
     showOnHomepage: Boolean(db.showOnHomepage),
     viewCount: toSafeNumber(db.viewCount),

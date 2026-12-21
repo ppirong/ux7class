@@ -1,67 +1,140 @@
 import { Suspense } from "react";
-import { getContractorsWithSummary } from "@/db/queries/contractors";
-import { getLatestPortfoliosByContractor } from "@/db/queries/portfolios";
-import ContractorGrid from "@/components/ContractorGrid";
 import HeroSection from "@/components/HeroSection";
-import FeaturedPortfolios from "@/components/FeaturedPortfolios";
-import { ContractorGridSkeleton } from "@/components/skeletons";
 import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
 import QuoteRequestSection from "@/components/QuoteRequestSection";
 import HomepageUxCompanySection from "@/components/ux/HomepageUxCompanySection";
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
-import { getHomepageUxCompanies } from "@/db/queries/ux-companies";
+import {
+  getHomepageUxCompanies,
+  getHomepageUxCompanyCount,
+  getUxReportDownloadCount,
+  getUxReportUploadCount,
+} from "@/db/queries/ux-companies";
+import { getHomepageCategoryTree } from "@/db/queries/categories";
+import { getUxEvaluationRequestCount } from "@/db/queries/ux-evaluation-requests";
 import { getPaidCompanyIdsByUserId } from "@/db/queries/ux-payments";
 import { getOptionalMemberId } from "@/lib/member-auth";
-import { mapHomepageCompaniesForClient } from "@/lib/dto-mappers";
-import type { CompanySortValue } from "@/lib/ux-class-defaults";
+import {
+  mapHomepageCategoryTreeForClient,
+  mapHomepageCompaniesForClient,
+  mapHomepageStatsForClient,
+} from "@/lib/dto-mappers";
+import type {
+  ClientHomepageMajorCategory,
+  ClientHomepageStats,
+} from "@/lib/dto-mappers";
+import { parseCompanySort, type CompanySortValue } from "@/lib/ux-class-defaults";
+
+const EMPTY_HOMEPAGE_STATS: ClientHomepageStats = {
+  reportUploadCount: 0,
+  reportDownloadCount: 0,
+  evaluationRequestCount: 0,
+};
 
 // 프로덕션 환경에서 새로운 업체 데이터가 즉시 반영되도록 강제 동적 렌더링
 export const dynamic = 'force-dynamic';
 // 캐시를 완전히 비활성화하여 실시간 데이터 반영
 export const revalidate = 0;
 
-function parseCompanySort(value: string | undefined): CompanySortValue {
-  if (
-    value === "name" ||
-    value === "uxClass" ||
-    value === "viewCount" ||
-    value === "downloadCount" ||
-    value === "createdAt"
-  ) {
-    return value;
+function parseCategoryId(value: string | undefined): number | null {
+  if (!value) {
+    return null;
   }
-  return "createdAt";
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    return null;
+  }
+  return parsed;
 }
 
-async function getHomePageData(sort: CompanySortValue) {
+function resolveHomepageCategoryFilters(
+  categories: ClientHomepageMajorCategory[],
+  majorValue: string | undefined,
+  midValue: string | undefined
+): { majorCategoryId: number | null; midCategoryId: number | null } {
+  const majorCategoryId = parseCategoryId(majorValue);
+  const selectedMajor =
+    categories.find((category) => category.id === majorCategoryId) ?? null;
+
+  if (!selectedMajor) {
+    return { majorCategoryId: null, midCategoryId: null };
+  }
+
+  const midCategoryId = parseCategoryId(midValue);
+  const selectedMid =
+    selectedMajor.midCategories.find((category) => category.id === midCategoryId) ??
+    null;
+
+  return {
+    majorCategoryId: selectedMajor.id,
+    midCategoryId: selectedMid?.id ?? null,
+  };
+}
+
+async function getHomePageData(
+  sort: CompanySortValue,
+  majorValue: string | undefined,
+  midValue: string | undefined
+) {
   try {
     const userId = await getOptionalMemberId();
-    const [contractors, latestPortfolios, homepageCompanies, paidCompanyIds] = await Promise.all([
-      getContractorsWithSummary(12),
-      getLatestPortfoliosByContractor(),
-      getHomepageUxCompanies(sort),
-      userId ? getPaidCompanyIdsByUserId(userId) : Promise.resolve([]),
-    ]);
+    const [categoryTree, paidCompanyIds, reportUploadCount, reportDownloadCount, evaluationRequestCount, totalCount] =
+      await Promise.all([
+        getHomepageCategoryTree(),
+        userId ? getPaidCompanyIdsByUserId(userId) : Promise.resolve([]),
+        getUxReportUploadCount(),
+        getUxReportDownloadCount(),
+        getUxEvaluationRequestCount(),
+        getHomepageUxCompanyCount(),
+      ]);
+
+    const categories = mapHomepageCategoryTreeForClient(categoryTree);
+    const filters = resolveHomepageCategoryFilters(categories, majorValue, midValue);
+    const homepageCompanies = await getHomepageUxCompanies(sort, {
+      majorCategoryId: filters.majorCategoryId ?? undefined,
+      midCategoryId: filters.midCategoryId ?? undefined,
+    });
 
     return {
-      contractors,
-      latestPortfolios,
       homepageCompanies: mapHomepageCompaniesForClient(homepageCompanies, paidCompanyIds),
+      homepageStats: mapHomepageStatsForClient({
+        reportUploadCount,
+        reportDownloadCount,
+        evaluationRequestCount,
+      }),
+      categories,
+      totalCount,
+      majorCategoryId: filters.majorCategoryId,
+      midCategoryId: filters.midCategoryId,
     };
   } catch (error) {
     console.error('홈페이지 데이터 로딩 오류:', error);
-    return { contractors: [], latestPortfolios: [], homepageCompanies: [] };
+    return {
+      homepageCompanies: [],
+      homepageStats: EMPTY_HOMEPAGE_STATS,
+      categories: [],
+      totalCount: 0,
+      majorCategoryId: null,
+      midCategoryId: null,
+    };
   }
 }
 
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string }>;
+  searchParams: Promise<{ sort?: string; major?: string; mid?: string }>;
 }) {
   const params = await searchParams;
   const sort = parseCompanySort(params.sort);
-  const { contractors, latestPortfolios, homepageCompanies } = await getHomePageData(sort);
+  const {
+    homepageCompanies,
+    homepageStats,
+    categories,
+    totalCount,
+    majorCategoryId,
+    midCategoryId,
+  } = await getHomePageData(sort, params.major, params.mid);
 
   return (
     <Suspense fallback={
@@ -80,51 +153,20 @@ export default async function Home({
       >
       <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e]">
       {/* Hero Section */}
-      <HeroSection />
+      <HeroSection stats={homepageStats} />
 
       {/* CTA Section */}
       <QuoteRequestSection />
 
       {/* UX Evaluation Reports Section */}
-      <HomepageUxCompanySection companies={homepageCompanies} sort={sort} />
-
-      {/* Featured Contractors Section */}
-      <section className="py-16 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              검증된 전문 업체
-            </h2>
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-              고객 만족도와 전문성을 인정받은 시공업체들을 만나보세요
-            </p>
-          </div>
-
-          <Suspense fallback={<ContractorGridSkeleton />}>
-            <ContractorGrid contractors={contractors} />
-          </Suspense>
-        </div>
-      </section>
-
-      {/* Latest Portfolios by Contractor Section */}
-      {latestPortfolios.length > 0 && (
-        <section className="py-16 px-6 bg-gradient-to-r from-gray-900/50 to-gray-800/50">
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-                최신 시공 사례
-              </h2>
-              <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-                각 시공업체별 최신 포트폴리오 3개씩을 확인해보세요
-              </p>
-            </div>
-
-            <Suspense fallback={<ContractorGridSkeleton />}>
-              <FeaturedPortfolios portfolios={latestPortfolios} />
-            </Suspense>
-          </div>
-        </section>
-      )}
+      <HomepageUxCompanySection
+        companies={homepageCompanies}
+        categories={categories}
+        sort={sort}
+        majorCategoryId={majorCategoryId}
+        midCategoryId={midCategoryId}
+        totalCount={totalCount}
+      />
       </div>
       </BreadcrumbWrapper>
     </Suspense>

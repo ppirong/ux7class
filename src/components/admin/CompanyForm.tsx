@@ -128,15 +128,36 @@ export default function CompanyForm({ groupId, company }: CompanyFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="downloadPrice">다운로드 가격</Label>
-        <Input
-          id="downloadPrice"
-          name="downloadPrice"
-          type="number"
-          min={0}
-          defaultValue={company?.downloadPrice ?? 0}
-          required
-        />
+        <Label htmlFor="uxImprovementFile">UX 개선 제안 보고서 등록</Label>
+        <Input id="uxImprovementFile" name="uxImprovementFile" type="file" />
+        {company?.uxImprovementFileName && (
+          <p className="text-sm text-muted-foreground">현재 파일: {company.uxImprovementFileName}</p>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="downloadPrice">UX 상세 보고서 다운로드 가격</Label>
+          <Input
+            id="downloadPrice"
+            name="downloadPrice"
+            type="number"
+            min={0}
+            defaultValue={company?.downloadPrice ?? 0}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="improvementDownloadPrice">UX 개선 제안 보고서 다운로드 가격</Label>
+          <Input
+            id="improvementDownloadPrice"
+            name="improvementDownloadPrice"
+            type="number"
+            min={0}
+            defaultValue={company?.improvementDownloadPrice ?? 0}
+            required
+          />
+        </div>
       </div>
 
       <div className="flex flex-col gap-3">

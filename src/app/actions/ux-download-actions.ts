@@ -69,6 +69,44 @@ export async function downloadUxSummaryAction(
   }
 }
 
+export async function downloadUxImprovementAction(
+  companyId: number
+): Promise<DownloadActionResult> {
+  try {
+    const input = CompanyIdSchema.parse({ companyId })
+    const { userId } = await auth()
+    if (!userId) {
+      return { success: false, message: "유료 보고서를 다운로드하려면 로그인이 필요합니다." }
+    }
+
+    const company = await getUxCompanyById(input.companyId)
+    if (!company || !company.uxImprovementFileUrl) {
+      return { success: false, message: "UX 개선 제안 보고서를 찾을 수 없습니다." }
+    }
+
+    const paid = await getPaidPaymentByUserAndCompany(userId, company.id)
+    if (!paid) {
+      return { success: false, message: "결제 후 개선 제안 보고서를 다운로드할 수 있습니다." }
+    }
+
+    await incrementUxCompanyViewCount(company.id)
+    await incrementUxCompanyDownloadCount(company.id)
+    revalidatePath("/")
+    revalidatePath("/dashboard")
+    revalidatePath(`/ux-report/${company.id}`)
+
+    return {
+      success: true,
+      message: "다운로드를 시작합니다.",
+      url: company.uxImprovementFileUrl,
+      fileName: company.uxImprovementFileName ?? "ux-improvement-report",
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "개선 제안 보고서 다운로드에 실패했습니다."
+    return { success: false, message }
+  }
+}
+
 export async function downloadUxDetailAction(
   companyId: number
 ): Promise<DownloadActionResult> {

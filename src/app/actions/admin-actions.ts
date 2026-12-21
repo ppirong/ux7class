@@ -45,6 +45,7 @@ const CompanyFieldsSchema = z.object({
   loginId: z.string().trim().min(1, "로그인 ID를 입력해주세요.").max(255),
   loginPassword: z.string().min(1, "로그인 비밀번호를 입력해주세요.").max(255),
   downloadPrice: z.coerce.number().int().min(0),
+  improvementDownloadPrice: z.coerce.number().int().min(0),
   isPublic: z.boolean(),
   showOnHomepage: z.boolean(),
 })
@@ -301,6 +302,8 @@ async function parseCompanyForm(
     uxSummaryFileName: string | null
     uxDetailFileUrl: string | null
     uxDetailFileName: string | null
+    uxImprovementFileUrl: string | null
+    uxImprovementFileName: string | null
   }
 ) {
   const parsed = CompanyFieldsSchema.parse({
@@ -312,6 +315,7 @@ async function parseCompanyForm(
     loginId: getFormString(formData, "loginId"),
     loginPassword: getFormString(formData, "loginPassword"),
     downloadPrice: getFormString(formData, "downloadPrice"),
+    improvementDownloadPrice: getFormString(formData, "improvementDownloadPrice"),
     isPublic: getFormBoolean(formData, "isPublic"),
     showOnHomepage: getFormBoolean(formData, "showOnHomepage"),
   })
@@ -323,11 +327,14 @@ async function parseCompanyForm(
 
   const summaryFile = getFormFile(formData, "uxSummaryFile")
   const detailFile = getFormFile(formData, "uxDetailFile")
+  const improvementFile = getFormFile(formData, "uxImprovementFile")
 
   let uxSummaryFileUrl = existing?.uxSummaryFileUrl ?? null
   let uxSummaryFileName = existing?.uxSummaryFileName ?? null
   let uxDetailFileUrl = existing?.uxDetailFileUrl ?? null
   let uxDetailFileName = existing?.uxDetailFileName ?? null
+  let uxImprovementFileUrl = existing?.uxImprovementFileUrl ?? null
+  let uxImprovementFileName = existing?.uxImprovementFileName ?? null
 
   if (summaryFile) {
     const uploaded = await uploadReportFile(summaryFile)
@@ -339,6 +346,12 @@ async function parseCompanyForm(
     const uploaded = await uploadReportFile(detailFile)
     uxDetailFileUrl = uploaded.url
     uxDetailFileName = uploaded.fileName
+  }
+
+  if (improvementFile) {
+    const uploaded = await uploadReportFile(improvementFile)
+    uxImprovementFileUrl = uploaded.url
+    uxImprovementFileName = uploaded.fileName
   }
 
   if (!uxSummaryFileUrl) {
@@ -354,6 +367,8 @@ async function parseCompanyForm(
     uxSummaryFileName,
     uxDetailFileUrl,
     uxDetailFileName,
+    uxImprovementFileUrl,
+    uxImprovementFileName,
   }
 }
 

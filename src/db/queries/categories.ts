@@ -60,6 +60,36 @@ export async function getCategoryTreeForAdmin() {
   }))
 }
 
+export async function getHomepageCategoryTree(): Promise<
+  Array<{
+    id: number
+    name: string
+    midCategories: Array<{
+      id: number
+      majorCategoryId: number
+      name: string
+    }>
+  }>
+> {
+  await ensureDefaultCategories()
+  const [majors, mids] = await Promise.all([
+    getMajorCategories(),
+    getMidCategories(),
+  ])
+
+  return majors.map((major) => ({
+    id: major.id,
+    name: major.name,
+    midCategories: mids
+      .filter((mid) => mid.majorCategoryId === major.id)
+      .map((mid) => ({
+        id: mid.id,
+        majorCategoryId: mid.majorCategoryId,
+        name: mid.name,
+      })),
+  }))
+}
+
 export async function getMajorCategories() {
   return db
     .select()
