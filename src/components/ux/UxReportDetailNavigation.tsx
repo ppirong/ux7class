@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import type { ClientUxReportNavigation } from "@/lib/dto-mappers"
 import type { CompanySortValue } from "@/lib/ux-class-defaults"
+import { clearDetailOpenedFromHome } from "@/lib/homepage-ux-state"
 
 interface UxReportDetailNavigationProps {
   navigation: ClientUxReportNavigation
@@ -19,8 +20,9 @@ export default function UxReportDetailNavigation({
 
   const navigateToReport = useCallback(
     (companyId: number): void => {
+      clearDetailOpenedFromHome()
       window.scrollTo(0, 0)
-      router.push(`/ux-report/${companyId}?sort=${sort}`)
+      router.push(`/ux-report/${companyId}?sort=${sort}`, { scroll: true })
     },
     [router, sort]
   )

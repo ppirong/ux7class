@@ -20,6 +20,8 @@ interface SortSelectProps {
   pathname: string
   paramName?: string
   extraParams?: Record<string, string>
+  preserveScroll?: boolean
+  onBeforeChange?: (nextValue: string) => void | Promise<void>
 }
 
 export default function SortSelect({
@@ -28,6 +30,8 @@ export default function SortSelect({
   pathname,
   paramName = "sort",
   extraParams,
+  preserveScroll = false,
+  onBeforeChange,
 }: SortSelectProps) {
   const router = useRouter()
 
@@ -35,14 +39,19 @@ export default function SortSelect({
     <Select
       value={value}
       onValueChange={(nextValue: string) => {
-        const params = new URLSearchParams()
-        if (extraParams) {
-          for (const [key, extraValue] of Object.entries(extraParams)) {
-            params.set(key, extraValue)
+        void (async () => {
+          await onBeforeChange?.(nextValue)
+          const params = new URLSearchParams()
+          if (extraParams) {
+            for (const [key, extraValue] of Object.entries(extraParams)) {
+              params.set(key, extraValue)
+            }
           }
-        }
-        params.set(paramName, nextValue)
-        router.push(`${pathname}?${params.toString()}`)
+          params.set(paramName, nextValue)
+          router.push(`${pathname}?${params.toString()}`, {
+            scroll: !preserveScroll,
+          })
+        })()
       }}
     >
       <SelectTrigger className="w-[220px] bg-background/60">

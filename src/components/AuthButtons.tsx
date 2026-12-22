@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { SignInButton, SignUpButton, Show, UserButton, useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
-import { Settings, List, LayoutDashboard } from "lucide-react";
+import { Settings, LayoutDashboard } from "lucide-react";
 import ClientOnly from "./ClientOnly";
 import { useLoading } from "@/context/LoadingContext";
 import { ContractorProfileSkeleton } from "./ContractorProfileSkeleton";
@@ -73,7 +73,7 @@ function useUserType(): UserTypeInfo {
 }
 
 export default function AuthButtons() {
-  const { isContractor, isAdmin, isLoading } = useUserType();
+  const { isContractor, isAdmin } = useUserType();
   const { setLoading } = useLoading();
   const [showContractorSkeleton, setShowContractorSkeleton] = useState(false);
 
@@ -124,40 +124,30 @@ export default function AuthButtons() {
             </SignUpButton>
           </Show>
           <Show when="signed-in">
-            {isLoading ? (
-              <div className="h-8 w-8 bg-muted rounded-full animate-pulse" />
-            ) : (
-              <UserButton>
-                <UserButton.MenuItems>
-                  {isAdmin ? (
-                    <UserButton.Action
-                      label="대시보드"
-                      labelIcon={<LayoutDashboard className="w-4 h-4" />}
-                      onClick={() => window.location.href = '/admin'}
-                    />
-                  ) : (
-                    <UserButton.Action
-                      label="대시보드"
-                      labelIcon={<LayoutDashboard className="w-4 h-4" />}
-                      onClick={() => window.location.href = '/dashboard'}
-                    />
-                  )}
-                  {isContractor ? (
-                    <UserButton.Action
-                      label="업체 프로필 수정"
-                      labelIcon={<Settings className="w-4 h-4" />}
-                      onClick={handleContractorProfileEdit}
-                    />
-                  ) : (
-                    <UserButton.Action
-                      label="견적 요청 목록"
-                      labelIcon={<List className="w-4 h-4" />}
-                      onClick={() => window.location.href = '/quote-request/list'}
-                    />
-                  )}
-                </UserButton.MenuItems>
-              </UserButton>
-            )}
+            <UserButton>
+              <UserButton.MenuItems>
+                {isAdmin ? (
+                  <UserButton.Action
+                    label="대시보드"
+                    labelIcon={<LayoutDashboard className="w-4 h-4" />}
+                    onClick={() => window.location.href = '/admin'}
+                  />
+                ) : (
+                  <UserButton.Action
+                    label="대시보드"
+                    labelIcon={<LayoutDashboard className="w-4 h-4" />}
+                    onClick={() => window.location.href = '/dashboard'}
+                  />
+                )}
+                {isContractor ? (
+                  <UserButton.Action
+                    label="업체 프로필 수정"
+                    labelIcon={<Settings className="w-4 h-4" />}
+                    onClick={handleContractorProfileEdit}
+                  />
+                ) : null}
+              </UserButton.MenuItems>
+            </UserButton>
           </Show>
         </div>
       </ClientOnly>

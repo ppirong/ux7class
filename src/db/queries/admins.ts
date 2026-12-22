@@ -58,6 +58,16 @@ export async function bindAdminClerkUserId(adminId: number, clerkUserId: string)
   return updated ?? null
 }
 
+export async function isAdminByClerkUserId(clerkUserId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: admins.id })
+    .from(admins)
+    .where(eq(admins.clerkUserId, clerkUserId))
+    .limit(1)
+
+  return rows.length > 0
+}
+
 export async function isAdminUser(params: {
   clerkUserId: string
   emails: string[]

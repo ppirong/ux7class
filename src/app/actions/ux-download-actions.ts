@@ -1,7 +1,8 @@
 "use server"
 
 import { z } from "zod"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
+import { HOMEPAGE_PUBLIC_CACHE_TAG } from "@/lib/homepage-cache"
 import { auth } from "@clerk/nextjs/server"
 import {
   getUxCompanyById,
@@ -56,6 +57,7 @@ export async function downloadUxSummaryAction(
     await incrementUxCompanyDownloadCount(company.id)
     revalidatePath("/")
     revalidatePath("/dashboard")
+    revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
 
     return {
       success: true,
@@ -93,6 +95,7 @@ export async function downloadUxImprovementAction(
     await incrementUxCompanyDownloadCount(company.id)
     revalidatePath("/")
     revalidatePath("/dashboard")
+    revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
     revalidatePath(`/ux-report/${company.id}`)
 
     return {
@@ -131,6 +134,7 @@ export async function downloadUxDetailAction(
     await incrementUxCompanyDownloadCount(company.id)
     revalidatePath("/")
     revalidatePath("/dashboard")
+    revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
 
     return {
       success: true,
@@ -156,6 +160,7 @@ export async function openUxPaymentDialogAction(
 
     await incrementUxCompanyViewCount(company.id)
     revalidatePath("/")
+    revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
 
     return {
       success: true,

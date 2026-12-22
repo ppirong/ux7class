@@ -1,17 +1,21 @@
 import React from "react"
 import { notFound } from "next/navigation"
+import { after } from "next/server"
 import { Calendar, Download, Eye } from "lucide-react"
 import BreadcrumbWrapper from "@/components/BreadcrumbWrapper"
 import PdfFullViewer from "@/components/ux/PdfFullViewer"
 import UxReportDetailDownloads from "@/components/ux/UxReportDetailDownloads"
 import UxReportDetailNavigation from "@/components/ux/UxReportDetailNavigation"
+import UxReportDetailScrollTop from "@/components/ux/UxReportDetailScrollTop"
+import HomepageVisitRefreshMarker from "@/components/ux/HomepageVisitRefreshMarker"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   getHomepageUxCompanyById,
-  getHomepageUxReportNavigation,
   incrementUxCompanyViewCount,
 } from "@/db/queries/ux-companies"
+import { getCachedHomepageUxReportNavigation } from "@/lib/homepage-cache"
 import { getPaidPaymentByUserAndCompany } from "@/db/queries/ux-payments"
+import { incrementMemberCompanyVisit } from "@/db/queries/ux-member-company-visits"
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items"
 import {
   mapUxReportDetailForClient,
@@ -19,9 +23,6 @@ import {
 } from "@/lib/dto-mappers"
 import { getOptionalMemberId } from "@/lib/member-auth"
 import { parseCompanySort } from "@/lib/ux-class-defaults"
-
-export const dynamic = "force-dynamic"
-export const revalidate = 0
 
 function formatDisplayDate(value: string): string {
   return new Date(value).toLocaleDateString("ko-KR", {
@@ -47,18 +48,36 @@ export default async function UxReportDetailPage({
     notFound()
   }
 
-  const company = await getHomepageUxCompanyById(companyId)
+  const [company, userId] = await Promise.all([
+    getHomepageUxCompanyById(companyId),
+    getOptionalMemberId(),
+  ])
   if (!company) {
     notFound()
   }
 
-  const updatedCompany = (await incrementUxCompanyViewCount(company.id)) ?? company
-  const userId = await getOptionalMemberId()
-  const paid = userId
-    ? await getPaidPaymentByUserAndCompany(userId, updatedCompany.id)
-    : null
-  const navigation = await getHomepageUxReportNavigation(updatedCompany.id, sort)
-  const report = mapUxReportDetailForClient(updatedCompany, Boolean(paid))
+  after(async () => {
+    try {
+      await incrementUxCompanyViewCount(company.id)
+      if (userId) {
+        await incrementMemberCompanyVisit(userId, company.id)
+      }
+    } catch (error) {
+      console.error("조회 기록 저장 실패:", error)
+    }
+  })
+
+  const [paid, navigation] = await Promise.all([
+    userId
+      ? getPaidPaymentByUserAndCompany(userId, company.id)
+      : Promise.resolve(null),
+    getCachedHomepageUxReportNavigation(company.id, sort),
+  ])
+
+  const report = mapUxReportDetailForClient(
+    { ...company, viewCount: company.viewCount + 1 },
+    Boolean(paid)
+  )
   const clientNavigation = mapUxReportNavigationForClient(navigation)
 
   return (
@@ -69,6 +88,8 @@ export default async function UxReportDetailPage({
       className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white"
     >
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
+        <UxReportDetailScrollTop />
+        <HomepageVisitRefreshMarker />
         <UxReportDetailNavigation navigation={clientNavigation} sort={sort} />
 
         <div className="mb-8">

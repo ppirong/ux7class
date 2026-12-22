@@ -3,6 +3,7 @@ import { currentUser } from "@clerk/nextjs/server"
 import { requireMember } from "@/lib/member-auth"
 import UxEvaluationRequestForm from "@/components/UxEvaluationRequestForm"
 import BreadcrumbWrapper from "@/components/BreadcrumbWrapper"
+import UxReportDetailScrollTop from "@/components/ux/UxReportDetailScrollTop"
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items"
 
 export const metadata = {
@@ -28,6 +29,7 @@ export default async function UxEvaluationRequestCreatePage() {
         pageName="ux-evaluation-request-create"
         breadcrumbItem={defaultBreadcrumbItems.uxEvaluationRequestCreate()}
       >
+        <UxReportDetailScrollTop />
         <UxEvaluationRequestForm userEmail={userEmail} />
       </BreadcrumbWrapper>
     </Suspense>

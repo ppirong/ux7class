@@ -1,6 +1,7 @@
-import SortSelect from "@/components/admin/SortSelect"
 import HomepageUxCategoryFilters from "@/components/ux/HomepageUxCategoryFilters"
+import HomepageUxPreferenceUrlSync from "@/components/ux/HomepageUxPreferenceUrlSync"
 import HomepageUxReportsScrollKeeper from "@/components/ux/HomepageUxReportsScrollKeeper"
+import HomepageUxSortSelect from "@/components/ux/HomepageUxSortSelect"
 import UxReportCard from "@/components/ux/UxReportCard"
 import type {
   ClientHomepageCompany,
@@ -28,17 +29,15 @@ export default function HomepageUxCompanySection({
   midCategoryId,
   totalCount,
 }: HomepageUxCompanySectionProps) {
-  const extraParams: Record<string, string> = {}
-  if (majorCategoryId) {
-    extraParams.major = String(majorCategoryId)
-  }
-  if (midCategoryId) {
-    extraParams.mid = String(midCategoryId)
-  }
-
   return (
     <section id="ux-reports" className="py-16 px-6">
       <HomepageUxReportsScrollKeeper
+        majorCategoryId={majorCategoryId}
+        midCategoryId={midCategoryId}
+        sort={sort}
+      />
+      <HomepageUxPreferenceUrlSync
+        sort={sort}
         majorCategoryId={majorCategoryId}
         midCategoryId={midCategoryId}
       />
@@ -60,12 +59,11 @@ export default function HomepageUxCompanySection({
             sort={sort}
           />
           <div className="sm:ml-auto">
-            <SortSelect
+            <HomepageUxSortSelect
               value={sort}
               options={COMPANY_SORT_OPTIONS}
-              pathname="/"
-              paramName="sort"
-              extraParams={extraParams}
+              majorCategoryId={majorCategoryId}
+              midCategoryId={midCategoryId}
             />
           </div>
         </div>

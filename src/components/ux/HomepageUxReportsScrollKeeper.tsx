@@ -1,48 +1,113 @@
 "use client"
 
 import { useLayoutEffect } from "react"
+import { useRouter } from "next/navigation"
+import {
+  clearHomepageUxReportsScroll,
+  consumeHomepageReturnPending,
+  consumeHomepageVisitRefreshPending,
+  isHomepageReturnPending,
+  readHomepageUxReportsScroll,
+  saveHomepageReturnPath,
+  saveHomepageUxReportsScroll,
+} from "@/lib/homepage-ux-state"
 
-const STORAGE_KEY = "homepage-ux-reports-scroll-y"
-
-export function saveHomepageUxReportsScroll(): void {
-  sessionStorage.setItem(STORAGE_KEY, String(window.scrollY))
-}
+export { saveHomepageUxReportsScroll }
 
 interface HomepageUxReportsScrollKeeperProps {
   majorCategoryId: number | null
   midCategoryId: number | null
+  sort: string
+}
+
+function isHomepagePath(): boolean {
+  return window.location.pathname === "/"
+}
+
+function restoreScroll(scrollY: number): void {
+  if (!isHomepagePath()) {
+    return
+  }
+  window.scrollTo(0, scrollY)
 }
 
 export default function HomepageUxReportsScrollKeeper({
   majorCategoryId,
   midCategoryId,
+  sort,
 }: HomepageUxReportsScrollKeeperProps) {
+  const router = useRouter()
+
   useLayoutEffect(() => {
-    const saved = sessionStorage.getItem(STORAGE_KEY)
-    if (saved === null) {
+    if (!isHomepagePath()) {
       return
     }
 
-    const scrollY = Number(saved)
-    if (!Number.isFinite(scrollY)) {
-      sessionStorage.removeItem(STORAGE_KEY)
+    saveHomepageReturnPath(`${window.location.pathname}${window.location.search}`)
+
+    const refreshVisitCountsIfNeeded = (): void => {
+      if (consumeHomepageVisitRefreshPending()) {
+        router.refresh()
+      }
+    }
+
+    refreshVisitCountsIfNeeded()
+
+    const shouldRestore =
+      isHomepageReturnPending() || readHomepageUxReportsScroll() !== null
+    if (!shouldRestore) {
       return
     }
 
-    const restoreScroll = (): void => {
-      window.scrollTo(0, scrollY)
+    const scrollY = readHomepageUxReportsScroll()
+    if (scrollY === null) {
+      consumeHomepageReturnPending()
+      return
     }
 
-    restoreScroll()
-    const frameId = window.requestAnimationFrame(() => {
-      restoreScroll()
-      sessionStorage.removeItem(STORAGE_KEY)
-    })
+    restoreScroll(scrollY)
+
+    const frameIds: number[] = []
+    const timeoutIds: number[] = []
+
+    const restoreAgain = (): void => {
+      restoreScroll(scrollY)
+    }
+
+    frameIds.push(window.requestAnimationFrame(restoreAgain))
+    timeoutIds.push(window.setTimeout(restoreAgain, 50))
+    timeoutIds.push(window.setTimeout(restoreAgain, 150))
+    timeoutIds.push(window.setTimeout(restoreAgain, 300))
+    timeoutIds.push(window.setTimeout(restoreAgain, 600))
+    timeoutIds.push(
+      window.setTimeout(() => {
+        restoreAgain()
+        const latestScroll = readHomepageUxReportsScroll()
+        if (latestScroll === scrollY) {
+          consumeHomepageReturnPending()
+          clearHomepageUxReportsScroll()
+        }
+      }, 1000)
+    )
+
+    const handlePageShow = (): void => {
+      restoreAgain()
+      refreshVisitCountsIfNeeded()
+    }
+    window.addEventListener("pageshow", handlePageShow)
+    window.addEventListener("popstate", handlePageShow)
 
     return () => {
-      window.cancelAnimationFrame(frameId)
+      for (const frameId of frameIds) {
+        window.cancelAnimationFrame(frameId)
+      }
+      for (const timeoutId of timeoutIds) {
+        window.clearTimeout(timeoutId)
+      }
+      window.removeEventListener("pageshow", handlePageShow)
+      window.removeEventListener("popstate", handlePageShow)
     }
-  }, [majorCategoryId, midCategoryId])
+  }, [majorCategoryId, midCategoryId, router, sort])
 
   return null
 }

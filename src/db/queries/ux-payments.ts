@@ -39,7 +39,7 @@ export async function getPaidPaymentByUserAndCompany(
   companyId: number
 ) {
   const rows = await db
-    .select()
+    .select({ id: uxPayments.id })
     .from(uxPayments)
     .where(
       and(

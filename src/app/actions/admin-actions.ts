@@ -1,7 +1,8 @@
 "use server"
 
 import { z } from "zod"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
+import { HOMEPAGE_PUBLIC_CACHE_TAG } from "@/lib/homepage-cache"
 import { redirect } from "next/navigation"
 import { put } from "@vercel/blob"
 import { v4 as uuidv4 } from "uuid"
@@ -127,6 +128,8 @@ async function uploadReportFile(file: File): Promise<{ url: string; fileName: st
 
 function revalidateAdminPaths(groupId?: number): void {
   revalidatePath("/admin")
+  revalidatePath("/")
+  revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
   if (groupId) {
     revalidatePath(`/admin/groups/${groupId}`)
     revalidatePath(`/admin/groups/${groupId}/companies/new`)

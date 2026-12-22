@@ -1,9 +1,11 @@
 "use server"
 
 import { z } from "zod"
+import { revalidateTag } from "next/cache"
 import { currentUser } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
 import { createUxEvaluationRequest } from "@/db/queries/ux-evaluation-requests"
+import { HOMEPAGE_PUBLIC_CACHE_TAG } from "@/lib/homepage-cache"
 import {
   UxEvaluationRequestSchema,
   type UxEvaluationRequestFormData,
@@ -29,10 +31,8 @@ export async function createUxEvaluationRequestAction(
     requesterEmail: userEmail,
   })
 
-  let createdRequest
-
   try {
-    createdRequest = await createUxEvaluationRequest({
+    await createUxEvaluationRequest({
       clerkUserId: userId,
       requesterName: validatedData.requesterName,
       requesterPhone: validatedData.requesterPhone,
@@ -47,6 +47,7 @@ export async function createUxEvaluationRequestAction(
           : undefined,
       status: "pending_payment",
     })
+    revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
   } catch (error) {
     console.error("UX 평가 요청 생성 실패:", error)
 
@@ -57,5 +58,5 @@ export async function createUxEvaluationRequestAction(
     throw new Error("UX 평가 요청 중 오류가 발생했습니다. 다시 시도해주세요.")
   }
 
-  redirect(`/ux-evaluation-request/success?id=${createdRequest.id.toString()}`)
+  redirect("/dashboard?tab=requests")
 }

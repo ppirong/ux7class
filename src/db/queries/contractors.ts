@@ -186,6 +186,16 @@ export async function getContractorByUserId(clerkUserId: string) {
   return result[0] || null
 }
 
+export async function hasContractorByUserId(clerkUserId: string): Promise<boolean> {
+  const result = await db
+    .select({ id: contractors.id })
+    .from(contractors)
+    .where(eq(contractors.clerkUserId, clerkUserId))
+    .limit(1)
+
+  return result.length > 0
+}
+
 // 업체 검색 (이름, 지역, 서비스 타입으로 검색)
 export async function searchContractors(searchTerm: string, limit: number = 12) {
   const contractorsData = await db

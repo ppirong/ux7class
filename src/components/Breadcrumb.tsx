@@ -6,6 +6,12 @@ import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import navigationHistory from "@/lib/navigationHistory";
 import { waitForNavigationComplete, buildPathWithQuery } from "@/lib/smart-navigation";
+import {
+  clearDetailOpenedFromHome,
+  getHomepageReturnPath,
+  markHomepageReturnPending,
+  wasDetailOpenedFromHome,
+} from "@/lib/homepage-ux-state";
 
 import { BreadcrumbItem } from '@/lib/breadcrumb-items';
 
@@ -60,6 +66,28 @@ export default function Breadcrumb({ items, className }: BreadcrumbProps) {
               )}
               onClick={async () => {
                 if (!isClickable) return;
+
+                const isReturningHomeFromUxReport =
+                  item.pageName === "home" &&
+                  typeof window !== "undefined" &&
+                  window.location.pathname.startsWith("/ux-report/");
+
+                if (isReturningHomeFromUxReport) {
+                  markHomepageReturnPending();
+                  navigationHistory.cleanupHistoryForBreadcrumbNavigation(item.pageName);
+
+                  if (wasDetailOpenedFromHome()) {
+                    clearDetailOpenedFromHome();
+                    router.back();
+                    return;
+                  }
+
+                  const fallbackHomePath =
+                    getHomepageReturnPath() ??
+                    buildPathWithQuery(item.path, item.queryParams);
+                  router.push(fallbackHomePath, { scroll: false });
+                  return;
+                }
                 
                 // 브레드크럼에서 이전 단계로 돌아갈 때 히스토리 정리
                 navigationHistory.cleanupHistoryForBreadcrumbNavigation(item.pageName);

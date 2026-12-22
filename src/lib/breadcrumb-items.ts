@@ -120,6 +120,13 @@ export const defaultBreadcrumbItems = {
     { icon: "FileText" }
   ),
 
+  uxEvaluationRequestList: () => createBreadcrumbItem(
+    "ux-evaluation-request-list",
+    "UX 평가 요청 목록",
+    "/dashboard?tab=requests",
+    { icon: "List" }
+  ),
+
   uxEvaluationRequestSuccess: () => createBreadcrumbItem(
     "ux-evaluation-request-success",
     "요청 완료",

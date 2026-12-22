@@ -6,6 +6,8 @@ import {
   uxCompanies,
   uxEvaluationRequests,
   uxGroups,
+  uxMemberCompanyVisits,
+  uxMemberHomepagePreferences,
   uxPayments,
 } from "@/db/schema"
 
@@ -16,3 +18,5 @@ export type UxGroup = InferSelectModel<typeof uxGroups>
 export type UxCompany = InferSelectModel<typeof uxCompanies>
 export type UxPayment = InferSelectModel<typeof uxPayments>
 export type UxEvaluationRequest = InferSelectModel<typeof uxEvaluationRequests>
+export type UxMemberHomepagePreference = InferSelectModel<typeof uxMemberHomepagePreferences>
+export type UxMemberCompanyVisit = InferSelectModel<typeof uxMemberCompanyVisits>

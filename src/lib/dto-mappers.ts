@@ -1,5 +1,8 @@
-import type { UxCompany } from "@/types/database"
-import type { HomepageUxCompanySource } from "@/db/queries/ux-companies"
+import type { UxEvaluationRequest } from "@/types/database"
+import type {
+  HomepageUxCompanyDetailSource,
+  HomepageUxCompanySource,
+} from "@/db/queries/ux-companies"
 import type { PaymentHistorySource } from "@/db/queries/ux-payments"
 import { mapArraySafely, toISOString, toSafeNumber } from "@/lib/dto-utils"
 
@@ -37,9 +40,23 @@ export interface ClientHomepageCompany {
   hasDetailFile: boolean
   hasImprovementFile: boolean
   hasPaid: boolean
+  visitCount: number
   majorCategoryName: string
   midCategoryName: string | null
   categoryLabel: string
+}
+
+export interface ClientUxEvaluationRequest {
+  id: number
+  requesterName: string
+  requesterPhone: string
+  requesterEmail: string
+  siteUrl: string
+  signupUrl: string
+  requestNotes: string | null
+  status: string
+  createdAt: string
+  updatedAt: string
 }
 
 export interface ClientUxReportDetail {
@@ -143,7 +160,8 @@ export function mapHomepageCategoryTreeForClient(
 
 export function mapHomepageCompanyForClient(
   db: HomepageUxCompanySource,
-  paidCompanyIds: number[]
+  paidCompanyIds: number[],
+  visitCounts: Record<number, number> = {}
 ): ClientHomepageCompany {
   const midCategoryName = db.midCategoryName?.trim() ? db.midCategoryName.trim() : null
 
@@ -159,10 +177,11 @@ export function mapHomepageCompanyForClient(
     uxSummaryFileName: db.uxSummaryFileName,
     uxDetailFileName: db.uxDetailFileName,
     uxImprovementFileName: db.uxImprovementFileName,
-    hasSummaryFile: Boolean(db.uxSummaryFileUrl),
-    hasDetailFile: Boolean(db.uxDetailFileUrl),
-    hasImprovementFile: Boolean(db.uxImprovementFileUrl),
+    hasSummaryFile: db.hasSummaryFile,
+    hasDetailFile: db.hasDetailFile,
+    hasImprovementFile: db.hasImprovementFile,
     hasPaid: paidCompanyIds.includes(db.id),
+    visitCount: toSafeNumber(visitCounts[db.id] ?? 0),
     majorCategoryName: db.majorCategoryName,
     midCategoryName,
     categoryLabel: getHomepageCategoryLabel(db.majorCategoryName, midCategoryName),
@@ -170,7 +189,7 @@ export function mapHomepageCompanyForClient(
 }
 
 export function mapUxReportDetailForClient(
-  db: UxCompany,
+  db: HomepageUxCompanyDetailSource,
   hasPaid: boolean
 ): ClientUxReportDetail {
   return {
@@ -213,9 +232,35 @@ export function mapUxReportNavigationForClient(navigation: {
 
 export function mapHomepageCompaniesForClient(
   rows: HomepageUxCompanySource[],
-  paidCompanyIds: number[]
+  paidCompanyIds: number[],
+  visitCounts: Record<number, number> = {}
 ): ClientHomepageCompany[] {
-  return mapArraySafely(rows, (row) => mapHomepageCompanyForClient(row, paidCompanyIds))
+  return mapArraySafely(rows, (row) =>
+    mapHomepageCompanyForClient(row, paidCompanyIds, visitCounts)
+  )
+}
+
+export function mapUxEvaluationRequestForClient(
+  db: UxEvaluationRequest
+): ClientUxEvaluationRequest {
+  return {
+    id: db.id,
+    requesterName: db.requesterName,
+    requesterPhone: db.requesterPhone,
+    requesterEmail: db.requesterEmail,
+    siteUrl: db.siteUrl,
+    signupUrl: db.signupUrl,
+    requestNotes: db.requestNotes,
+    status: db.status,
+    createdAt: toISOString(db.createdAt),
+    updatedAt: toISOString(db.updatedAt),
+  }
+}
+
+export function mapUxEvaluationRequestsForClient(
+  rows: UxEvaluationRequest[]
+): ClientUxEvaluationRequest[] {
+  return mapArraySafely(rows, mapUxEvaluationRequestForClient)
 }
 
 export function mapPaymentHistoryForClient(

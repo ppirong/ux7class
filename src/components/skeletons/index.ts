@@ -10,6 +10,7 @@ import PortfolioFormSkeleton from './PortfolioFormSkeleton';
 import QuoteRequestFormSkeleton from './QuoteRequestFormSkeleton';
 import QuoteRequestListSkeleton from './QuoteRequestListSkeleton';
 import UxEvaluationRequestFormSkeleton from './UxEvaluationRequestFormSkeleton';
+import UxEvaluationRequestListSkeleton from './UxEvaluationRequestListSkeleton';
 
 // 페이지별 스켈레톤 매핑
 export const pageSkeletonMap = {
@@ -32,6 +33,7 @@ export const pageSkeletonMap = {
 
   // UX 평가 요청 관련
   'ux-evaluation-request-create': UxEvaluationRequestFormSkeleton,
+  'ux-evaluation-request-list': UxEvaluationRequestListSkeleton,
   'ux-evaluation-request-success': UxEvaluationRequestFormSkeleton,
   
   // 업체 등록/수정
@@ -55,6 +57,7 @@ export {
   QuoteRequestFormSkeleton,
   QuoteRequestListSkeleton,
   UxEvaluationRequestFormSkeleton,
+  UxEvaluationRequestListSkeleton,
 };
 
 // 브레드크럼 네비게이션 로딩 시 목적지 페이지에 따른 스켈레톤 선택

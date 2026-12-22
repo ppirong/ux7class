@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Poppins } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { dark } from "@clerk/ui/themes";
@@ -8,13 +9,13 @@ import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { Toaster } from "@/components/ui/sonner";
 import { LoadingProvider } from "@/context/LoadingContext";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
-import { LoadingButton } from "@/components/LoadingButton";
 import "./globals.css";
 
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -93,16 +94,13 @@ export default function RootLayout({
           <LoadingProvider>
             <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
               <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-                <LoadingButton
+                <Link
                   href="/"
-                  variant="ghost"
-                  className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent hover:opacity-80 transition-all duration-300 hover:scale-105 cursor-pointer p-0 h-auto hover:bg-transparent"
+                  className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent hover:opacity-80 transition-all duration-300 hover:scale-105"
                   aria-label="홈으로 이동"
-                  useGlobalLoading={true}
-                  loadingText="홈으로 이동 중..."
                 >
                   UX7CLASS
-                </LoadingButton>
+                </Link>
                 <AuthButtons />
               </div>
             </header>

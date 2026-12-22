@@ -71,11 +71,29 @@ export async function getHomepageCategoryTree(): Promise<
     }>
   }>
 > {
-  await ensureDefaultCategories()
   const [majors, mids] = await Promise.all([
     getMajorCategories(),
     getMidCategories(),
   ])
+
+  if (majors.length === 0) {
+    await ensureDefaultCategories()
+    const [seededMajors, seededMids] = await Promise.all([
+      getMajorCategories(),
+      getMidCategories(),
+    ])
+    return seededMajors.map((major) => ({
+      id: major.id,
+      name: major.name,
+      midCategories: seededMids
+        .filter((mid) => mid.majorCategoryId === major.id)
+        .map((mid) => ({
+          id: mid.id,
+          majorCategoryId: mid.majorCategoryId,
+          name: mid.name,
+        })),
+    }))
+  }
 
   return majors.map((major) => ({
     id: major.id,

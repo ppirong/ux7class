@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  compress: true,
   images: {
-    // 로컬 이미지 최적화 설정
     unoptimized: false,
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: 'http',
@@ -38,8 +40,9 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
+    optimizePackageImports: ["lucide-react", "@clerk/nextjs"],
     serverActions: {
-      bodySizeLimit: '10mb', // Server Actions body 크기 제한을 10MB로 증가
+      bodySizeLimit: '10mb',
     },
   },
 };

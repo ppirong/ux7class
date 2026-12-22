@@ -33,7 +33,6 @@ export default function BreadcrumbWrapper({
   // 브레드크럼 경로 업데이트
   useEffect(() => {
     const items = getBreadcrumbPath();
-    console.log(`BreadcrumbWrapper - ${pageName} 페이지의 브레드크럼 경로:`, items);
     setBreadcrumbItems(items);
   }, [getBreadcrumbPath, breadcrumbItem, pageName]);
 

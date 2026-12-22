@@ -18,16 +18,34 @@ export interface HomepageUxCompanySource {
   downloadCount: number
   downloadPrice: number
   improvementDownloadPrice: number
+  uxSummaryFileName: string | null
+  uxDetailFileName: string | null
+  uxImprovementFileName: string | null
+  hasSummaryFile: boolean
+  hasDetailFile: boolean
+  hasImprovementFile: boolean
+  majorCategoryId: number
+  midCategoryId: number | null
+  majorCategoryName: string
+  midCategoryName: string | null
+}
+
+export interface HomepageUxCompanyDetailSource {
+  id: number
+  name: string
+  uxClass: number
+  createdAt: Date
+  updatedAt: Date
+  viewCount: number
+  downloadCount: number
+  downloadPrice: number
+  improvementDownloadPrice: number
   uxSummaryFileUrl: string | null
   uxSummaryFileName: string | null
   uxDetailFileUrl: string | null
   uxDetailFileName: string | null
   uxImprovementFileUrl: string | null
   uxImprovementFileName: string | null
-  majorCategoryId: number
-  midCategoryId: number | null
-  majorCategoryName: string
-  midCategoryName: string | null
 }
 
 export interface UpsertUxCompanyInput {
@@ -199,12 +217,17 @@ export async function getHomepageUxCompanies(
       downloadCount: uxCompanies.downloadCount,
       downloadPrice: uxCompanies.downloadPrice,
       improvementDownloadPrice: uxCompanies.improvementDownloadPrice,
-      uxSummaryFileUrl: uxCompanies.uxSummaryFileUrl,
       uxSummaryFileName: uxCompanies.uxSummaryFileName,
-      uxDetailFileUrl: uxCompanies.uxDetailFileUrl,
       uxDetailFileName: uxCompanies.uxDetailFileName,
-      uxImprovementFileUrl: uxCompanies.uxImprovementFileUrl,
       uxImprovementFileName: uxCompanies.uxImprovementFileName,
+      hasSummaryFile: sql<boolean>`${uxCompanies.uxSummaryFileUrl} is not null`.mapWith(
+        Boolean
+      ),
+      hasDetailFile: sql<boolean>`${uxCompanies.uxDetailFileUrl} is not null`.mapWith(
+        Boolean
+      ),
+      hasImprovementFile:
+        sql<boolean>`${uxCompanies.uxImprovementFileUrl} is not null`.mapWith(Boolean),
       majorCategoryId: uxGroups.majorCategoryId,
       midCategoryId: uxGroups.midCategoryId,
       majorCategoryName: majorCategories.name,
@@ -227,9 +250,27 @@ export async function getHomepageUxCompanyCount(): Promise<number> {
   return rows[0]?.value ?? 0
 }
 
-export async function getHomepageUxCompanyById(id: number) {
+export async function getHomepageUxCompanyById(
+  id: number
+): Promise<HomepageUxCompanyDetailSource | null> {
   const rows = await db
-    .select()
+    .select({
+      id: uxCompanies.id,
+      name: uxCompanies.name,
+      uxClass: uxCompanies.uxClass,
+      createdAt: uxCompanies.createdAt,
+      updatedAt: uxCompanies.updatedAt,
+      viewCount: uxCompanies.viewCount,
+      downloadCount: uxCompanies.downloadCount,
+      downloadPrice: uxCompanies.downloadPrice,
+      improvementDownloadPrice: uxCompanies.improvementDownloadPrice,
+      uxSummaryFileUrl: uxCompanies.uxSummaryFileUrl,
+      uxSummaryFileName: uxCompanies.uxSummaryFileName,
+      uxDetailFileUrl: uxCompanies.uxDetailFileUrl,
+      uxDetailFileName: uxCompanies.uxDetailFileName,
+      uxImprovementFileUrl: uxCompanies.uxImprovementFileUrl,
+      uxImprovementFileName: uxCompanies.uxImprovementFileName,
+    })
     .from(uxCompanies)
     .where(and(eq(uxCompanies.id, id), getHomepageUxCompanyFilter()))
     .limit(1)
@@ -306,26 +347,20 @@ export async function getUxReportDownloadCount(): Promise<number> {
   return rows[0]?.value ?? 0
 }
 
-export async function incrementUxCompanyViewCount(id: number) {
-  const [updated] = await db
+export async function incrementUxCompanyViewCount(id: number): Promise<void> {
+  await db
     .update(uxCompanies)
     .set({
       viewCount: sql`${uxCompanies.viewCount} + 1`,
     })
     .where(eq(uxCompanies.id, id))
-    .returning()
-
-  return updated ?? null
 }
 
-export async function incrementUxCompanyDownloadCount(id: number) {
-  const [updated] = await db
+export async function incrementUxCompanyDownloadCount(id: number): Promise<void> {
+  await db
     .update(uxCompanies)
     .set({
       downloadCount: sql`${uxCompanies.downloadCount} + 1`,
     })
     .where(eq(uxCompanies.id, id))
-    .returning()
-
-  return updated ?? null
 }

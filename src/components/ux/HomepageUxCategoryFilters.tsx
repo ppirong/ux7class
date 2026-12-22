@@ -8,9 +8,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { saveHomepagePreferencesAction } from "@/app/actions/ux-homepage-preference-actions"
 import type { ClientHomepageMajorCategory } from "@/lib/dto-mappers"
 import type { CompanySortValue } from "@/lib/ux-class-defaults"
-import { saveHomepageUxReportsScroll } from "@/components/ux/HomepageUxReportsScrollKeeper"
+import {
+  buildHomepageQuery,
+  saveHomepageUxReportsScroll,
+} from "@/lib/homepage-ux-state"
 
 const ALL_VALUE = "all"
 
@@ -32,22 +36,6 @@ function parseSelectId(value: string): number | null {
   return parsed
 }
 
-function buildHomeQuery(params: {
-  sort: CompanySortValue
-  majorCategoryId: number | null
-  midCategoryId: number | null
-}): string {
-  const searchParams = new URLSearchParams()
-  searchParams.set("sort", params.sort)
-  if (params.majorCategoryId) {
-    searchParams.set("major", String(params.majorCategoryId))
-  }
-  if (params.midCategoryId) {
-    searchParams.set("mid", String(params.midCategoryId))
-  }
-  return `/?${searchParams.toString()}`
-}
-
 export default function HomepageUxCategoryFilters({
   categories,
   majorCategoryId,
@@ -61,20 +49,36 @@ export default function HomepageUxCategoryFilters({
   const showMidCategory = selectedMajor === null || midCategories.length > 0
   const midSelectDisabled = selectedMajor === null
 
+  const navigateWithFilters = async (
+    nextMajorCategoryId: number | null,
+    nextMidCategoryId: number | null
+  ): Promise<void> => {
+    saveHomepageUxReportsScroll()
+    try {
+      await saveHomepagePreferencesAction({
+        sort,
+        majorCategoryId: nextMajorCategoryId,
+        midCategoryId: nextMidCategoryId,
+      })
+    } catch (error) {
+      console.error("홈 페이지 필터 저장 오류:", error)
+    }
+    router.push(
+      buildHomepageQuery({
+        sort,
+        majorCategoryId: nextMajorCategoryId,
+        midCategoryId: nextMidCategoryId,
+      }),
+      { scroll: false }
+    )
+  }
+
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <Select
         value={majorCategoryId ? String(majorCategoryId) : ALL_VALUE}
         onValueChange={(nextValue: string) => {
-          saveHomepageUxReportsScroll()
-          router.push(
-            buildHomeQuery({
-              sort,
-              majorCategoryId: parseSelectId(nextValue),
-              midCategoryId: null,
-            }),
-            { scroll: false }
-          )
+          void navigateWithFilters(parseSelectId(nextValue), null)
         }}
       >
         <SelectTrigger className="w-[220px] bg-background/60">
@@ -95,15 +99,7 @@ export default function HomepageUxCategoryFilters({
           value={midCategoryId ? String(midCategoryId) : ALL_VALUE}
           disabled={midSelectDisabled}
           onValueChange={(nextValue: string) => {
-            saveHomepageUxReportsScroll()
-            router.push(
-              buildHomeQuery({
-                sort,
-                majorCategoryId,
-                midCategoryId: parseSelectId(nextValue),
-              }),
-              { scroll: false }
-            )
+            void navigateWithFilters(majorCategoryId, parseSelectId(nextValue))
           }}
         >
           <SelectTrigger className="w-[220px] bg-background/60">

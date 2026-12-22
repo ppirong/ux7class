@@ -343,13 +343,15 @@ class NavigationHistoryManager {
       }
     }
     
-    // 항상 홈을 맨 앞에 추가
+    // 항상 홈을 맨 앞에 추가하고, 홈에서 쓰던 쿼리 파라미터를 유지한다
+    const homeEntry = this.history.find(h => h.pageName === 'home');
     const homeItem: BreadcrumbItem = {
       pageName: 'home',
       displayName: '홈',
       path: '/',
       icon: 'Home',
-      isClickable: true
+      isClickable: true,
+      queryParams: homeEntry?.queryParams
     };
     breadcrumbPath.unshift(homeItem);
     

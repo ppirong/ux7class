@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useState } from "react"
-import { useRouter } from "next/navigation"
+import React from "react"
+import Link from "next/link"
 import {
   ChevronRight,
   Download,
@@ -10,11 +10,11 @@ import {
   Globe,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
-import { LoadingButton } from "@/components/ui/loading-button"
 import type { ClientHomepageCompany } from "@/lib/dto-mappers"
 import type { CompanySortValue } from "@/lib/ux-class-defaults"
 import navigationHistory from "@/lib/navigationHistory"
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items"
+import { prepareHomepageDetailNavigation } from "@/lib/homepage-ux-state"
 
 interface UxReportCardProps {
   company: ClientHomepageCompany
@@ -28,12 +28,23 @@ interface ReportListItem {
   available: boolean
 }
 
+function getVisitedSiteLabel(visitCount: number): string | null {
+  if (visitCount >= 2) {
+    return `${visitCount}번 방문한 사이트`
+  }
+  if (visitCount === 1) {
+    return "방문했던 사이트"
+  }
+  return null
+}
+
 export default function UxReportCard({
   company,
   sort,
 }: UxReportCardProps): React.ReactNode {
-  const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
+  const visitedSiteLabel = getVisitedSiteLabel(company.visitCount)
+  const isVisited = visitedSiteLabel !== null
+  const detailPath = `/ux-report/${company.id}?sort=${sort}`
 
   const reportItems: ReportListItem[] = [
     {
@@ -56,36 +67,35 @@ export default function UxReportCard({
     },
   ]
 
-  const handleDetailClick = async (): Promise<void> => {
-    setIsLoading(true)
-    await new Promise((resolve) => setTimeout(resolve, 100))
+  const handleDetailClick = (): void => {
+    prepareHomepageDetailNavigation()
+    const breadcrumb = defaultBreadcrumbItems.uxReportDetail(
+      company.id,
+      company.name,
+      sort
+    )
 
-    try {
-      const detailPath = `/ux-report/${company.id}?sort=${sort}`
-      const breadcrumb = defaultBreadcrumbItems.uxReportDetail(
-        company.id,
-        company.name,
-        sort
-      )
-
-      navigationHistory.logPageVisit(
-        "ux-report-detail",
-        `/ux-report/${company.id}`,
-        { sort },
-        breadcrumb
-      )
-
-      router.push(detailPath)
-    } finally {
-      setTimeout(() => {
-        setIsLoading(false)
-      }, 1500)
-    }
+    navigationHistory.logPageVisit(
+      "ux-report-detail",
+      `/ux-report/${company.id}`,
+      { sort },
+      breadcrumb
+    )
   }
 
   return (
-    <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50 hover:border-gray-600/50 transition-all duration-300 hover:scale-105 shadow-xl hover:shadow-2xl">
+    <Card
+      id={`ux-company-${company.id}`}
+      className={`bg-gradient-to-br from-gray-900/95 to-gray-800/95 hover:border-gray-600/50 transition-all duration-300 hover:scale-105 shadow-xl hover:shadow-2xl ${
+        isVisited ? "border-emerald-400/70" : "border-gray-700/50"
+      }`}
+    >
       <CardContent className="p-6">
+        {visitedSiteLabel ? (
+          <div className="mb-3 inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
+            {visitedSiteLabel}
+          </div>
+        ) : null}
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 p-1">
@@ -150,17 +160,15 @@ export default function UxReportCard({
           </div>
         </div>
 
-        <LoadingButton
-          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-2 rounded-lg font-medium transition-all duration-200 hover:scale-[1.02] shadow-lg hover:shadow-xl"
-          loading={isLoading}
-          loadingText="상세 페이지 로딩 중..."
-          onClick={() => {
-            void handleDetailClick()
-          }}
+        <Link
+          href={detailPath}
+          prefetch
+          onClick={handleDetailClick}
+          className="inline-flex w-full items-center justify-center bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-2 rounded-lg font-medium transition-all duration-200 hover:scale-[1.02] shadow-lg hover:shadow-xl"
         >
           상세 보기
-          <ChevronRight className={`w-4 h-4 ml-1 ${isLoading ? "hidden" : ""}`} />
-        </LoadingButton>
+          <ChevronRight className="w-4 h-4 ml-1" />
+        </Link>
       </CardContent>
     </Card>
   )

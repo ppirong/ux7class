@@ -33,6 +33,7 @@ export default function PdfFullViewer({
 
   useEffect(() => {
     let cancelled = false
+    let observer: IntersectionObserver | null = null
 
     const renderPdf = async (): Promise<void> => {
       if (!pdfFile) {
@@ -55,13 +56,25 @@ export default function PdfFullViewer({
 
         containerRef.current.innerHTML = ""
 
-        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
-          const page = await pdf.getPage(pageNumber)
-          if (cancelled || !containerRef.current) {
+        const firstPage = await pdf.getPage(1)
+        const scale = window.innerWidth < 768 ? 1.1 : 1.35
+        const firstViewport = firstPage.getViewport({ scale })
+        const placeholderHeight = Math.round(firstViewport.height)
+        const renderedPages = new Set<number>()
+        const pageWrappers: HTMLDivElement[] = []
+
+        const renderPage = async (pageNumber: number): Promise<void> => {
+          if (cancelled || renderedPages.has(pageNumber) || !containerRef.current) {
+            return
+          }
+          renderedPages.add(pageNumber)
+
+          const page = pageNumber === 1 ? firstPage : await pdf.getPage(pageNumber)
+          if (cancelled) {
             return
           }
 
-          const viewport = page.getViewport({ scale: 1.4 })
+          const viewport = page.getViewport({ scale })
           const canvas = document.createElement("canvas")
           const context = canvas.getContext("2d")
           if (!context) {
@@ -70,18 +83,58 @@ export default function PdfFullViewer({
 
           canvas.width = viewport.width
           canvas.height = viewport.height
-          canvas.className = "w-full h-auto mb-4 rounded-lg bg-white shadow-lg"
+          canvas.tabIndex = -1
+          canvas.className = "w-full h-auto rounded-lg bg-white shadow-lg"
 
           await page.render({
             canvasContext: context,
             viewport,
           }).promise
 
-          containerRef.current.appendChild(canvas)
+          const wrapper = pageWrappers[pageNumber - 1]
+          if (!cancelled && wrapper) {
+            wrapper.style.minHeight = ""
+            wrapper.replaceChildren(canvas)
+          }
+        }
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+          const wrapper = document.createElement("div")
+          wrapper.dataset.page = String(pageNumber)
+          wrapper.className = "mb-4"
+          wrapper.style.minHeight = `${placeholderHeight}px`
+          containerRef.current.appendChild(wrapper)
+          pageWrappers.push(wrapper)
+        }
+
+        await renderPage(1)
+        if (pdf.numPages >= 2) {
+          await renderPage(2)
         }
 
         if (!cancelled) {
           setIsLoading(false)
+        }
+
+        observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) {
+                continue
+              }
+              const pageNumber = Number(
+                (entry.target as HTMLElement).dataset.page ?? "0"
+              )
+              if (pageNumber > 0) {
+                void renderPage(pageNumber)
+              }
+            }
+          },
+          { rootMargin: "900px 0px" }
+        )
+
+        for (const wrapper of pageWrappers) {
+          observer.observe(wrapper)
         }
       } catch (error) {
         if (!cancelled) {
@@ -97,6 +150,7 @@ export default function PdfFullViewer({
 
     return () => {
       cancelled = true
+      observer?.disconnect()
     }
   }, [fileUrl, pdfFile])
 
@@ -109,7 +163,7 @@ export default function PdfFullViewer({
           width={1200}
           height={1600}
           className="h-auto w-full object-contain"
-          unoptimized
+          sizes="(max-width: 768px) 100vw, 1200px"
         />
       </div>
     )
@@ -121,6 +175,7 @@ export default function PdfFullViewer({
         title={fileName ?? "UX 평가 요약 보고서"}
         src={fileUrl}
         className="h-[80vh] w-full rounded-xl border border-gray-700/50 bg-white"
+        loading="lazy"
       />
     )
   }

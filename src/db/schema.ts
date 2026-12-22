@@ -6,7 +6,8 @@ import {
   numeric, 
   timestamp, 
   boolean, 
-  json
+  json,
+  unique,
 } from "drizzle-orm/pg-core";
 
 // 시공업체 테이블
@@ -406,6 +407,33 @@ export const uxEvaluationRequests = pgTable("ux_evaluation_requests", {
   loginPassword: varchar({ length: 255 }).notNull(),
   requestNotes: text(),
   status: varchar({ length: 50 }).notNull().default("pending_payment"),
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
+
+// 로그인 사용자의 UX 평가 보고서 방문 기록
+export const uxMemberCompanyVisits = pgTable("ux_member_company_visits", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  clerkUserId: varchar({ length: 255 }).notNull(),
+  companyId: integer().notNull().references(() => uxCompanies.id),
+  visitCount: integer().notNull().default(1),
+  lastVisitedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+}, (table) => [
+  unique("ux_member_company_visits_clerkUserId_companyId_unique").on(
+    table.clerkUserId,
+    table.companyId
+  ),
+]);
+
+// 로그인 사용자의 홈 페이지 필터·정렬 설정
+export const uxMemberHomepagePreferences = pgTable("ux_member_homepage_preferences", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  clerkUserId: varchar({ length: 255 }).notNull().unique(),
+  majorCategoryId: integer().references(() => majorCategories.id),
+  midCategoryId: integer().references(() => midCategories.id),
+  sort: varchar({ length: 50 }).notNull().default("createdAt"),
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp().notNull().defaultNow(),
 });
