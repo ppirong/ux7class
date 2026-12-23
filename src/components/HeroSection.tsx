@@ -52,7 +52,7 @@ export default function HeroSection({ stats }: HeroSectionProps): React.ReactNod
             </span>
             <br />
             <span className="text-2xl md:text-3xl lg:text-4xl font-normal text-gray-300">
-              AI가 평가하는 웹사이트 UX 수준
+              AI가 평가하는 웹사이트 UX Class
             </span>
           </h1>
           

@@ -4,11 +4,11 @@ import {
   varchar, 
   text, 
   numeric, 
-  timestamp, 
   boolean, 
   json,
   unique,
 } from "drizzle-orm/pg-core";
+import { kstNow, kstTimestamp as timestamp } from "./kst-timestamp-column";
 
 // 시공업체 테이블
 export const contractors = pgTable("contractors", {
@@ -46,8 +46,8 @@ export const contractors = pgTable("contractors", {
   acceptsSumgoPay: boolean().default(false),
   canIssueTaxInvoice: boolean().default(false),
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 견적 요청서 테이블
@@ -72,8 +72,8 @@ export const quoteRequests = pgTable("quote_requests", {
   status: varchar({ length: 50 }).default('active'), // active, closed, cancelled
   viewCount: integer().default(0),
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 견적서 테이블
@@ -108,8 +108,8 @@ export const quotes = pgTable("quotes", {
   specialTerms: text(), // 특별 조건
   attachments: json(), // 첨부파일 URL 배열
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 포트폴리오 테이블
@@ -136,8 +136,8 @@ export const portfolios = pgTable("portfolios", {
   isPublic: boolean().default(true),
   featuredOrder: integer().default(0), // 순서 (높을수록 먼저 노출)
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 리뷰 테이블
@@ -176,8 +176,8 @@ export const reviews = pgTable("reviews", {
   
   isPublic: boolean().default(true),
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 계약 테이블
@@ -208,8 +208,8 @@ export const contracts = pgTable("contracts", {
   terms: text(),
   warrantyPeriod: integer().default(24), // 보증 기간 (개월)
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 수수료 테이블
@@ -231,8 +231,8 @@ export const commissions = pgTable("commissions", {
   
   notes: text(),
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // Q&A 테이블
@@ -247,8 +247,8 @@ export const qaItems = pgTable("qa_items", {
   displayOrder: integer().default(0), // 표시 순서
   isPublic: boolean().default(true),
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 미디어 파일 테이블
@@ -282,8 +282,8 @@ export const mediaFiles = pgTable("media_files", {
   // 포트폴리오 연결 (optional)
   portfolioId: integer().references(() => portfolios.id),
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 알림 테이블
@@ -301,7 +301,7 @@ export const notifications = pgTable("notifications", {
   isRead: boolean().default(false),
   readAt: timestamp(),
   
-  createdAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
 });
 
 // 시공실적 테이블
@@ -315,8 +315,8 @@ export const constructionRecords = pgTable("construction_records", {
   
   displayOrder: integer().default(0), // 표시 순서
   
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // UX Class 관리자 테이블
@@ -324,8 +324,8 @@ export const admins = pgTable("admins", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   email: varchar({ length: 255 }).notNull().unique(),
   clerkUserId: varchar({ length: 255 }),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // UX Class 대 카테고리
@@ -333,8 +333,8 @@ export const majorCategories = pgTable("major_categories", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: varchar({ length: 100 }).notNull().unique(),
   sortOrder: integer().notNull().default(0),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // UX Class 중 카테고리
@@ -343,8 +343,8 @@ export const midCategories = pgTable("mid_categories", {
   majorCategoryId: integer().notNull().references(() => majorCategories.id),
   name: varchar({ length: 100 }).notNull(),
   sortOrder: integer().notNull().default(0),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // UX Class 그룹
@@ -353,8 +353,8 @@ export const uxGroups = pgTable("ux_groups", {
   name: varchar({ length: 255 }).notNull(),
   majorCategoryId: integer().notNull().references(() => majorCategories.id),
   midCategoryId: integer().references(() => midCategories.id),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // UX Class 회사
@@ -379,8 +379,8 @@ export const uxCompanies = pgTable("ux_companies", {
   showOnHomepage: boolean().notNull().default(false),
   viewCount: integer().notNull().default(0),
   downloadCount: integer().notNull().default(0),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // UX Class 결제 내역
@@ -397,8 +397,8 @@ export const uxPayments = pgTable("ux_payments", {
   payState: integer(),
   failReason: text(),
   recvPhone: varchar({ length: 20 }),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
   paidAt: timestamp(),
   abortedAt: timestamp(),
 });
@@ -412,7 +412,7 @@ export const uxPaymentEvents = pgTable("ux_payment_events", {
   eventType: varchar({ length: 50 }).notNull(),
   amount: integer().notNull(),
   failReason: text(),
-  createdAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
 });
 
 // UX 평가 요청 테이블
@@ -428,8 +428,8 @@ export const uxEvaluationRequests = pgTable("ux_evaluation_requests", {
   loginPassword: varchar({ length: 255 }).notNull(),
   requestNotes: text(),
   status: varchar({ length: 50 }).notNull().default("pending_payment"),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 로그인 사용자의 UX 평가 보고서 방문 기록
@@ -438,9 +438,9 @@ export const uxMemberCompanyVisits = pgTable("ux_member_company_visits", {
   clerkUserId: varchar({ length: 255 }).notNull(),
   companyId: integer().notNull().references(() => uxCompanies.id),
   visitCount: integer().notNull().default(1),
-  lastVisitedAt: timestamp().notNull().defaultNow(),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  lastVisitedAt: timestamp().notNull().default(kstNow),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 }, (table) => [
   unique("ux_member_company_visits_clerkUserId_companyId_unique").on(
     table.clerkUserId,
@@ -457,8 +457,8 @@ export const uxCompanyDetailReports = pgTable("ux_company_detail_reports", {
   fileName: varchar({ length: 255 }),
   fileSize: integer(),
   sortOrder: integer().notNull().default(0),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
 
 // 로그인 사용자의 홈 페이지 필터·정렬 설정
@@ -468,6 +468,6 @@ export const uxMemberHomepagePreferences = pgTable("ux_member_homepage_preferenc
   majorCategoryId: integer().references(() => majorCategories.id),
   midCategoryId: integer().references(() => midCategories.id),
   sort: varchar({ length: 50 }).notNull().default("createdAt"),
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp().notNull().defaultNow(),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
 });
