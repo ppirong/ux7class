@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import type { ClientHomepageCompany } from "@/lib/dto-mappers"
-import type { CompanySortValue } from "@/lib/ux-class-defaults"
+import { formatUxClassLabel, type CompanySortValue } from "@/lib/ux-class-defaults"
 import navigationHistory from "@/lib/navigationHistory"
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items"
 import { prepareHomepageDetailNavigation } from "@/lib/homepage-ux-state"
@@ -46,26 +46,44 @@ export default function UxReportCard({
   const isVisited = visitedSiteLabel !== null
   const detailPath = `/ux-report/${company.id}?sort=${sort}`
 
-  const reportItems: ReportListItem[] = [
-    {
-      key: "detail",
-      title: "상세 보고서",
-      fileName: company.uxDetailFileName,
-      available: company.hasDetailFile,
-    },
-    {
+  const reportItems: ReportListItem[] = []
+
+  if (company.hasSummaryFile) {
+    reportItems.push({
       key: "summary",
       title: "요약 보고서",
       fileName: company.uxSummaryFileName,
-      available: company.hasSummaryFile,
-    },
-    {
+      available: true,
+    })
+  }
+
+  if (company.detailReports.length >= 2) {
+    company.detailReports.forEach((report) => {
+      reportItems.push({
+        key: `detail-${report.id}`,
+        title: report.reportName,
+        fileName: report.fileName,
+        available: true,
+      })
+    })
+  } else if (company.hasDetailFile || company.detailReports.length === 1) {
+    const detailReport = company.detailReports[0]
+    reportItems.push({
+      key: "detail",
+      title: "상세 보고서",
+      fileName: detailReport?.fileName ?? company.uxDetailFileName,
+      available: true,
+    })
+  }
+
+  if (company.hasImprovementFile) {
+    reportItems.push({
       key: "improvement",
       title: "개선 제안 보고서",
       fileName: company.uxImprovementFileName,
-      available: company.hasImprovementFile,
-    },
-  ]
+      available: true,
+    })
+  }
 
   const handleDetailClick = (): void => {
     prepareHomepageDetailNavigation()
@@ -91,9 +109,18 @@ export default function UxReportCard({
       }`}
     >
       <CardContent className="p-6">
-        {visitedSiteLabel ? (
-          <div className="mb-3 inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
-            {visitedSiteLabel}
+        {company.hasPaid || visitedSiteLabel ? (
+          <div className="mb-3 flex flex-wrap gap-2">
+            {company.hasPaid ? (
+              <div className="inline-flex items-center rounded-full bg-blue-500/15 px-2.5 py-1 text-xs font-medium text-blue-300">
+                결제한 사이트
+              </div>
+            ) : null}
+            {visitedSiteLabel ? (
+              <div className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                {visitedSiteLabel}
+              </div>
+            ) : null}
           </div>
         ) : null}
         <div className="flex items-start justify-between mb-4">
@@ -113,7 +140,7 @@ export default function UxReportCard({
 
           <div className="bg-yellow-500/20 px-2 py-1 rounded-lg">
             <span className="text-sm font-medium text-yellow-400">
-              {company.uxClass} Class
+              {formatUxClassLabel(company.uxClass)}
             </span>
           </div>
         </div>
@@ -139,26 +166,26 @@ export default function UxReportCard({
           </div>
         </div>
 
-        <div className="mb-4 p-3 bg-gradient-to-r from-purple-600/10 to-blue-600/10 rounded-lg border border-purple-500/20">
-          <div className="flex items-center space-x-2 mb-3">
-            <FileText className="w-4 h-4 text-purple-400" />
-            <span className="text-sm font-medium text-purple-400">보고서 목록</span>
-          </div>
-          <div className="max-h-32 overflow-y-auto space-y-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-gray-800 [&::-webkit-scrollbar-thumb]:bg-gray-600 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb:hover]:bg-gray-500">
-            {reportItems.map((report) => (
-              <div key={report.key} className="border-l-2 border-purple-400/30 pl-3 py-1">
-                <h4 className="text-sm font-medium text-white truncate">
-                  {report.title}
-                </h4>
-                <div className="text-xs text-gray-400 mt-1 truncate">
-                  {report.available
-                    ? report.fileName ?? "등록된 파일"
-                    : "등록된 파일이 없습니다"}
+        {reportItems.length > 0 ? (
+          <div className="mb-4 p-3 bg-gradient-to-r from-purple-600/10 to-blue-600/10 rounded-lg border border-purple-500/20">
+            <div className="flex items-center space-x-2 mb-3">
+              <FileText className="w-4 h-4 text-purple-400" />
+              <span className="text-sm font-medium text-purple-400">보고서 목록</span>
+            </div>
+            <div className="max-h-32 overflow-y-auto space-y-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-gray-800 [&::-webkit-scrollbar-thumb]:bg-gray-600 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb:hover]:bg-gray-500">
+              {reportItems.map((report) => (
+                <div key={report.key} className="border-l-2 border-purple-400/30 pl-3 py-1">
+                  <h4 className="text-sm font-medium text-white truncate">
+                    {report.title}
+                  </h4>
+                  <div className="text-xs text-gray-400 mt-1 truncate">
+                    {report.fileName ?? "등록된 파일"}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
 
         <Link
           href={detailPath}

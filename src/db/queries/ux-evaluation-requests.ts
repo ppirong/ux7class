@@ -43,6 +43,13 @@ export async function getUxEvaluationRequestsByUserId(userId: string) {
     .orderBy(desc(uxEvaluationRequests.createdAt))
 }
 
+export async function getAllUxEvaluationRequests() {
+  return await db
+    .select()
+    .from(uxEvaluationRequests)
+    .orderBy(desc(uxEvaluationRequests.createdAt))
+}
+
 export async function getUxEvaluationRequestCount(): Promise<number> {
   const rows = await db
     .select({ value: count() })

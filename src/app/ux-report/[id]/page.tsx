@@ -1,6 +1,5 @@
 import React from "react"
 import { notFound } from "next/navigation"
-import { after } from "next/server"
 import { Calendar, Download, Eye } from "lucide-react"
 import BreadcrumbWrapper from "@/components/BreadcrumbWrapper"
 import PdfFullViewer from "@/components/ux/PdfFullViewer"
@@ -8,21 +7,20 @@ import UxReportDetailDownloads from "@/components/ux/UxReportDetailDownloads"
 import UxReportDetailNavigation from "@/components/ux/UxReportDetailNavigation"
 import UxReportDetailScrollTop from "@/components/ux/UxReportDetailScrollTop"
 import HomepageVisitRefreshMarker from "@/components/ux/HomepageVisitRefreshMarker"
+import UxReportViewTracker from "@/components/ux/UxReportViewTracker"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  getHomepageUxCompanyById,
-  incrementUxCompanyViewCount,
-} from "@/db/queries/ux-companies"
+import { getHomepageUxCompanyById } from "@/db/queries/ux-companies"
 import { getCachedHomepageUxReportNavigation } from "@/lib/homepage-cache"
 import { getPaidPaymentByUserAndCompany } from "@/db/queries/ux-payments"
-import { incrementMemberCompanyVisit } from "@/db/queries/ux-member-company-visits"
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items"
 import {
+  mapUxReportDetailFilesForClient,
   mapUxReportDetailForClient,
   mapUxReportNavigationForClient,
 } from "@/lib/dto-mappers"
+import { getUxCompanyDetailReportsByCompanyId } from "@/db/queries/ux-company-detail-reports"
 import { getOptionalMemberId } from "@/lib/member-auth"
-import { parseCompanySort } from "@/lib/ux-class-defaults"
+import { formatUxClassLabel, parseCompanySort } from "@/lib/ux-class-defaults"
 
 function formatDisplayDate(value: string): string {
   return new Date(value).toLocaleDateString("ko-KR", {
@@ -56,27 +54,18 @@ export default async function UxReportDetailPage({
     notFound()
   }
 
-  after(async () => {
-    try {
-      await incrementUxCompanyViewCount(company.id)
-      if (userId) {
-        await incrementMemberCompanyVisit(userId, company.id)
-      }
-    } catch (error) {
-      console.error("조회 기록 저장 실패:", error)
-    }
-  })
-
-  const [paid, navigation] = await Promise.all([
+  const [paid, navigation, detailReports] = await Promise.all([
     userId
       ? getPaidPaymentByUserAndCompany(userId, company.id)
       : Promise.resolve(null),
     getCachedHomepageUxReportNavigation(company.id, sort),
+    getUxCompanyDetailReportsByCompanyId(company.id),
   ])
 
   const report = mapUxReportDetailForClient(
-    { ...company, viewCount: company.viewCount + 1 },
-    Boolean(paid)
+    company,
+    Boolean(paid),
+    mapUxReportDetailFilesForClient(detailReports)
   )
   const clientNavigation = mapUxReportNavigationForClient(navigation)
 
@@ -88,6 +77,7 @@ export default async function UxReportDetailPage({
       className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e] text-white"
     >
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
+        <UxReportViewTracker companyId={report.id} />
         <UxReportDetailScrollTop />
         <HomepageVisitRefreshMarker />
         <UxReportDetailNavigation navigation={clientNavigation} sort={sort} />
@@ -99,7 +89,7 @@ export default async function UxReportDetailPage({
           <div className="flex flex-wrap items-center gap-3">
             <div className="bg-yellow-500/20 px-2 py-1 rounded-lg">
               <span className="text-sm font-medium text-yellow-400">
-                {report.uxClass} Class
+                {formatUxClassLabel(report.uxClass)}
               </span>
             </div>
             <div className="flex items-center text-gray-400 text-sm">
@@ -121,7 +111,7 @@ export default async function UxReportDetailPage({
           <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50">
             <CardContent className="p-5">
               <p className="text-sm text-gray-400 mb-1">UX Class</p>
-              <p className="text-lg font-semibold text-white">{report.uxClass} Class</p>
+              <p className="text-lg font-semibold text-white">{formatUxClassLabel(report.uxClass)}</p>
             </CardContent>
           </Card>
           <Card className="bg-gradient-to-br from-gray-900/95 to-gray-800/95 border-gray-700/50">
@@ -159,6 +149,7 @@ export default async function UxReportDetailPage({
             hasImprovementFile={report.hasImprovementFile}
             detailFileName={report.uxDetailFileName}
             improvementFileName={report.uxImprovementFileName}
+            detailReports={report.detailReports}
           />
         </div>
 

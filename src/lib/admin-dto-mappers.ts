@@ -1,8 +1,16 @@
-import type { MajorCategory, MidCategory, UxCompany, UxGroup } from "@/types/database"
+import type {
+  MajorCategory,
+  MidCategory,
+  UxCompany,
+  UxCompanyDetailReport,
+  UxEvaluationRequest,
+  UxGroup,
+} from "@/types/database"
 import {
   mapArraySafely,
   toISOString,
   toSafeArray,
+  toSafeNullableNumber,
   toSafeNumber,
 } from "@/lib/dto-utils"
 
@@ -42,7 +50,7 @@ export interface ClientGroupManagementData {
 export interface ClientCompanyManagementData {
   id: number
   groupId: number
-  uxClass: number
+  uxClass: number | null
   name: string
   ecommerceHomeUrl: string
   signupUrl: string
@@ -50,16 +58,45 @@ export interface ClientCompanyManagementData {
   loginPassword: string
   uxSummaryFileUrl: string | null
   uxSummaryFileName: string | null
+  uxSummaryFileSize: number | null
   uxDetailFileUrl: string | null
   uxDetailFileName: string | null
+  uxDetailFileSize: number | null
   uxImprovementFileUrl: string | null
   uxImprovementFileName: string | null
+  uxImprovementFileSize: number | null
   downloadPrice: number
   improvementDownloadPrice: number
   isPublic: boolean
   showOnHomepage: boolean
   viewCount: number
   downloadCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ClientCompanyDetailReportManagementData {
+  id: number
+  companyId: number
+  reportName: string
+  fileUrl: string
+  fileName: string | null
+  fileSize: number | null
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ClientUxEvaluationRequestManagementData {
+  id: number
+  requesterName: string
+  requesterPhone: string
+  requesterEmail: string
+  siteUrl: string
+  signupUrl: string
+  loginId: string
+  requestNotes: string | null
+  status: string
   createdAt: string
   updatedAt: string
 }
@@ -130,12 +167,17 @@ export function mapGroupManagementForClient(
 }
 
 export function mapCompanyManagementForClient(
-  db: UxCompany
+  db: UxCompany,
+  fileSizes?: {
+    uxSummaryFileSize?: number | null
+    uxDetailFileSize?: number | null
+    uxImprovementFileSize?: number | null
+  }
 ): ClientCompanyManagementData {
   return {
     id: db.id,
     groupId: db.groupId,
-    uxClass: toSafeNumber(db.uxClass),
+    uxClass: toSafeNullableNumber(db.uxClass),
     name: db.name,
     ecommerceHomeUrl: db.ecommerceHomeUrl,
     signupUrl: db.signupUrl,
@@ -143,10 +185,23 @@ export function mapCompanyManagementForClient(
     loginPassword: db.loginPassword,
     uxSummaryFileUrl: db.uxSummaryFileUrl,
     uxSummaryFileName: db.uxSummaryFileName,
+    uxSummaryFileSize:
+      fileSizes?.uxSummaryFileSize === undefined || fileSizes.uxSummaryFileSize === null
+        ? null
+        : toSafeNumber(fileSizes.uxSummaryFileSize),
     uxDetailFileUrl: db.uxDetailFileUrl,
     uxDetailFileName: db.uxDetailFileName,
+    uxDetailFileSize:
+      fileSizes?.uxDetailFileSize === undefined || fileSizes.uxDetailFileSize === null
+        ? null
+        : toSafeNumber(fileSizes.uxDetailFileSize),
     uxImprovementFileUrl: db.uxImprovementFileUrl,
     uxImprovementFileName: db.uxImprovementFileName,
+    uxImprovementFileSize:
+      fileSizes?.uxImprovementFileSize === undefined ||
+      fileSizes.uxImprovementFileSize === null
+        ? null
+        : toSafeNumber(fileSizes.uxImprovementFileSize),
     downloadPrice: toSafeNumber(db.downloadPrice),
     improvementDownloadPrice: toSafeNumber(db.improvementDownloadPrice),
     isPublic: Boolean(db.isPublic),
@@ -158,6 +213,57 @@ export function mapCompanyManagementForClient(
   }
 }
 
+export function mapCompanyDetailReportManagementForClient(
+  db: UxCompanyDetailReport,
+  fileSize?: number | null
+): ClientCompanyDetailReportManagementData {
+  const resolvedSize = fileSize ?? db.fileSize
+  return {
+    id: db.id,
+    companyId: db.companyId,
+    reportName: db.reportName,
+    fileUrl: db.fileUrl,
+    fileName: db.fileName,
+    fileSize: resolvedSize === null || resolvedSize === undefined ? null : toSafeNumber(resolvedSize),
+    sortOrder: toSafeNumber(db.sortOrder),
+    createdAt: toISOString(db.createdAt),
+    updatedAt: toISOString(db.updatedAt),
+  }
+}
+
+export function mapCompanyDetailReportsManagementForClient(
+  rows: UxCompanyDetailReport[],
+  fileSizes: Record<number, number | null> = {}
+): ClientCompanyDetailReportManagementData[] {
+  return mapArraySafely(rows, (row) =>
+    mapCompanyDetailReportManagementForClient(row, fileSizes[row.id] ?? row.fileSize)
+  )
+}
+
+export function mapUxEvaluationRequestManagementForClient(
+  db: UxEvaluationRequest
+): ClientUxEvaluationRequestManagementData {
+  return {
+    id: db.id,
+    requesterName: db.requesterName,
+    requesterPhone: db.requesterPhone,
+    requesterEmail: db.requesterEmail,
+    siteUrl: db.siteUrl,
+    signupUrl: db.signupUrl,
+    loginId: db.loginId,
+    requestNotes: db.requestNotes,
+    status: db.status,
+    createdAt: toISOString(db.createdAt),
+    updatedAt: toISOString(db.updatedAt),
+  }
+}
+
+export function mapUxEvaluationRequestsManagementForClient(
+  rows: UxEvaluationRequest[]
+): ClientUxEvaluationRequestManagementData[] {
+  return mapArraySafely(rows, mapUxEvaluationRequestManagementForClient)
+}
+
 export function mapGroupsManagementForClient(
   rows: GroupManagementSource[]
 ): ClientGroupManagementData[] {
@@ -167,7 +273,7 @@ export function mapGroupsManagementForClient(
 export function mapCompaniesManagementForClient(
   rows: UxCompany[]
 ): ClientCompanyManagementData[] {
-  return mapArraySafely(rows, mapCompanyManagementForClient)
+  return mapArraySafely(rows, (row) => mapCompanyManagementForClient(row))
 }
 
 export function mapUxGroupForClient(db: UxGroup): {

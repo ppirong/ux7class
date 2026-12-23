@@ -5,26 +5,30 @@ import { Download } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import {
   downloadUxDetailAction,
+  downloadUxImprovementAction,
   downloadUxSummaryAction,
-  openUxPaymentDialogAction,
 } from "@/app/actions/ux-download-actions"
+
+interface DetailReportDownloadItem {
+  id: number
+  reportName: string
+  fileName: string | null
+}
 
 interface UxReportActionsProps {
   companyId: number
   companyName: string
   downloadPrice: number
+  improvementDownloadPrice: number
   hasPaid: boolean
   summaryFileName: string | null
   detailFileName: string | null
+  improvementFileName: string | null
+  hasSummaryFile: boolean
+  hasDetailFile: boolean
+  hasImprovementFile: boolean
+  detailReports: DetailReportDownloadItem[]
 }
 
 function triggerBrowserDownload(url: string, fileName: string): void {
@@ -40,15 +44,19 @@ function triggerBrowserDownload(url: string, fileName: string): void {
 
 export default function UxReportActions({
   companyId,
-  companyName,
-  downloadPrice,
-  hasPaid,
   summaryFileName,
   detailFileName,
+  improvementFileName,
+  hasSummaryFile,
+  hasDetailFile,
+  hasImprovementFile,
+  detailReports,
 }: UxReportActionsProps) {
-  const [paymentOpen, setPaymentOpen] = useState(false)
   const [isSummaryLoading, setIsSummaryLoading] = useState(false)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
+  const [loadingDetailReportId, setLoadingDetailReportId] = useState<number | null>(null)
+  const [isImprovementLoading, setIsImprovementLoading] = useState(false)
+  const hasMultipleDetailReports = detailReports.length >= 2
 
   const handleSummaryDownload = async (): Promise<void> => {
     setIsSummaryLoading(true)
@@ -61,34 +69,48 @@ export default function UxReportActions({
     }
 
     triggerBrowserDownload(result.url, result.fileName ?? summaryFileName ?? "ux-summary")
+    toast.success("보고서가 다운로드되었습니다.")
   }
 
-  const handlePaidDownload = async (): Promise<void> => {
-    if (hasPaid) {
+  const handleDetailDownload = async (reportId?: number): Promise<void> => {
+    if (reportId) {
+      setLoadingDetailReportId(reportId)
+    } else {
       setIsDetailLoading(true)
-      const result = await downloadUxDetailAction(companyId)
-      setIsDetailLoading(false)
-
-      if (!result.success || !result.url) {
-        toast.error(result.message)
-        return
-      }
-
-      triggerBrowserDownload(result.url, result.fileName ?? detailFileName ?? "ux-detail-report")
-      return
     }
+    const result = await downloadUxDetailAction(companyId, reportId)
+    setIsDetailLoading(false)
+    setLoadingDetailReportId(null)
 
-    const result = await openUxPaymentDialogAction(companyId)
-    if (!result.success) {
+    if (!result.success || !result.url) {
       toast.error(result.message)
       return
     }
-    setPaymentOpen(true)
+
+    triggerBrowserDownload(result.url, result.fileName ?? detailFileName ?? "ux-detail-report")
+    toast.success("보고서가 다운로드되었습니다.")
+  }
+
+  const handleImprovementDownload = async (): Promise<void> => {
+    setIsImprovementLoading(true)
+    const result = await downloadUxImprovementAction(companyId)
+    setIsImprovementLoading(false)
+
+    if (!result.success || !result.url) {
+      toast.error(result.message)
+      return
+    }
+
+    triggerBrowserDownload(
+      result.url,
+      result.fileName ?? improvementFileName ?? "ux-improvement-report"
+    )
+    toast.success("보고서가 다운로드되었습니다.")
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-2">
+      {hasSummaryFile ? (
         <Button
           type="button"
           size="sm"
@@ -97,40 +119,47 @@ export default function UxReportActions({
           disabled={isSummaryLoading}
         >
           <Download className="w-4 h-4" />
-          UX 평가 요약(무료)
+          요약 보고서
         </Button>
+      ) : null}
+
+      {hasMultipleDetailReports
+        ? detailReports.map((report) => (
+            <Button
+              key={report.id}
+              type="button"
+              size="sm"
+              onClick={() => void handleDetailDownload(report.id)}
+              disabled={loadingDetailReportId === report.id}
+            >
+              <Download className="w-4 h-4" />
+              {report.reportName}
+            </Button>
+          ))
+        : hasDetailFile ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void handleDetailDownload()}
+              disabled={isDetailLoading}
+            >
+              <Download className="w-4 h-4" />
+              상세 보고서
+            </Button>
+          ) : null}
+
+      {hasImprovementFile ? (
         <Button
           type="button"
           size="sm"
-          onClick={() => void handlePaidDownload()}
-          disabled={isDetailLoading}
+          variant="outline"
+          onClick={() => void handleImprovementDownload()}
+          disabled={isImprovementLoading}
         >
           <Download className="w-4 h-4" />
-          UX 평가 상세 보고서(유료)
+          개선 제안 보고서
         </Button>
-      </div>
-
-      <Dialog open={paymentOpen} onOpenChange={setPaymentOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>상세 보고서 결제</DialogTitle>
-            <DialogDescription>
-              {companyName}의 UX 평가 상세 보고서를 다운로드하려면 결제가 필요합니다.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="rounded-lg border px-4 py-3 text-sm">
-            유료 다운로드 가격: {downloadPrice.toLocaleString("ko-KR")}원
-          </div>
-          <p className="text-sm text-muted-foreground">
-            결제 다이얼로그와 결제 모듈은 이후 연결됩니다. 결제가 완료되면 상세 보고서를 다운로드할 수 있습니다.
-          </p>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setPaymentOpen(false)}>
-              닫기
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+      ) : null}
+    </div>
   )
 }

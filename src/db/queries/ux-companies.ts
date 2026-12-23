@@ -1,6 +1,7 @@
 import { db } from "@/db"
 import { majorCategories, midCategories, uxCompanies, uxGroups } from "@/db/schema"
-import { and, asc, count, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm"
+import { getUxCompanyDetailReportsByCompanyIds } from "@/db/queries/ux-company-detail-reports"
+import { and, asc, count, desc, eq, isNotNull, or, sql, type SQL } from "drizzle-orm"
 import type { CompanySortValue } from "@/lib/ux-class-defaults"
 
 export interface HomepageUxCompanyFilters {
@@ -10,7 +11,7 @@ export interface HomepageUxCompanyFilters {
 
 export interface HomepageUxCompanySource {
   id: number
-  uxClass: number
+  uxClass: number | null
   name: string
   createdAt: Date
   updatedAt: Date
@@ -24,6 +25,11 @@ export interface HomepageUxCompanySource {
   hasSummaryFile: boolean
   hasDetailFile: boolean
   hasImprovementFile: boolean
+  detailReports: Array<{
+    id: number
+    reportName: string
+    fileName: string | null
+  }>
   majorCategoryId: number
   midCategoryId: number | null
   majorCategoryName: string
@@ -33,7 +39,7 @@ export interface HomepageUxCompanySource {
 export interface HomepageUxCompanyDetailSource {
   id: number
   name: string
-  uxClass: number
+  uxClass: number | null
   createdAt: Date
   updatedAt: Date
   viewCount: number
@@ -50,7 +56,7 @@ export interface HomepageUxCompanyDetailSource {
 
 export interface UpsertUxCompanyInput {
   groupId: number
-  uxClass: number
+  uxClass: number | null
   name: string
   ecommerceHomeUrl: string
   signupUrl: string
@@ -206,7 +212,7 @@ export async function getHomepageUxCompanies(
   sort: CompanySortValue,
   filters?: HomepageUxCompanyFilters
 ): Promise<HomepageUxCompanySource[]> {
-  return db
+  const rows = await db
     .select({
       id: uxCompanies.id,
       uxClass: uxCompanies.uxClass,
@@ -239,6 +245,23 @@ export async function getHomepageUxCompanies(
     .leftJoin(midCategories, eq(uxGroups.midCategoryId, midCategories.id))
     .where(getHomepageUxCompanyQueryFilter(filters))
     .orderBy(getHomepageUxCompanyOrderBy(sort), desc(uxCompanies.id))
+
+  const detailReports = await getUxCompanyDetailReportsByCompanyIds(rows.map((row) => row.id))
+  const reportsByCompanyId = new Map<number, HomepageUxCompanySource["detailReports"]>()
+  for (const report of detailReports) {
+    const current = reportsByCompanyId.get(report.companyId) ?? []
+    current.push({
+      id: report.id,
+      reportName: report.reportName,
+      fileName: report.fileName,
+    })
+    reportsByCompanyId.set(report.companyId, current)
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    detailReports: reportsByCompanyId.get(row.id) ?? [],
+  }))
 }
 
 export async function getHomepageUxCompanyCount(): Promise<number> {
@@ -345,6 +368,45 @@ export async function getUxReportDownloadCount(): Promise<number> {
     .from(uxCompanies)
 
   return rows[0]?.value ?? 0
+}
+
+export async function updateUxCompanyReportFiles(
+  id: number,
+  files: {
+    uxSummaryFileUrl?: string | null
+    uxSummaryFileName?: string | null
+    uxDetailFileUrl?: string | null
+    uxDetailFileName?: string | null
+    uxImprovementFileUrl?: string | null
+    uxImprovementFileName?: string | null
+  }
+) {
+  const [updated] = await db
+    .update(uxCompanies)
+    .set({
+      ...files,
+      updatedAt: new Date(),
+    })
+    .where(eq(uxCompanies.id, id))
+    .returning()
+
+  return updated ?? null
+}
+
+export async function getUxCompanyByFileUrl(fileUrl: string) {
+  const rows = await db
+    .select()
+    .from(uxCompanies)
+    .where(
+      or(
+        eq(uxCompanies.uxSummaryFileUrl, fileUrl),
+        eq(uxCompanies.uxDetailFileUrl, fileUrl),
+        eq(uxCompanies.uxImprovementFileUrl, fileUrl)
+      )
+    )
+    .limit(1)
+
+  return rows[0] ?? null
 }
 
 export async function incrementUxCompanyViewCount(id: number): Promise<void> {

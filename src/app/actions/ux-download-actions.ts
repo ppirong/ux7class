@@ -7,12 +7,23 @@ import { auth } from "@clerk/nextjs/server"
 import {
   getUxCompanyById,
   incrementUxCompanyDownloadCount,
-  incrementUxCompanyViewCount,
 } from "@/db/queries/ux-companies"
-import { getPaidPaymentByUserAndCompany } from "@/db/queries/ux-payments"
+import {
+  createUxPayment,
+  getPaidPaymentByUserAndCompany,
+} from "@/db/queries/ux-payments"
+import {
+  getUxCompanyDetailReportByIdAndCompanyId,
+  getUxCompanyDetailReportsByCompanyId,
+} from "@/db/queries/ux-company-detail-reports"
 
 const CompanyIdSchema = z.object({
   companyId: z.coerce.number().int().positive(),
+})
+
+const DetailDownloadSchema = z.object({
+  companyId: z.coerce.number().int().positive(),
+  reportId: z.coerce.number().int().positive().optional(),
 })
 
 export interface DownloadActionResult {
@@ -34,6 +45,29 @@ function isHomepageCompany(company: {
   )
 }
 
+async function ensurePaidOrZeroPriceAccess(params: {
+  userId: string
+  companyId: number
+  price: number
+}): Promise<{ allowed: boolean; message?: string }> {
+  const paid = await getPaidPaymentByUserAndCompany(params.userId, params.companyId)
+  if (paid) {
+    return { allowed: true }
+  }
+
+  if (params.price === 0) {
+    await createUxPayment({
+      clerkUserId: params.userId,
+      companyId: params.companyId,
+      amount: 0,
+      status: "paid",
+    })
+    return { allowed: true }
+  }
+
+  return { allowed: false, message: "결제 후 보고서를 다운로드할 수 있습니다." }
+}
+
 export async function downloadUxSummaryAction(
   companyId: number
 ): Promise<DownloadActionResult> {
@@ -53,7 +87,6 @@ export async function downloadUxSummaryAction(
       return { success: false, message: "다운로드할 수 없는 보고서입니다." }
     }
 
-    await incrementUxCompanyViewCount(company.id)
     await incrementUxCompanyDownloadCount(company.id)
     revalidatePath("/")
     revalidatePath("/dashboard")
@@ -86,12 +119,18 @@ export async function downloadUxImprovementAction(
       return { success: false, message: "UX 개선 제안 보고서를 찾을 수 없습니다." }
     }
 
-    const paid = await getPaidPaymentByUserAndCompany(userId, company.id)
-    if (!paid) {
-      return { success: false, message: "결제 후 개선 제안 보고서를 다운로드할 수 있습니다." }
+    const access = await ensurePaidOrZeroPriceAccess({
+      userId,
+      companyId: company.id,
+      price: company.improvementDownloadPrice,
+    })
+    if (!access.allowed) {
+      return {
+        success: false,
+        message: access.message ?? "결제 후 개선 제안 보고서를 다운로드할 수 있습니다.",
+      }
     }
 
-    await incrementUxCompanyViewCount(company.id)
     await incrementUxCompanyDownloadCount(company.id)
     revalidatePath("/")
     revalidatePath("/dashboard")
@@ -111,26 +150,59 @@ export async function downloadUxImprovementAction(
 }
 
 export async function downloadUxDetailAction(
-  companyId: number
+  companyId: number,
+  reportId?: number
 ): Promise<DownloadActionResult> {
   try {
-    const input = CompanyIdSchema.parse({ companyId })
+    const input = DetailDownloadSchema.parse({ companyId, reportId })
     const { userId } = await auth()
     if (!userId) {
       return { success: false, message: "유료 보고서를 다운로드하려면 로그인이 필요합니다." }
     }
 
     const company = await getUxCompanyById(input.companyId)
-    if (!company || !company.uxDetailFileUrl) {
+    if (!company) {
       return { success: false, message: "UX 평가 상세 보고서를 찾을 수 없습니다." }
     }
 
-    const paid = await getPaidPaymentByUserAndCompany(userId, company.id)
-    if (!paid) {
-      return { success: false, message: "결제 후 상세 보고서를 다운로드할 수 있습니다." }
+    let fileUrl = company.uxDetailFileUrl
+    let fileName = company.uxDetailFileName ?? "ux-detail-report"
+
+    if (input.reportId) {
+      const detailReport = await getUxCompanyDetailReportByIdAndCompanyId(
+        input.reportId,
+        company.id
+      )
+      if (!detailReport) {
+        return { success: false, message: "UX 평가 상세 보고서를 찾을 수 없습니다." }
+      }
+      fileUrl = detailReport.fileUrl
+      fileName = detailReport.fileName ?? detailReport.reportName
+    } else {
+      const detailReports = await getUxCompanyDetailReportsByCompanyId(company.id)
+      const firstReport = detailReports[0]
+      if (firstReport) {
+        fileUrl = firstReport.fileUrl
+        fileName = firstReport.fileName ?? firstReport.reportName
+      }
     }
 
-    await incrementUxCompanyViewCount(company.id)
+    if (!fileUrl) {
+      return { success: false, message: "UX 평가 상세 보고서를 찾을 수 없습니다." }
+    }
+
+    const access = await ensurePaidOrZeroPriceAccess({
+      userId,
+      companyId: company.id,
+      price: company.downloadPrice,
+    })
+    if (!access.allowed) {
+      return {
+        success: false,
+        message: access.message ?? "결제 후 상세 보고서를 다운로드할 수 있습니다.",
+      }
+    }
+
     await incrementUxCompanyDownloadCount(company.id)
     revalidatePath("/")
     revalidatePath("/dashboard")
@@ -139,8 +211,8 @@ export async function downloadUxDetailAction(
     return {
       success: true,
       message: "다운로드를 시작합니다.",
-      url: company.uxDetailFileUrl,
-      fileName: company.uxDetailFileName ?? "ux-detail-report",
+      url: fileUrl,
+      fileName,
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "상세 보고서 다운로드에 실패했습니다."
@@ -157,10 +229,6 @@ export async function openUxPaymentDialogAction(
     if (!company || !isHomepageCompany(company)) {
       return { success: false, message: "결제할 수 없는 보고서입니다." }
     }
-
-    await incrementUxCompanyViewCount(company.id)
-    revalidatePath("/")
-    revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
 
     return {
       success: true,

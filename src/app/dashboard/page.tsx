@@ -9,6 +9,7 @@ import {
 import {
   PAYMENT_SORT_OPTIONS,
   type PaymentSortValue,
+  formatUxClassLabel,
 } from "@/lib/ux-class-defaults"
 import SortSelect from "@/components/admin/SortSelect"
 import UxReportActions from "@/components/ux/UxReportActions"
@@ -135,16 +136,22 @@ export default async function MemberDashboardPage({
                             <td className="px-4 py-4 whitespace-nowrap">
                               {formatDisplayDate(payment.paidAt)}
                             </td>
-                            <td className="px-4 py-4 whitespace-nowrap">UX Class {payment.uxClass}</td>
+                            <td className="px-4 py-4 whitespace-nowrap">{formatUxClassLabel(payment.uxClass)}</td>
                             <td className="px-4 py-4 font-medium">{payment.companyName}</td>
                             <td className="px-4 py-4">
                               <UxReportActions
                                 companyId={payment.companyId}
                                 companyName={payment.companyName}
                                 downloadPrice={payment.downloadPrice}
+                                improvementDownloadPrice={payment.improvementDownloadPrice}
                                 hasPaid={true}
                                 summaryFileName={payment.uxSummaryFileName}
                                 detailFileName={payment.uxDetailFileName}
+                                improvementFileName={payment.uxImprovementFileName}
+                                hasSummaryFile={payment.hasSummaryFile}
+                                hasDetailFile={payment.hasDetailFile}
+                                hasImprovementFile={payment.hasImprovementFile}
+                                detailReports={payment.detailReports}
                               />
                             </td>
                             <td className="px-4 py-4 whitespace-nowrap">

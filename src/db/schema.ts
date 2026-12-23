@@ -361,7 +361,7 @@ export const uxGroups = pgTable("ux_groups", {
 export const uxCompanies = pgTable("ux_companies", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   groupId: integer().notNull().references(() => uxGroups.id),
-  uxClass: integer().notNull(),
+  uxClass: integer(),
   name: varchar({ length: 255 }).notNull(),
   ecommerceHomeUrl: varchar({ length: 500 }).notNull(),
   signupUrl: varchar({ length: 500 }).notNull(),
@@ -426,6 +426,19 @@ export const uxMemberCompanyVisits = pgTable("ux_member_company_visits", {
     table.companyId
   ),
 ]);
+
+// UX Class 회사의 상세 보고서 (여러 개 등록 가능)
+export const uxCompanyDetailReports = pgTable("ux_company_detail_reports", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  companyId: integer().notNull().references(() => uxCompanies.id),
+  reportName: varchar({ length: 255 }).notNull(),
+  fileUrl: varchar({ length: 1000 }).notNull(),
+  fileName: varchar({ length: 255 }),
+  fileSize: integer(),
+  sortOrder: integer().notNull().default(0),
+  createdAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+});
 
 // 로그인 사용자의 홈 페이지 필터·정렬 설정
 export const uxMemberHomepagePreferences = pgTable("ux_member_homepage_preferences", {

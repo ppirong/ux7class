@@ -25,6 +25,7 @@ function reviveCompanyDates(
     ...row,
     createdAt: new Date(row.createdAt),
     updatedAt: new Date(row.updatedAt),
+    detailReports: Array.isArray(row.detailReports) ? row.detailReports : [],
   }
 }
 

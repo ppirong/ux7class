@@ -14,6 +14,14 @@ export function toSafeNumber(value: unknown): number {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
+export function toSafeNullableNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") {
+    return null
+  }
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
 export function toSafeArray<T>(value: T[] | null | undefined): T[] {
   return Array.isArray(value) ? value : []
 }

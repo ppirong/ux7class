@@ -8,6 +8,11 @@ import { put } from "@vercel/blob"
 import { v4 as uuidv4 } from "uuid"
 import { requireAdmin } from "@/lib/admin-auth"
 import {
+  deleteBlobFile,
+  getBlobFileSize,
+  isManagedReportBlobUrl,
+} from "@/lib/blob-storage"
+import {
   createMajorCategory,
   createMidCategory,
   deleteMajorCategory,
@@ -23,9 +28,19 @@ import {
 import { createUxGroup, getUxGroupById } from "@/db/queries/ux-groups"
 import {
   createUxCompany,
+  getUxCompanyByFileUrl,
   getUxCompanyByIdAndGroupId,
   updateUxCompany,
+  updateUxCompanyReportFiles,
 } from "@/db/queries/ux-companies"
+import {
+  deleteUxCompanyDetailReport,
+  getUxCompanyDetailReportByFileUrl,
+  getUxCompanyDetailReportByIdAndCompanyId,
+  getUxCompanyDetailReportsByCompanyId,
+  replaceUxCompanyDetailReports,
+  type UpsertUxCompanyDetailReportInput,
+} from "@/db/queries/ux-company-detail-reports"
 
 const CategoryNameSchema = z.object({
   name: z.string().trim().min(1, "이름을 입력해주세요.").max(100),
@@ -37,14 +52,28 @@ const CreateGroupSchema = z.object({
   midCategoryId: z.union([z.coerce.number().int().positive(), z.null()]),
 })
 
+const OptionalUrlSchema = z
+  .string()
+  .trim()
+  .refine(
+    (value) => value.length === 0 || z.string().url().safeParse(value).success,
+    "링크 형식이 올바르지 않습니다."
+  )
+
 const CompanyFieldsSchema = z.object({
   groupId: z.coerce.number().int().positive(),
-  uxClass: z.coerce.number().int().min(1).max(7),
-  name: z.string().trim().min(1, "회사 이름을 입력해주세요.").max(255),
-  ecommerceHomeUrl: z.string().trim().url("이커머스 홈 페이지 링크가 올바르지 않습니다."),
-  signupUrl: z.string().trim().url("회원가입 페이지 링크가 올바르지 않습니다."),
-  loginId: z.string().trim().min(1, "로그인 ID를 입력해주세요.").max(255),
-  loginPassword: z.string().min(1, "로그인 비밀번호를 입력해주세요.").max(255),
+  uxClass: z
+    .union([
+      z.literal("none"),
+      z.literal(""),
+      z.coerce.number().int().min(1).max(7),
+    ])
+    .transform((value) => (value === "none" || value === "" ? null : value)),
+  name: z.string().trim().min(1, "웹사이트 이름을 입력해주세요.").max(255),
+  ecommerceHomeUrl: OptionalUrlSchema,
+  signupUrl: OptionalUrlSchema,
+  loginId: z.string().trim().max(255),
+  loginPassword: z.string().max(255),
   downloadPrice: z.coerce.number().int().min(0),
   improvementDownloadPrice: z.coerce.number().int().min(0),
   isPublic: z.boolean(),
@@ -95,7 +124,9 @@ function getFormFile(formData: FormData, key: string): File | null {
   return null
 }
 
-async function uploadReportFile(file: File): Promise<{ url: string; fileName: string }> {
+async function uploadReportFile(
+  file: File
+): Promise<{ url: string; fileName: string; fileSize: number }> {
   const maxSize = 10 * 1024 * 1024
   if (file.size > maxSize) {
     throw new Error("파일 크기는 10MB를 초과할 수 없습니다.")
@@ -122,8 +153,55 @@ async function uploadReportFile(file: File): Promise<{ url: string; fileName: st
     access: "public",
     contentType: file.type || "application/octet-stream",
   })
+  const blobSize = await getBlobFileSize(blob.url)
 
-  return { url: blob.url, fileName: file.name }
+  return { url: blob.url, fileName: file.name, fileSize: blobSize ?? file.size }
+}
+
+function parseDetailReportsFromForm(
+  formData: FormData
+): UpsertUxCompanyDetailReportInput[] {
+  const countValue = Number(getFormString(formData, "detailReportCount"))
+  const count = Number.isInteger(countValue) && countValue > 0 ? countValue : 0
+  const reports: UpsertUxCompanyDetailReportInput[] = []
+
+  for (let index = 0; index < count; index += 1) {
+    const reportName = getFormString(formData, `detailReportName_${index}`).trim()
+    const fileUrl = getFormString(formData, `detailReportUrl_${index}`).trim()
+    const fileName = getFormString(formData, `detailReportFileName_${index}`).trim()
+    const fileSizeValue = Number(getFormString(formData, `detailReportFileSize_${index}`))
+
+    if (!fileUrl) {
+      continue
+    }
+    if (!isManagedReportBlobUrl(fileUrl)) {
+      throw new Error("상세 보고서 파일 경로가 올바르지 않습니다.")
+    }
+    if (!reportName) {
+      throw new Error("UX 평가 상세 보고서 이름을 입력해주세요.")
+    }
+
+    reports.push({
+      reportName,
+      fileUrl,
+      fileName: fileName || null,
+      fileSize: Number.isFinite(fileSizeValue) && fileSizeValue > 0 ? fileSizeValue : null,
+      sortOrder: reports.length,
+    })
+  }
+
+  return reports
+}
+
+async function syncPrimaryDetailFile(
+  companyId: number,
+  reports: UpsertUxCompanyDetailReportInput[]
+): Promise<void> {
+  const primary = reports[0]
+  await updateUxCompanyReportFiles(companyId, {
+    uxDetailFileUrl: primary?.fileUrl ?? null,
+    uxDetailFileName: primary?.fileName ?? primary?.reportName ?? null,
+  })
 }
 
 function revalidateAdminPaths(groupId?: number): void {
@@ -331,6 +409,7 @@ async function parseCompanyForm(
   const summaryFile = getFormFile(formData, "uxSummaryFile")
   const detailFile = getFormFile(formData, "uxDetailFile")
   const improvementFile = getFormFile(formData, "uxImprovementFile")
+  const detailReports = parseDetailReportsFromForm(formData)
 
   let uxSummaryFileUrl = existing?.uxSummaryFileUrl ?? null
   let uxSummaryFileName = existing?.uxSummaryFileName ?? null
@@ -345,10 +424,20 @@ async function parseCompanyForm(
     uxSummaryFileName = uploaded.fileName
   }
 
-  if (detailFile) {
+  if (detailReports.length > 0) {
+    uxDetailFileUrl = detailReports[0]?.fileUrl ?? null
+    uxDetailFileName = detailReports[0]?.fileName ?? detailReports[0]?.reportName ?? null
+  } else if (detailFile) {
     const uploaded = await uploadReportFile(detailFile)
     uxDetailFileUrl = uploaded.url
     uxDetailFileName = uploaded.fileName
+    detailReports.push({
+      reportName: uploaded.fileName,
+      fileUrl: uploaded.url,
+      fileName: uploaded.fileName,
+      fileSize: uploaded.fileSize,
+      sortOrder: 0,
+    })
   }
 
   if (improvementFile) {
@@ -372,6 +461,7 @@ async function parseCompanyForm(
     uxDetailFileName,
     uxImprovementFileUrl,
     uxImprovementFileName,
+    detailReports,
   }
 }
 
@@ -380,10 +470,12 @@ export async function createCompanyAction(formData: FormData): Promise<ActionRes
     await requireAdmin()
     const input = await parseCompanyForm(formData)
     const created = await createUxCompany(input)
-    revalidateAdminPaths(input.groupId)
     if (created) {
+      await replaceUxCompanyDetailReports(created.id, input.detailReports)
+      revalidateAdminPaths(input.groupId)
       redirect(`/admin/groups/${input.groupId}`)
     }
+    revalidateAdminPaths(input.groupId)
     return { success: false, message: "회사 생성에 실패했습니다." }
   } catch (error) {
     if (isNextRedirect(error)) {
@@ -406,7 +498,24 @@ export async function updateCompanyAction(
     }
 
     const input = await parseCompanyForm(formData, existing)
-    await updateUxCompany(companyId, input)
+    const existingReports = await getUxCompanyDetailReportsByCompanyId(companyId)
+    const detailReports =
+      input.detailReports.length > 0
+        ? input.detailReports
+        : existingReports.map((report, index) => ({
+            reportName: report.reportName,
+            fileUrl: report.fileUrl,
+            fileName: report.fileName,
+            fileSize: report.fileSize,
+            sortOrder: index,
+          }))
+    await updateUxCompany(companyId, {
+      ...input,
+      uxDetailFileUrl: detailReports[0]?.fileUrl ?? input.uxDetailFileUrl,
+      uxDetailFileName:
+        detailReports[0]?.fileName ?? detailReports[0]?.reportName ?? input.uxDetailFileName,
+    })
+    await replaceUxCompanyDetailReports(companyId, detailReports)
     revalidateAdminPaths(input.groupId)
     revalidatePath(`/admin/groups/${input.groupId}/companies/${companyId}`)
     redirect(`/admin/groups/${input.groupId}`)
@@ -415,5 +524,149 @@ export async function updateCompanyAction(
       throw error
     }
     return { success: false, message: getErrorMessage(error, "회사 수정에 실패했습니다.") }
+  }
+}
+
+const DeleteCompanyReportSchema = z.object({
+  companyId: z.coerce.number().int().positive(),
+  groupId: z.coerce.number().int().positive(),
+  reportType: z.enum(["summary", "detail", "improvement"]),
+  detailReportId: z.coerce.number().int().positive().optional(),
+})
+
+export async function uploadAdminReportFileAction(
+  formData: FormData
+): Promise<ActionResult & { url?: string; fileName?: string; fileSize?: number }> {
+  try {
+    await requireAdmin()
+    const file = getFormFile(formData, "file")
+    if (!file) {
+      return { success: false, message: "업로드할 파일을 선택해주세요." }
+    }
+
+    const uploaded = await uploadReportFile(file)
+    return {
+      success: true,
+      message: "파일을 업로드했습니다.",
+      url: uploaded.url,
+      fileName: uploaded.fileName,
+      fileSize: uploaded.fileSize,
+    }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error, "파일 업로드에 실패했습니다.") }
+  }
+}
+
+export async function deleteUnsavedReportFileAction(fileUrl: string): Promise<ActionResult> {
+  try {
+    await requireAdmin()
+    const parsedUrl = z.string().trim().url().parse(fileUrl)
+    if (!isManagedReportBlobUrl(parsedUrl)) {
+      return { success: false, message: "삭제할 수 없는 파일입니다." }
+    }
+
+    const [company, detailReport] = await Promise.all([
+      getUxCompanyByFileUrl(parsedUrl),
+      getUxCompanyDetailReportByFileUrl(parsedUrl),
+    ])
+    if (company || detailReport) {
+      return { success: false, message: "이미 등록된 보고서는 이 방법으로 삭제할 수 없습니다." }
+    }
+
+    await deleteBlobFile(parsedUrl)
+    return { success: true, message: "blob 스토리지에서 삭제되었습니다." }
+  } catch (error) {
+    return {
+      success: false,
+      message: getErrorMessage(error, "blob 스토리지에서 파일 삭제에 실패했습니다."),
+    }
+  }
+}
+
+export async function deleteCompanyReportFileAction(input: {
+  companyId: number
+  groupId: number
+  reportType: "summary" | "detail" | "improvement"
+  detailReportId?: number
+}): Promise<ActionResult> {
+  try {
+    await requireAdmin()
+    const parsed = DeleteCompanyReportSchema.parse(input)
+    const company = await getUxCompanyByIdAndGroupId(parsed.companyId, parsed.groupId)
+    if (!company) {
+      return { success: false, message: "웹사이트를 찾을 수 없습니다." }
+    }
+
+    if (parsed.reportType === "summary") {
+      if (!company.uxSummaryFileUrl) {
+        return { success: false, message: "삭제할 요약 보고서가 없습니다." }
+      }
+      await deleteBlobFile(company.uxSummaryFileUrl)
+      await updateUxCompanyReportFiles(company.id, {
+        uxSummaryFileUrl: null,
+        uxSummaryFileName: null,
+      })
+    } else if (parsed.reportType === "improvement") {
+      if (!company.uxImprovementFileUrl) {
+        return { success: false, message: "삭제할 개선 제안 보고서가 없습니다." }
+      }
+      await deleteBlobFile(company.uxImprovementFileUrl)
+      await updateUxCompanyReportFiles(company.id, {
+        uxImprovementFileUrl: null,
+        uxImprovementFileName: null,
+      })
+    } else if (parsed.detailReportId) {
+      const detailReport = await getUxCompanyDetailReportByIdAndCompanyId(
+        parsed.detailReportId,
+        company.id
+      )
+      if (!detailReport) {
+        return { success: false, message: "삭제할 상세 보고서를 찾을 수 없습니다." }
+      }
+      await deleteBlobFile(detailReport.fileUrl)
+      await deleteUxCompanyDetailReport(detailReport.id, company.id)
+      const remaining = await getUxCompanyDetailReportsByCompanyId(company.id)
+      await syncPrimaryDetailFile(
+        company.id,
+        remaining.map((report, index) => ({
+          reportName: report.reportName,
+          fileUrl: report.fileUrl,
+          fileName: report.fileName,
+          fileSize: report.fileSize,
+          sortOrder: index,
+        }))
+      )
+    } else {
+      if (!company.uxDetailFileUrl) {
+        return { success: false, message: "삭제할 상세 보고서가 없습니다." }
+      }
+      await deleteBlobFile(company.uxDetailFileUrl)
+      const existingReports = await getUxCompanyDetailReportsByCompanyId(company.id)
+      const matched = existingReports.find((report) => report.fileUrl === company.uxDetailFileUrl)
+      if (matched) {
+        await deleteUxCompanyDetailReport(matched.id, company.id)
+      }
+      const remaining = await getUxCompanyDetailReportsByCompanyId(company.id)
+      await syncPrimaryDetailFile(
+        company.id,
+        remaining.map((report, index) => ({
+          reportName: report.reportName,
+          fileUrl: report.fileUrl,
+          fileName: report.fileName,
+          fileSize: report.fileSize,
+          sortOrder: index,
+        }))
+      )
+    }
+
+    revalidateAdminPaths(parsed.groupId)
+    revalidatePath(`/admin/groups/${parsed.groupId}/companies/${parsed.companyId}`)
+    revalidatePath(`/ux-report/${parsed.companyId}`)
+    return { success: true, message: "blob 스토리지에서 삭제되었습니다." }
+  } catch (error) {
+    return {
+      success: false,
+      message: getErrorMessage(error, "blob 스토리지에서 파일 삭제에 실패했습니다."),
+    }
   }
 }

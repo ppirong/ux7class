@@ -29,18 +29,18 @@ export default async function AdminCreateCompanyPage({
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
         <div>
           <Link href={`/admin/groups/${groupId}`} className="text-sm text-blue-400 hover:underline">
-            회사 목록으로 돌아가기
+            웹사이트 목록으로 돌아가기
           </Link>
-          <h1 className="text-3xl font-bold text-white mt-2">회사 생성</h1>
-          <p className="text-gray-400 mt-2">{group.name} 그룹에 새 회사를 등록합니다.</p>
+          <h1 className="text-3xl font-bold text-white mt-2">웹사이트 생성</h1>
+          <p className="text-gray-400 mt-2">{group.name} 그룹에 새 웹사이트를 등록합니다.</p>
         </div>
 
         <Card className="bg-card/70">
           <CardHeader>
-            <CardTitle>회사 정보</CardTitle>
+            <CardTitle>웹사이트 정보</CardTitle>
           </CardHeader>
           <CardContent>
-            <CompanyForm groupId={groupId} />
+            <CompanyForm groupId={groupId} websiteTerminology />
           </CardContent>
         </Card>
       </div>

@@ -59,3 +59,11 @@ export function parseCompanySort(value: string | undefined): CompanySortValue {
 }
 
 export const UX_CLASS_OPTIONS = [1, 2, 3, 4, 5, 6, 7] as const
+export const UX_CLASS_NONE_VALUE = "none"
+
+export function formatUxClassLabel(uxClass: number | null | undefined): string {
+  if (uxClass === null || uxClass === undefined || uxClass < 1) {
+    return "선택 안함"
+  }
+  return `${uxClass} Class`
+}

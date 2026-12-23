@@ -4,6 +4,7 @@ import {
   majorCategories,
   midCategories,
   uxCompanies,
+  uxCompanyDetailReports,
   uxEvaluationRequests,
   uxGroups,
   uxMemberCompanyVisits,
@@ -16,6 +17,7 @@ export type MajorCategory = InferSelectModel<typeof majorCategories>
 export type MidCategory = InferSelectModel<typeof midCategories>
 export type UxGroup = InferSelectModel<typeof uxGroups>
 export type UxCompany = InferSelectModel<typeof uxCompanies>
+export type UxCompanyDetailReport = InferSelectModel<typeof uxCompanyDetailReports>
 export type UxPayment = InferSelectModel<typeof uxPayments>
 export type UxEvaluationRequest = InferSelectModel<typeof uxEvaluationRequests>
 export type UxMemberHomepagePreference = InferSelectModel<typeof uxMemberHomepagePreferences>

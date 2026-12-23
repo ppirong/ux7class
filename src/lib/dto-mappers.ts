@@ -1,10 +1,10 @@
-import type { UxEvaluationRequest } from "@/types/database"
+import type { UxCompanyDetailReport, UxEvaluationRequest } from "@/types/database"
 import type {
   HomepageUxCompanyDetailSource,
   HomepageUxCompanySource,
 } from "@/db/queries/ux-companies"
 import type { PaymentHistorySource } from "@/db/queries/ux-payments"
-import { mapArraySafely, toISOString, toSafeNumber } from "@/lib/dto-utils"
+import { mapArraySafely, toISOString, toSafeNullableNumber, toSafeNumber } from "@/lib/dto-utils"
 
 export interface ClientHomepageMidCategory {
   id: number
@@ -26,7 +26,7 @@ export interface ClientHomepageStats {
 
 export interface ClientHomepageCompany {
   id: number
-  uxClass: number
+  uxClass: number | null
   name: string
   displayDate: string
   viewCount: number
@@ -36,6 +36,7 @@ export interface ClientHomepageCompany {
   uxSummaryFileName: string | null
   uxDetailFileName: string | null
   uxImprovementFileName: string | null
+  detailReports: ClientUxReportDetailFile[]
   hasSummaryFile: boolean
   hasDetailFile: boolean
   hasImprovementFile: boolean
@@ -59,10 +60,16 @@ export interface ClientUxEvaluationRequest {
   updatedAt: string
 }
 
+export interface ClientUxReportDetailFile {
+  id: number
+  reportName: string
+  fileName: string | null
+}
+
 export interface ClientUxReportDetail {
   id: number
   name: string
-  uxClass: number
+  uxClass: number | null
   displayDate: string
   viewCount: number
   downloadCount: number
@@ -72,6 +79,7 @@ export interface ClientUxReportDetail {
   uxSummaryFileName: string | null
   uxDetailFileName: string | null
   uxImprovementFileName: string | null
+  detailReports: ClientUxReportDetailFile[]
   hasSummaryFile: boolean
   hasDetailFile: boolean
   hasImprovementFile: boolean
@@ -94,14 +102,18 @@ export interface ClientPaymentHistoryItem {
   id: number
   companyId: number
   paidAt: string
-  uxClass: number
+  uxClass: number | null
   companyName: string
   amount: number
   downloadPrice: number
   uxSummaryFileName: string | null
   uxDetailFileName: string | null
+  uxImprovementFileName: string | null
+  improvementDownloadPrice: number
+  detailReports: ClientUxReportDetailFile[]
   hasSummaryFile: boolean
   hasDetailFile: boolean
+  hasImprovementFile: boolean
 }
 
 function getDisplayDate(createdAt: Date | string, updatedAt: Date | string): string {
@@ -167,7 +179,7 @@ export function mapHomepageCompanyForClient(
 
   return {
     id: db.id,
-    uxClass: toSafeNumber(db.uxClass),
+    uxClass: toSafeNullableNumber(db.uxClass),
     name: db.name,
     displayDate: getDisplayDate(db.createdAt, db.updatedAt),
     viewCount: toSafeNumber(db.viewCount),
@@ -177,6 +189,11 @@ export function mapHomepageCompanyForClient(
     uxSummaryFileName: db.uxSummaryFileName,
     uxDetailFileName: db.uxDetailFileName,
     uxImprovementFileName: db.uxImprovementFileName,
+    detailReports: mapArraySafely(db.detailReports ?? [], (report) => ({
+      id: report.id,
+      reportName: report.reportName,
+      fileName: report.fileName,
+    })),
     hasSummaryFile: db.hasSummaryFile,
     hasDetailFile: db.hasDetailFile,
     hasImprovementFile: db.hasImprovementFile,
@@ -188,14 +205,38 @@ export function mapHomepageCompanyForClient(
   }
 }
 
+export function mapUxReportDetailFilesForClient(
+  rows: UxCompanyDetailReport[]
+): ClientUxReportDetailFile[] {
+  return mapArraySafely(rows, (row) => ({
+    id: row.id,
+    reportName: row.reportName,
+    fileName: row.fileName,
+  }))
+}
+
 export function mapUxReportDetailForClient(
   db: HomepageUxCompanyDetailSource,
-  hasPaid: boolean
+  hasPaid: boolean,
+  detailReports: ClientUxReportDetailFile[] = []
 ): ClientUxReportDetail {
+  const mappedReports =
+    detailReports.length > 0
+      ? detailReports
+      : db.uxDetailFileUrl
+        ? [
+            {
+              id: 0,
+              reportName: db.uxDetailFileName ?? "UX 평가 상세 보고서",
+              fileName: db.uxDetailFileName,
+            },
+          ]
+        : []
+
   return {
     id: db.id,
     name: db.name,
-    uxClass: toSafeNumber(db.uxClass),
+    uxClass: toSafeNullableNumber(db.uxClass),
     displayDate: getDisplayDate(db.createdAt, db.updatedAt),
     viewCount: toSafeNumber(db.viewCount),
     downloadCount: toSafeNumber(db.downloadCount),
@@ -205,8 +246,9 @@ export function mapUxReportDetailForClient(
     uxSummaryFileName: db.uxSummaryFileName,
     uxDetailFileName: db.uxDetailFileName,
     uxImprovementFileName: db.uxImprovementFileName,
+    detailReports: mappedReports,
     hasSummaryFile: Boolean(db.uxSummaryFileUrl),
-    hasDetailFile: Boolean(db.uxDetailFileUrl),
+    hasDetailFile: mappedReports.length > 0 || Boolean(db.uxDetailFileUrl),
     hasImprovementFile: Boolean(db.uxImprovementFileUrl),
     hasPaid,
   }
@@ -270,14 +312,22 @@ export function mapPaymentHistoryForClient(
     id: db.id,
     companyId: db.companyId,
     paidAt: toISOString(db.paidAt),
-    uxClass: toSafeNumber(db.uxClass),
+    uxClass: toSafeNullableNumber(db.uxClass),
     companyName: db.companyName,
     amount: toSafeNumber(db.amount),
     downloadPrice: toSafeNumber(db.downloadPrice),
     uxSummaryFileName: db.uxSummaryFileName,
     uxDetailFileName: db.uxDetailFileName,
+    uxImprovementFileName: db.uxImprovementFileName,
+    improvementDownloadPrice: toSafeNumber(db.improvementDownloadPrice),
+    detailReports: mapArraySafely(db.detailReports, (report) => ({
+      id: report.id,
+      reportName: report.reportName,
+      fileName: report.fileName,
+    })),
     hasSummaryFile: Boolean(db.uxSummaryFileUrl),
-    hasDetailFile: Boolean(db.uxDetailFileUrl),
+    hasDetailFile: Boolean(db.uxDetailFileUrl) || db.detailReports.length > 0,
+    hasImprovementFile: Boolean(db.uxImprovementFileUrl),
   }
 }
 

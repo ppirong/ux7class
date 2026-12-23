@@ -139,7 +139,7 @@ export default function AuthButtons() {
                     onClick={() => window.location.href = '/dashboard'}
                   />
                 )}
-                {isContractor ? (
+                {isContractor && !isAdmin ? (
                   <UserButton.Action
                     label="업체 프로필 수정"
                     labelIcon={<Settings className="w-4 h-4" />}

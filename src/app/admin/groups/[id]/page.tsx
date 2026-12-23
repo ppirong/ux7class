@@ -7,6 +7,7 @@ import { mapCompaniesManagementForClient, mapUxGroupForClient } from "@/lib/admi
 import { formatAdminDate } from "@/lib/admin-page-data"
 import {
   COMPANY_SORT_OPTIONS,
+  formatUxClassLabel,
   type CompanySortValue,
 } from "@/lib/ux-class-defaults"
 import SortSelect from "@/components/admin/SortSelect"
@@ -116,7 +117,7 @@ export default async function AdminGroupCompaniesPage({
                         href={`/admin/groups/${groupId}/companies/${company.id}`}
                       >
                         <td className="px-6 py-4">{formatAdminDate(company.createdAt)}</td>
-                        <td className="px-6 py-4">UX Class {company.uxClass}</td>
+                        <td className="px-6 py-4">{formatUxClassLabel(company.uxClass)}</td>
                         <td className="px-6 py-4 font-medium">{company.name}</td>
                         <td className="px-6 py-4">{company.viewCount}</td>
                         <td className="px-6 py-4">{company.downloadCount}</td>

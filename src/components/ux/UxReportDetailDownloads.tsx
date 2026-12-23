@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Download } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -18,6 +19,12 @@ import {
   openUxPaymentDialogAction,
 } from "@/app/actions/ux-download-actions"
 
+interface DetailReportDownloadItem {
+  id: number
+  reportName: string
+  fileName: string | null
+}
+
 interface UxReportDetailDownloadsProps {
   companyId: number
   companyName: string
@@ -28,6 +35,7 @@ interface UxReportDetailDownloadsProps {
   hasImprovementFile: boolean
   detailFileName: string | null
   improvementFileName: string | null
+  detailReports?: DetailReportDownloadItem[]
 }
 
 function triggerBrowserDownload(url: string, fileName: string): void {
@@ -51,11 +59,17 @@ export default function UxReportDetailDownloads({
   hasImprovementFile,
   detailFileName,
   improvementFileName,
+  detailReports = [],
 }: UxReportDetailDownloadsProps): React.ReactNode {
+  const router = useRouter()
   const [paymentOpen, setPaymentOpen] = useState(false)
   const [paymentTarget, setPaymentTarget] = useState<"detail" | "improvement">("detail")
   const [isDetailLoading, setIsDetailLoading] = useState(false)
+  const [loadingDetailReportId, setLoadingDetailReportId] = useState<number | null>(null)
   const [isImprovementLoading, setIsImprovementLoading] = useState(false)
+  const hasMultipleDetailReports = detailReports.length >= 2
+  const canDownloadDetail = hasPaid || downloadPrice === 0
+  const canDownloadImprovement = hasPaid || improvementDownloadPrice === 0
 
   const paymentPrice =
     paymentTarget === "improvement" ? improvementDownloadPrice : downloadPrice
@@ -65,9 +79,11 @@ export default function UxReportDetailDownloads({
       : "상세 보고서 결제"
 
   const handlePaidDownload = async (
-    target: "detail" | "improvement"
+    target: "detail" | "improvement",
+    reportId?: number
   ): Promise<void> => {
-    if (!hasPaid) {
+    const canDownload = target === "improvement" ? canDownloadImprovement : canDownloadDetail
+    if (!canDownload) {
       const result = await openUxPaymentDialogAction(companyId)
       if (!result.success) {
         toast.error(result.message)
@@ -79,14 +95,21 @@ export default function UxReportDetailDownloads({
     }
 
     if (target === "detail") {
-      setIsDetailLoading(true)
-      const result = await downloadUxDetailAction(companyId)
+      if (reportId) {
+        setLoadingDetailReportId(reportId)
+      } else {
+        setIsDetailLoading(true)
+      }
+      const result = await downloadUxDetailAction(companyId, reportId)
       setIsDetailLoading(false)
+      setLoadingDetailReportId(null)
       if (!result.success || !result.url) {
         toast.error(result.message)
         return
       }
       triggerBrowserDownload(result.url, result.fileName ?? detailFileName ?? "ux-detail-report")
+      toast.success("보고서가 다운로드되었습니다.")
+      router.refresh()
       return
     }
 
@@ -101,6 +124,8 @@ export default function UxReportDetailDownloads({
       result.url,
       result.fileName ?? improvementFileName ?? "ux-improvement-report"
     )
+    toast.success("보고서가 다운로드되었습니다.")
+    router.refresh()
   }
 
   return (
@@ -113,17 +138,36 @@ export default function UxReportDetailDownloads({
               {downloadPrice.toLocaleString("ko-KR")}원
             </p>
           </div>
-          <Button
-            type="button"
-            className="w-full"
-            disabled={!hasDetailFile || isDetailLoading}
-            onClick={() => {
-              void handlePaidDownload("detail")
-            }}
-          >
-            <Download className="w-4 h-4" />
-            UX 상세 보고서 다운로드
-          </Button>
+          {hasMultipleDetailReports ? (
+            <div className="space-y-2">
+              {detailReports.map((report) => (
+                <Button
+                  key={report.id}
+                  type="button"
+                  className="w-full"
+                  disabled={!hasDetailFile || loadingDetailReportId === report.id}
+                  onClick={() => {
+                    void handlePaidDownload("detail", report.id)
+                  }}
+                >
+                  <Download className="w-4 h-4" />
+                  {report.reportName} 다운로드
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <Button
+              type="button"
+              className="w-full"
+              disabled={!hasDetailFile || isDetailLoading}
+              onClick={() => {
+                void handlePaidDownload("detail")
+              }}
+            >
+              <Download className="w-4 h-4" />
+              UX 상세 보고서 다운로드
+            </Button>
+          )}
         </div>
 
         <div className="rounded-xl border border-gray-700/50 bg-gray-900/50 p-4 space-y-3">
