@@ -387,11 +387,32 @@ export const uxCompanies = pgTable("ux_companies", {
 export const uxPayments = pgTable("ux_payments", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   clerkUserId: varchar({ length: 255 }).notNull(),
+  userName: varchar({ length: 255 }).notNull().default(""),
   companyId: integer().notNull().references(() => uxCompanies.id),
   amount: integer().notNull(),
-  status: varchar({ length: 50 }).notNull().default("paid"),
+  status: varchar({ length: 50 }).notNull().default("requested"),
+  reportType: varchar({ length: 50 }).notNull().default("detail"),
+  payappMulNo: varchar({ length: 50 }),
+  payappPayUrl: varchar({ length: 1000 }),
+  payState: integer(),
+  failReason: text(),
+  recvPhone: varchar({ length: 20 }),
   createdAt: timestamp().notNull().defaultNow(),
-  paidAt: timestamp().notNull().defaultNow(),
+  updatedAt: timestamp().notNull().defaultNow(),
+  paidAt: timestamp(),
+  abortedAt: timestamp(),
+});
+
+// UX Class 결제 과정 이벤트 (요청/중단/성공)
+export const uxPaymentEvents = pgTable("ux_payment_events", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  paymentId: integer().notNull().references(() => uxPayments.id),
+  clerkUserId: varchar({ length: 255 }).notNull(),
+  userName: varchar({ length: 255 }).notNull(),
+  eventType: varchar({ length: 50 }).notNull(),
+  amount: integer().notNull(),
+  failReason: text(),
+  createdAt: timestamp().notNull().defaultNow(),
 });
 
 // UX 평가 요청 테이블

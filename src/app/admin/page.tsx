@@ -4,9 +4,18 @@ import { ensureDefaultAdmin } from "@/db/queries/admins"
 import { getUxGroupsForAdmin } from "@/db/queries/ux-groups"
 import { getAllUxEvaluationRequests } from "@/db/queries/ux-evaluation-requests"
 import {
+  getMonthlyPaymentStats,
+  getPaymentEventsForAdmin,
+  getTotalPaymentStats,
+} from "@/db/queries/ux-payments"
+import {
   mapGroupsManagementForClient,
+  mapPaymentEventsManagementForClient,
+  mapPaymentStatsManagementForClient,
   mapUxEvaluationRequestsManagementForClient,
 } from "@/lib/admin-dto-mappers"
+import { abortStaleRequestedPayments } from "@/lib/ux-payment-lifecycle"
+import { getKoreaMonthRange } from "@/lib/korea-month-range"
 import { loadAdminCategories, formatAdminDate } from "@/lib/admin-page-data"
 import {
   GROUP_SORT_OPTIONS,
@@ -17,11 +26,13 @@ import CategoryManager from "@/components/admin/CategoryManager"
 import SortSelect from "@/components/admin/SortSelect"
 import ClickableTableRow from "@/components/admin/ClickableTableRow"
 import AdminUxEvaluationRequestList from "@/components/admin/AdminUxEvaluationRequestList"
+import AdminPaymentStatsSection from "@/components/admin/AdminPaymentStatsSection"
+import AdminPaymentEventList from "@/components/admin/AdminPaymentEventList"
 import { Card, CardContent } from "@/components/ui/card"
 
 export const dynamic = "force-dynamic"
 
-type AdminDashboardTab = "groups" | "requests"
+type AdminDashboardTab = "groups" | "requests" | "payments"
 
 function parseGroupSort(value: string | undefined): GroupSortValue {
   if (value === "name" || value === "companyCount" || value === "createdAt") {
@@ -31,7 +42,10 @@ function parseGroupSort(value: string | undefined): GroupSortValue {
 }
 
 function parseAdminDashboardTab(value: string | undefined): AdminDashboardTab {
-  return value === "requests" ? "requests" : "groups"
+  if (value === "requests" || value === "payments") {
+    return value
+  }
+  return "groups"
 }
 
 function AdminDashboardTabLink({
@@ -64,17 +78,26 @@ export default async function AdminDashboardPage({
 }) {
   await requireAdmin()
   await ensureDefaultAdmin()
+  await abortStaleRequestedPayments()
 
   const params = await searchParams
   const tab = parseAdminDashboardTab(params.tab)
   const sort = parseGroupSort(params.sort)
-  const [groups, categories, requests] = await Promise.all([
-    tab === "groups" ? getUxGroupsForAdmin(sort) : Promise.resolve([]),
-    loadAdminCategories(),
-    tab === "requests" ? getAllUxEvaluationRequests() : Promise.resolve([]),
-  ])
+  const { monthStart, monthEnd } = getKoreaMonthRange()
+  const [groups, categories, requests, totalStats, monthlyStats, paymentEvents] =
+    await Promise.all([
+      tab === "groups" ? getUxGroupsForAdmin(sort) : Promise.resolve([]),
+      loadAdminCategories(),
+      tab === "requests" ? getAllUxEvaluationRequests() : Promise.resolve([]),
+      getTotalPaymentStats(),
+      getMonthlyPaymentStats(monthStart, monthEnd),
+      tab === "payments" ? getPaymentEventsForAdmin() : Promise.resolve([]),
+    ])
   const clientGroups = mapGroupsManagementForClient(groups)
   const clientRequests = mapUxEvaluationRequestsManagementForClient(requests)
+  const clientTotalStats = mapPaymentStatsManagementForClient(totalStats)
+  const clientMonthlyStats = mapPaymentStatsManagementForClient(monthlyStats)
+  const clientPaymentEvents = mapPaymentEventsManagementForClient(paymentEvents)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0a0b0d] via-[#141618] to-[#1a1c1e]">
@@ -82,9 +105,24 @@ export default async function AdminDashboardPage({
         <div>
           <h1 className="text-3xl font-bold text-white">관리자 대시보드</h1>
           <p className="text-gray-400 mt-2">
-            그룹과 UX 평가 요청 목록을 관리합니다.
+            그룹, UX 평가 요청, 결제 현황을 관리합니다.
           </p>
         </div>
+
+        <AdminPaymentStatsSection
+          title="총 결제 현황"
+          stats={clientTotalStats}
+          amountLabel="총 결제 금액"
+          completedLabel="총 결제 완료 수"
+          failedLabel="총 결제 실패 수"
+        />
+        <AdminPaymentStatsSection
+          title="월간 결제 현황"
+          stats={clientMonthlyStats}
+          amountLabel="월간 총 결제 금액"
+          completedLabel="월간 결제 완료 수"
+          failedLabel="월간 결제 실패 수"
+        />
 
         <div className="flex flex-wrap gap-2">
           <AdminDashboardTabLink href="/admin?tab=groups" active={tab === "groups"}>
@@ -93,9 +131,14 @@ export default async function AdminDashboardPage({
           <AdminDashboardTabLink href="/admin?tab=requests" active={tab === "requests"}>
             UX 평가 요청 목록
           </AdminDashboardTabLink>
+          <AdminDashboardTabLink href="/admin?tab=payments" active={tab === "payments"}>
+            결제현황
+          </AdminDashboardTabLink>
         </div>
 
-        {tab === "groups" ? (
+        {tab === "payments" ? (
+          <AdminPaymentEventList events={clientPaymentEvents} />
+        ) : tab === "groups" ? (
           <>
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <SortSelect

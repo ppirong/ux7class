@@ -311,7 +311,7 @@ export function mapPaymentHistoryForClient(
   return {
     id: db.id,
     companyId: db.companyId,
-    paidAt: toISOString(db.paidAt),
+    paidAt: toISOString(db.paidAt ?? db.createdAt),
     uxClass: toSafeNullableNumber(db.uxClass),
     companyName: db.companyName,
     amount: toSafeNumber(db.amount),

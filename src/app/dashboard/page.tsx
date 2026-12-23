@@ -86,13 +86,13 @@ export default async function MemberDashboardPage({
         <div>
           <h1 className="text-3xl font-bold text-white">회원 대시보드</h1>
           <p className="text-gray-400 mt-2">
-            결제 내역과 UX 평가 요청 목록을 확인할 수 있습니다.
+            결제 현황과 UX 평가 요청 목록을 확인할 수 있습니다.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <DashboardTabLink href="/dashboard?tab=payments" active={tab === "payments"}>
-            결제 내역
+            결제 현황
           </DashboardTabLink>
           <DashboardTabLink href="/dashboard?tab=requests" active={tab === "requests"}>
             UX 평가 요청 목록

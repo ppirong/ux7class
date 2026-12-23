@@ -6,6 +6,10 @@ import type {
   UxEvaluationRequest,
   UxGroup,
 } from "@/types/database"
+import type {
+  PaymentEventSource,
+  PaymentStatsSource,
+} from "@/db/queries/ux-payments"
 import {
   mapArraySafely,
   toISOString,
@@ -85,6 +89,24 @@ export interface ClientCompanyDetailReportManagementData {
   sortOrder: number
   createdAt: string
   updatedAt: string
+}
+
+export interface ClientPaymentStatsManagementData {
+  totalAmount: number
+  completedCount: number
+  failedCount: number
+}
+
+export interface ClientPaymentEventManagementData {
+  id: number
+  paymentId: number
+  eventType: string
+  eventLabel: string
+  date: string
+  time: string
+  userName: string
+  amount: number
+  failReason: string
 }
 
 export interface ClientUxEvaluationRequestManagementData {
@@ -274,6 +296,70 @@ export function mapCompaniesManagementForClient(
   rows: UxCompany[]
 ): ClientCompanyManagementData[] {
   return mapArraySafely(rows, (row) => mapCompanyManagementForClient(row))
+}
+
+function getPaymentEventLabel(eventType: string): string {
+  if (eventType === "requested") {
+    return "결제 요청"
+  }
+  if (eventType === "aborted") {
+    return "결제 중단"
+  }
+  if (eventType === "succeeded") {
+    return "결제 성공"
+  }
+  return eventType
+}
+
+function formatKoreaDate(value: Date | string): string {
+  return new Date(value).toLocaleDateString("ko-KR", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+}
+
+function formatKoreaTime(value: Date | string): string {
+  return new Date(value).toLocaleTimeString("ko-KR", {
+    timeZone: "Asia/Seoul",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  })
+}
+
+export function mapPaymentStatsManagementForClient(
+  db: PaymentStatsSource
+): ClientPaymentStatsManagementData {
+  return {
+    totalAmount: toSafeNumber(db.totalAmount),
+    completedCount: toSafeNumber(db.completedCount),
+    failedCount: toSafeNumber(db.failedCount),
+  }
+}
+
+export function mapPaymentEventManagementForClient(
+  db: PaymentEventSource
+): ClientPaymentEventManagementData {
+  return {
+    id: db.id,
+    paymentId: db.paymentId,
+    eventType: db.eventType,
+    eventLabel: getPaymentEventLabel(db.eventType),
+    date: formatKoreaDate(db.createdAt),
+    time: formatKoreaTime(db.createdAt),
+    userName: db.userName || "이름 없음",
+    amount: toSafeNumber(db.amount),
+    failReason: db.failReason?.trim() ? db.failReason : "-",
+  }
+}
+
+export function mapPaymentEventsManagementForClient(
+  rows: PaymentEventSource[]
+): ClientPaymentEventManagementData[] {
+  return mapArraySafely(rows, mapPaymentEventManagementForClient)
 }
 
 export function mapUxGroupForClient(db: UxGroup): {

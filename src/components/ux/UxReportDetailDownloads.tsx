@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Download } from "lucide-react"
 import { toast } from "sonner"
@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
@@ -18,6 +17,9 @@ import {
   downloadUxImprovementAction,
   openUxPaymentDialogAction,
 } from "@/app/actions/ux-download-actions"
+import UxPayAppCheckout, {
+  type UxPayAppCheckoutHandle,
+} from "@/components/ux/UxPayAppCheckout"
 
 interface DetailReportDownloadItem {
   id: number
@@ -64,12 +66,20 @@ export default function UxReportDetailDownloads({
   const router = useRouter()
   const [paymentOpen, setPaymentOpen] = useState(false)
   const [paymentTarget, setPaymentTarget] = useState<"detail" | "improvement">("detail")
+  const [paymentReportName, setPaymentReportName] = useState("UX 상세 보고서")
+  const [isPaymentInProgress, setIsPaymentInProgress] = useState(false)
+  const checkoutRef = useRef<UxPayAppCheckoutHandle | null>(null)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
   const [loadingDetailReportId, setLoadingDetailReportId] = useState<number | null>(null)
   const [isImprovementLoading, setIsImprovementLoading] = useState(false)
+  const [paidLocally, setPaidLocally] = useState(hasPaid)
+  const pendingDownloadRef = useRef<{
+    target: "detail" | "improvement"
+    reportId?: number
+  } | null>(null)
   const hasMultipleDetailReports = detailReports.length >= 2
-  const canDownloadDetail = hasPaid || downloadPrice === 0
-  const canDownloadImprovement = hasPaid || improvementDownloadPrice === 0
+  const canDownloadDetail = paidLocally || downloadPrice === 0
+  const canDownloadImprovement = paidLocally || improvementDownloadPrice === 0
 
   const paymentPrice =
     paymentTarget === "improvement" ? improvementDownloadPrice : downloadPrice
@@ -78,19 +88,34 @@ export default function UxReportDetailDownloads({
       ? "개선 제안 보고서 결제"
       : "상세 보고서 결제"
 
-  const handlePaidDownload = async (
+  const openPaymentDialog = (
     target: "detail" | "improvement",
     reportId?: number
+  ): void => {
+    const detailReport = detailReports.find((report) => report.id === reportId)
+    const reportName =
+      target === "improvement"
+        ? "UX 개선 제안 보고서"
+        : detailReport?.reportName ?? "UX 상세 보고서"
+    pendingDownloadRef.current = { target, reportId }
+    setPaymentTarget(target)
+    setPaymentReportName(reportName)
+    setPaymentOpen(true)
+  }
+
+  const handlePaidDownload = async (
+    target: "detail" | "improvement",
+    reportId?: number,
+    skipPaymentCheck = false
   ): Promise<void> => {
     const canDownload = target === "improvement" ? canDownloadImprovement : canDownloadDetail
-    if (!canDownload) {
+    if (!skipPaymentCheck && !canDownload) {
       const result = await openUxPaymentDialogAction(companyId)
       if (!result.success) {
         toast.error(result.message)
         return
       }
-      setPaymentTarget(target)
-      setPaymentOpen(true)
+      openPaymentDialog(target, reportId)
       return
     }
 
@@ -191,25 +216,53 @@ export default function UxReportDetailDownloads({
         </div>
       </div>
 
-      <Dialog open={paymentOpen} onOpenChange={setPaymentOpen}>
-        <DialogContent>
+      <Dialog
+        open={paymentOpen}
+        onOpenChange={(open) => {
+          if (!open && isPaymentInProgress) {
+            checkoutRef.current?.requestCancel()
+            return
+          }
+          setPaymentOpen(open)
+        }}
+      >
+        <DialogContent
+          onPointerDownOutside={(event) => {
+            const target = event.target
+            if (target instanceof Element && target.closest("[data-sonner-toaster]")) {
+              event.preventDefault()
+            }
+          }}
+          onInteractOutside={(event) => {
+            const target = event.target
+            if (target instanceof Element && target.closest("[data-sonner-toaster]")) {
+              event.preventDefault()
+            }
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{paymentTitle}</DialogTitle>
             <DialogDescription>
               {companyName}의 유료 보고서를 다운로드하려면 결제가 필요합니다.
             </DialogDescription>
           </DialogHeader>
-          <div className="rounded-lg border px-4 py-3 text-sm">
-            다운로드 가격: {paymentPrice.toLocaleString("ko-KR")}원
-          </div>
-          <p className="text-sm text-muted-foreground">
-            결제 다이얼로그와 결제 모듈은 이후 연결됩니다. 결제가 완료되면 유료 보고서를 다운로드할 수 있습니다.
-          </p>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setPaymentOpen(false)}>
-              닫기
-            </Button>
-          </DialogFooter>
+          <UxPayAppCheckout
+            ref={checkoutRef}
+            companyId={companyId}
+            reportType={paymentTarget}
+            reportName={paymentReportName}
+            amount={paymentPrice}
+            onPayingChange={setIsPaymentInProgress}
+            onPaid={() => {
+              setPaidLocally(true)
+              setPaymentOpen(false)
+              pendingDownloadRef.current = null
+            }}
+            onClose={() => {
+              setIsPaymentInProgress(false)
+              setPaymentOpen(false)
+            }}
+          />
         </DialogContent>
       </Dialog>
     </>

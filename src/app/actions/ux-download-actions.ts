@@ -225,6 +225,11 @@ export async function openUxPaymentDialogAction(
 ): Promise<DownloadActionResult> {
   try {
     const input = CompanyIdSchema.parse({ companyId })
+    const { userId } = await auth()
+    if (!userId) {
+      return { success: false, message: "유료 보고서를 다운로드하려면 로그인이 필요합니다." }
+    }
+
     const company = await getUxCompanyById(input.companyId)
     if (!company || !isHomepageCompany(company)) {
       return { success: false, message: "결제할 수 없는 보고서입니다." }
@@ -232,7 +237,7 @@ export async function openUxPaymentDialogAction(
 
     return {
       success: true,
-      message: "결제 모듈은 이후 연결됩니다.",
+      message: "결제 정보를 확인했습니다.",
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "결제 준비에 실패했습니다."

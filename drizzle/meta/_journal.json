@@ -99,6 +99,13 @@
       "when": 1797911976064,
       "tag": "0013_medical_captain_britain",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798027547168,
+      "tag": "0014_careful_stryfe",
+      "breakpoints": true
     }
   ]
 }
