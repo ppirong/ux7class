@@ -32,7 +32,8 @@ interface UxReportDetailDownloadsProps {
   companyName: string
   downloadPrice: number
   improvementDownloadPrice: number
-  hasPaid: boolean
+  hasPaidDetail: boolean
+  hasPaidImprovement: boolean
   hasDetailFile: boolean
   hasImprovementFile: boolean
   detailFileName: string | null
@@ -56,7 +57,8 @@ export default function UxReportDetailDownloads({
   companyName,
   downloadPrice,
   improvementDownloadPrice,
-  hasPaid,
+  hasPaidDetail,
+  hasPaidImprovement,
   hasDetailFile,
   hasImprovementFile,
   detailFileName,
@@ -72,14 +74,21 @@ export default function UxReportDetailDownloads({
   const [isDetailLoading, setIsDetailLoading] = useState(false)
   const [loadingDetailReportId, setLoadingDetailReportId] = useState<number | null>(null)
   const [isImprovementLoading, setIsImprovementLoading] = useState(false)
-  const [paidLocally, setPaidLocally] = useState(hasPaid)
+  const [paidDetailLocally, setPaidDetailLocally] = useState(hasPaidDetail)
+  const [paidImprovementLocally, setPaidImprovementLocally] =
+    useState(hasPaidImprovement)
   const pendingDownloadRef = useRef<{
     target: "detail" | "improvement"
     reportId?: number
   } | null>(null)
   const hasMultipleDetailReports = detailReports.length >= 2
-  const canDownloadDetail = paidLocally || downloadPrice === 0
-  const canDownloadImprovement = paidLocally || improvementDownloadPrice === 0
+  const canDownloadDetail = paidDetailLocally || downloadPrice === 0
+  const canDownloadImprovement =
+    paidImprovementLocally || improvementDownloadPrice === 0
+  const detailDownloadLabel = canDownloadDetail ? "다운로드" : "결제 후 다운로드"
+  const improvementDownloadLabel = canDownloadImprovement
+    ? "다운로드"
+    : "결제 후 다운로드"
 
   const paymentPrice =
     paymentTarget === "improvement" ? improvementDownloadPrice : downloadPrice
@@ -176,7 +185,9 @@ export default function UxReportDetailDownloads({
                   }}
                 >
                   <Download className="w-4 h-4" />
-                  {report.reportName} 다운로드
+                  {canDownloadDetail
+                    ? `${report.reportName} 다운로드`
+                    : `${report.reportName} 결제 후 다운로드`}
                 </Button>
               ))}
             </div>
@@ -190,7 +201,7 @@ export default function UxReportDetailDownloads({
               }}
             >
               <Download className="w-4 h-4" />
-              UX 상세 보고서 다운로드
+              {detailDownloadLabel}
             </Button>
           )}
         </div>
@@ -211,7 +222,7 @@ export default function UxReportDetailDownloads({
             }}
           >
             <Download className="w-4 h-4" />
-            UX 개선 제안 보고서 다운로드
+            {improvementDownloadLabel}
           </Button>
         </div>
       </div>
@@ -254,7 +265,11 @@ export default function UxReportDetailDownloads({
             amount={paymentPrice}
             onPayingChange={setIsPaymentInProgress}
             onPaid={() => {
-              setPaidLocally(true)
+              if (paymentTarget === "improvement") {
+                setPaidImprovementLocally(true)
+              } else {
+                setPaidDetailLocally(true)
+              }
               setPaymentOpen(false)
               pendingDownloadRef.current = null
             }}

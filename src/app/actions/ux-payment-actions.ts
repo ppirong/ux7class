@@ -9,7 +9,7 @@ import {
   UX_PAYMENT_STATUS,
   createUxPayment,
   createUxPaymentEvent,
-  getPaidPaymentByUserAndCompany,
+  getPaidPaymentByUserCompanyAndReportType,
   getUxPaymentByIdAndUserId,
   markUxPaymentAborted,
   updateUxPaymentPayAppRequest,
@@ -144,7 +144,11 @@ export async function startUxPaymentAction(input: {
       }
     }
 
-    const paid = await getPaidPaymentByUserAndCompany(user.id, company.id)
+    const paid = await getPaidPaymentByUserCompanyAndReportType(
+      user.id,
+      company.id,
+      parsed.reportType
+    )
     if (paid) {
       return {
         success: true,

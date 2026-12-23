@@ -84,6 +84,8 @@ export interface ClientUxReportDetail {
   hasDetailFile: boolean
   hasImprovementFile: boolean
   hasPaid: boolean
+  hasPaidDetail: boolean
+  hasPaidImprovement: boolean
 }
 
 export interface ClientUxReportNavItem {
@@ -105,6 +107,7 @@ export interface ClientPaymentHistoryItem {
   uxClass: number | null
   companyName: string
   amount: number
+  reportType: string
   downloadPrice: number
   uxSummaryFileName: string | null
   uxDetailFileName: string | null
@@ -217,7 +220,7 @@ export function mapUxReportDetailFilesForClient(
 
 export function mapUxReportDetailForClient(
   db: HomepageUxCompanyDetailSource,
-  hasPaid: boolean,
+  paidReportTypes: string[],
   detailReports: ClientUxReportDetailFile[] = []
 ): ClientUxReportDetail {
   const mappedReports =
@@ -250,7 +253,9 @@ export function mapUxReportDetailForClient(
     hasSummaryFile: Boolean(db.uxSummaryFileUrl),
     hasDetailFile: mappedReports.length > 0 || Boolean(db.uxDetailFileUrl),
     hasImprovementFile: Boolean(db.uxImprovementFileUrl),
-    hasPaid,
+    hasPaid: paidReportTypes.length > 0,
+    hasPaidDetail: paidReportTypes.includes("detail"),
+    hasPaidImprovement: paidReportTypes.includes("improvement"),
   }
 }
 
@@ -315,6 +320,7 @@ export function mapPaymentHistoryForClient(
     uxClass: toSafeNullableNumber(db.uxClass),
     companyName: db.companyName,
     amount: toSafeNumber(db.amount),
+    reportType: db.reportType,
     downloadPrice: toSafeNumber(db.downloadPrice),
     uxSummaryFileName: db.uxSummaryFileName,
     uxDetailFileName: db.uxDetailFileName,

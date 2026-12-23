@@ -29,6 +29,7 @@ export interface PaymentHistorySource {
   companyId: number
   amount: number
   status: string
+  reportType: string
   paidAt: Date | null
   createdAt: Date
   uxClass: number | null
@@ -284,6 +285,45 @@ export async function getPaidPaymentByUserAndCompany(
   return rows[0] ?? null
 }
 
+export async function getPaidPaymentByUserCompanyAndReportType(
+  clerkUserId: string,
+  companyId: number,
+  reportType: string
+) {
+  const rows = await db
+    .select({ id: uxPayments.id })
+    .from(uxPayments)
+    .where(
+      and(
+        eq(uxPayments.clerkUserId, clerkUserId),
+        eq(uxPayments.companyId, companyId),
+        eq(uxPayments.reportType, reportType),
+        eq(uxPayments.status, "paid")
+      )
+    )
+    .limit(1)
+
+  return rows[0] ?? null
+}
+
+export async function getPaidReportTypesByUserAndCompany(
+  clerkUserId: string,
+  companyId: number
+): Promise<string[]> {
+  const rows = await db
+    .select({ reportType: uxPayments.reportType })
+    .from(uxPayments)
+    .where(
+      and(
+        eq(uxPayments.clerkUserId, clerkUserId),
+        eq(uxPayments.companyId, companyId),
+        eq(uxPayments.status, "paid")
+      )
+    )
+
+  return rows.map((row) => row.reportType)
+}
+
 export async function getPaymentHistoryByUserId(
   clerkUserId: string,
   sort: PaymentSortValue
@@ -302,6 +342,7 @@ export async function getPaymentHistoryByUserId(
       companyId: uxPayments.companyId,
       amount: uxPayments.amount,
       status: uxPayments.status,
+      reportType: uxPayments.reportType,
       paidAt: uxPayments.paidAt,
       createdAt: uxPayments.createdAt,
       uxClass: uxCompanies.uxClass,

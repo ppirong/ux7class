@@ -11,6 +11,7 @@ import {
 import {
   createUxPayment,
   getPaidPaymentByUserAndCompany,
+  getPaidPaymentByUserCompanyAndReportType,
 } from "@/db/queries/ux-payments"
 import {
   getUxCompanyDetailReportByIdAndCompanyId,
@@ -49,8 +50,13 @@ async function ensurePaidOrZeroPriceAccess(params: {
   userId: string
   companyId: number
   price: number
+  reportType: "detail" | "improvement"
 }): Promise<{ allowed: boolean; message?: string }> {
-  const paid = await getPaidPaymentByUserAndCompany(params.userId, params.companyId)
+  const paid = await getPaidPaymentByUserCompanyAndReportType(
+    params.userId,
+    params.companyId,
+    params.reportType
+  )
   if (paid) {
     return { allowed: true }
   }
@@ -61,6 +67,7 @@ async function ensurePaidOrZeroPriceAccess(params: {
       companyId: params.companyId,
       amount: 0,
       status: "paid",
+      reportType: params.reportType,
     })
     return { allowed: true }
   }
@@ -123,6 +130,7 @@ export async function downloadUxImprovementAction(
       userId,
       companyId: company.id,
       price: company.improvementDownloadPrice,
+      reportType: "improvement",
     })
     if (!access.allowed) {
       return {
@@ -195,6 +203,7 @@ export async function downloadUxDetailAction(
       userId,
       companyId: company.id,
       price: company.downloadPrice,
+      reportType: "detail",
     })
     if (!access.allowed) {
       return {

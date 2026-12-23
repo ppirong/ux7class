@@ -8,10 +8,11 @@ import UxReportDetailNavigation from "@/components/ux/UxReportDetailNavigation"
 import UxReportDetailScrollTop from "@/components/ux/UxReportDetailScrollTop"
 import HomepageVisitRefreshMarker from "@/components/ux/HomepageVisitRefreshMarker"
 import UxReportViewTracker from "@/components/ux/UxReportViewTracker"
+import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getHomepageUxCompanyById } from "@/db/queries/ux-companies"
 import { getCachedHomepageUxReportNavigation } from "@/lib/homepage-cache"
-import { getPaidPaymentByUserAndCompany } from "@/db/queries/ux-payments"
+import { getPaidReportTypesByUserAndCompany } from "@/db/queries/ux-payments"
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items"
 import {
   mapUxReportDetailFilesForClient,
@@ -54,17 +55,17 @@ export default async function UxReportDetailPage({
     notFound()
   }
 
-  const [paid, navigation, detailReports] = await Promise.all([
+  const [paidReportTypes, navigation, detailReports] = await Promise.all([
     userId
-      ? getPaidPaymentByUserAndCompany(userId, company.id)
-      : Promise.resolve(null),
+      ? getPaidReportTypesByUserAndCompany(userId, company.id)
+      : Promise.resolve([]),
     getCachedHomepageUxReportNavigation(company.id, sort),
     getUxCompanyDetailReportsByCompanyId(company.id),
   ])
 
   const report = mapUxReportDetailForClient(
     company,
-    Boolean(paid),
+    paidReportTypes,
     mapUxReportDetailFilesForClient(detailReports)
   )
   const clientNavigation = mapUxReportNavigationForClient(navigation)
@@ -83,9 +84,21 @@ export default async function UxReportDetailPage({
         <UxReportDetailNavigation navigation={clientNavigation} sort={sort} />
 
         <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-4">
-            {report.name}
-          </h1>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+              {report.name}
+            </h1>
+            {report.hasPaidDetail ? (
+              <Badge className="border-transparent bg-blue-500/15 text-blue-300">
+                상세 보고서 결제
+              </Badge>
+            ) : null}
+            {report.hasPaidImprovement ? (
+              <Badge className="border-transparent bg-emerald-500/15 text-emerald-300">
+                개선 보고서 결제
+              </Badge>
+            ) : null}
+          </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="bg-yellow-500/20 px-2 py-1 rounded-lg">
               <span className="text-sm font-medium text-yellow-400">
@@ -144,7 +157,8 @@ export default async function UxReportDetailPage({
             companyName={report.name}
             downloadPrice={report.downloadPrice}
             improvementDownloadPrice={report.improvementDownloadPrice}
-            hasPaid={report.hasPaid}
+            hasPaidDetail={report.hasPaidDetail}
+            hasPaidImprovement={report.hasPaidImprovement}
             hasDetailFile={report.hasDetailFile}
             hasImprovementFile={report.hasImprovementFile}
             detailFileName={report.uxDetailFileName}

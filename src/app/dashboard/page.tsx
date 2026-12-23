@@ -149,8 +149,13 @@ export default async function MemberDashboardPage({
                                 detailFileName={payment.uxDetailFileName}
                                 improvementFileName={payment.uxImprovementFileName}
                                 hasSummaryFile={payment.hasSummaryFile}
-                                hasDetailFile={payment.hasDetailFile}
-                                hasImprovementFile={payment.hasImprovementFile}
+                                hasDetailFile={
+                                  payment.hasDetailFile && payment.reportType === "detail"
+                                }
+                                hasImprovementFile={
+                                  payment.hasImprovementFile &&
+                                  payment.reportType === "improvement"
+                                }
                                 detailReports={payment.detailReports}
                               />
                             </td>
