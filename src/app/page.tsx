@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import HeroSection from "@/components/HeroSection";
 import BreadcrumbWrapper from "@/components/BreadcrumbWrapper";
 import QuoteRequestSection from "@/components/QuoteRequestSection";
+import UxEvaluationStorySection from "@/components/UxEvaluationStorySection";
 import HomepageUxCompanySection from "@/components/ux/HomepageUxCompanySection";
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items";
 import { getPaidCompanyIdsByUserId } from "@/db/queries/ux-payments";
@@ -249,6 +250,8 @@ export default async function Home({
         <Suspense fallback={<HomepageHeroFallback />}>
           <HomepageHero />
         </Suspense>
+
+        <UxEvaluationStorySection />
 
         <QuoteRequestSection />
 

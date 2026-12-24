@@ -471,3 +471,26 @@ export const uxMemberHomepagePreferences = pgTable("ux_member_homepage_preferenc
   createdAt: timestamp().notNull().default(kstNow),
   updatedAt: timestamp().notNull().default(kstNow),
 });
+
+// UX 평가 스토리
+export const uxEvaluationStories = pgTable("ux_evaluation_stories", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  title: varchar({ length: 255 }).notNull(),
+  content: text().notNull(),
+  majorCategoryId: integer().references(() => majorCategories.id),
+  midCategoryId: integer().references(() => midCategories.id),
+  viewCount: integer().notNull().default(0),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
+});
+
+// 로그인 사용자의 UX 평가 스토리 필터·정렬 설정
+export const uxMemberStoryPreferences = pgTable("ux_member_story_preferences", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  clerkUserId: varchar({ length: 255 }).notNull().unique(),
+  majorCategoryId: integer().references(() => majorCategories.id),
+  midCategoryId: integer().references(() => midCategories.id),
+  sort: varchar({ length: 50 }).notNull().default("createdAt"),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
+});

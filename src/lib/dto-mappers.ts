@@ -1,4 +1,10 @@
 import type { UxCompanyDetailReport, UxEvaluationRequest } from "@/types/database"
+import type { UxEvaluationStoryListSource } from "@/db/queries/ux-evaluation-stories"
+import {
+  excerptStoryText,
+  extractFirstStoryImageUrl,
+  storyHtmlToPlainText,
+} from "@/lib/ux-story-html"
 import type {
   HomepageUxCompanyDetailSource,
   HomepageUxCompanySource,
@@ -96,6 +102,39 @@ export interface ClientUxReportNavItem {
 export interface ClientUxReportNavigation {
   prevReport: ClientUxReportNavItem | null
   nextReport: ClientUxReportNavItem | null
+  totalCount: number
+  currentIndex: number
+}
+
+export interface ClientUxEvaluationStoryCard {
+  id: number
+  title: string
+  excerpt: string
+  coverImageUrl: string | null
+  majorCategoryName: string | null
+  midCategoryName: string | null
+  viewCount: number
+  createdAt: string
+}
+
+export interface ClientUxEvaluationStoryDetail {
+  id: number
+  title: string
+  content: string
+  majorCategoryName: string | null
+  midCategoryName: string | null
+  viewCount: number
+  createdAt: string
+}
+
+export interface ClientUxEvaluationStoryNavItem {
+  id: number
+  title: string
+}
+
+export interface ClientUxEvaluationStoryNavigation {
+  prevStory: ClientUxEvaluationStoryNavItem | null
+  nextStory: ClientUxEvaluationStoryNavItem | null
   totalCount: number
   currentIndex: number
 }
@@ -341,4 +380,63 @@ export function mapPaymentHistoryListForClient(
   rows: PaymentHistorySource[]
 ): ClientPaymentHistoryItem[] {
   return mapArraySafely(rows, mapPaymentHistoryForClient)
+}
+
+function normalizeOptionalName(value: string | null | undefined): string | null {
+  const trimmed = value?.trim() ?? ""
+  return trimmed.length > 0 ? trimmed : null
+}
+
+export function mapUxEvaluationStoryCardForClient(
+  db: UxEvaluationStoryListSource
+): ClientUxEvaluationStoryCard {
+  const plainText = storyHtmlToPlainText(db.content)
+  return {
+    id: db.id,
+    title: db.title,
+    excerpt: excerptStoryText(plainText, 300),
+    coverImageUrl: extractFirstStoryImageUrl(db.content),
+    majorCategoryName: normalizeOptionalName(db.majorCategoryName),
+    midCategoryName: normalizeOptionalName(db.midCategoryName),
+    viewCount: toSafeNumber(db.viewCount),
+    createdAt: toISOString(db.createdAt),
+  }
+}
+
+export function mapUxEvaluationStoryCardsForClient(
+  rows: UxEvaluationStoryListSource[]
+): ClientUxEvaluationStoryCard[] {
+  return mapArraySafely(rows, mapUxEvaluationStoryCardForClient)
+}
+
+export function mapUxEvaluationStoryDetailForClient(
+  db: UxEvaluationStoryListSource
+): ClientUxEvaluationStoryDetail {
+  return {
+    id: db.id,
+    title: db.title,
+    content: db.content,
+    majorCategoryName: normalizeOptionalName(db.majorCategoryName),
+    midCategoryName: normalizeOptionalName(db.midCategoryName),
+    viewCount: toSafeNumber(db.viewCount),
+    createdAt: toISOString(db.createdAt),
+  }
+}
+
+export function mapUxEvaluationStoryNavigationForClient(navigation: {
+  prevStory: ClientUxEvaluationStoryNavItem | null
+  nextStory: ClientUxEvaluationStoryNavItem | null
+  totalCount: number
+  currentIndex: number
+}): ClientUxEvaluationStoryNavigation {
+  return {
+    prevStory: navigation.prevStory
+      ? { id: navigation.prevStory.id, title: navigation.prevStory.title }
+      : null,
+    nextStory: navigation.nextStory
+      ? { id: navigation.nextStory.id, title: navigation.nextStory.title }
+      : null,
+    totalCount: toSafeNumber(navigation.totalCount),
+    currentIndex: toSafeNumber(navigation.currentIndex),
+  }
 }

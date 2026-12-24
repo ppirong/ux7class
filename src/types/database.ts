@@ -7,8 +7,10 @@ import {
   uxCompanyDetailReports,
   uxEvaluationRequests,
   uxGroups,
+  uxEvaluationStories,
   uxMemberCompanyVisits,
   uxMemberHomepagePreferences,
+  uxMemberStoryPreferences,
   uxPaymentEvents,
   uxPayments,
 } from "@/db/schema"
@@ -24,3 +26,5 @@ export type UxPaymentEvent = InferSelectModel<typeof uxPaymentEvents>
 export type UxEvaluationRequest = InferSelectModel<typeof uxEvaluationRequests>
 export type UxMemberHomepagePreference = InferSelectModel<typeof uxMemberHomepagePreferences>
 export type UxMemberCompanyVisit = InferSelectModel<typeof uxMemberCompanyVisits>
+export type UxEvaluationStory = InferSelectModel<typeof uxEvaluationStories>
+export type UxMemberStoryPreference = InferSelectModel<typeof uxMemberStoryPreferences>

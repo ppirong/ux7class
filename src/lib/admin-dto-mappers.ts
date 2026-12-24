@@ -6,6 +6,7 @@ import type {
   UxEvaluationRequest,
   UxGroup,
 } from "@/types/database"
+import type { UxEvaluationStoryListSource } from "@/db/queries/ux-evaluation-stories"
 import type {
   PaymentEventSource,
   PaymentStatsSource,
@@ -121,6 +122,14 @@ export interface ClientUxEvaluationRequestManagementData {
   status: string
   createdAt: string
   updatedAt: string
+}
+
+export interface ClientUxEvaluationStoryManagementData {
+  id: number
+  title: string
+  majorCategoryName: string | null
+  viewCount: number
+  createdAt: string
 }
 
 export interface GroupManagementSource {
@@ -360,6 +369,25 @@ export function mapPaymentEventsManagementForClient(
   rows: PaymentEventSource[]
 ): ClientPaymentEventManagementData[] {
   return mapArraySafely(rows, mapPaymentEventManagementForClient)
+}
+
+export function mapUxEvaluationStoryManagementForClient(
+  db: UxEvaluationStoryListSource
+): ClientUxEvaluationStoryManagementData {
+  const majorCategoryName = db.majorCategoryName?.trim() ?? ""
+  return {
+    id: db.id,
+    title: db.title,
+    majorCategoryName: majorCategoryName.length > 0 ? majorCategoryName : null,
+    viewCount: toSafeNumber(db.viewCount),
+    createdAt: toISOString(db.createdAt),
+  }
+}
+
+export function mapUxEvaluationStoriesManagementForClient(
+  rows: UxEvaluationStoryListSource[]
+): ClientUxEvaluationStoryManagementData[] {
+  return mapArraySafely(rows, mapUxEvaluationStoryManagementForClient)
 }
 
 export function mapUxGroupForClient(db: UxGroup): {

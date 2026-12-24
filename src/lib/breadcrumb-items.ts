@@ -145,4 +145,31 @@ export const defaultBreadcrumbItems = {
         metadata: { companyId, companyName },
       }
     ),
+
+  uxEvaluationStoryList: (queryParams?: Record<string, string>) =>
+    createBreadcrumbItem(
+      "ux-evaluation-story-list",
+      "UX 평가 스토리",
+      "/ux-evaluation-stories",
+      {
+        icon: "BookOpen",
+        queryParams,
+      }
+    ),
+
+  uxEvaluationStoryDetail: (
+    storyId: number,
+    storyTitle: string,
+    queryParams?: Record<string, string>
+  ) =>
+    createBreadcrumbItem(
+      "ux-evaluation-story-detail",
+      storyTitle,
+      `/ux-evaluation-stories/${storyId}`,
+      {
+        icon: "FileText",
+        queryParams,
+        metadata: { storyId, storyTitle },
+      }
+    ),
 };

@@ -41,9 +41,16 @@ export const PAYMENT_SORT_OPTIONS = [
   { value: "uxClass", label: "UX Class(내림차순)" },
 ] as const
 
+export const STORY_SORT_OPTIONS = [
+  { value: "createdAt", label: "등록날짜(최신순)" },
+  { value: "name", label: "스토리 이름(올림차순)" },
+  { value: "viewCount", label: "조회수(내림차순)" },
+] as const
+
 export type GroupSortValue = (typeof GROUP_SORT_OPTIONS)[number]["value"]
 export type CompanySortValue = (typeof COMPANY_SORT_OPTIONS)[number]["value"]
 export type PaymentSortValue = (typeof PAYMENT_SORT_OPTIONS)[number]["value"]
+export type StorySortValue = (typeof STORY_SORT_OPTIONS)[number]["value"]
 
 export function parseCompanySort(value: string | undefined): CompanySortValue {
   if (
@@ -53,6 +60,13 @@ export function parseCompanySort(value: string | undefined): CompanySortValue {
     value === "downloadCount" ||
     value === "createdAt"
   ) {
+    return value
+  }
+  return "createdAt"
+}
+
+export function parseStorySort(value: string | undefined): StorySortValue {
+  if (value === "name" || value === "viewCount" || value === "createdAt") {
     return value
   }
   return "createdAt"

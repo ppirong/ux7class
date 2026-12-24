@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin-auth"
 import { ensureDefaultAdmin } from "@/db/queries/admins"
 import { getUxGroupsForAdmin } from "@/db/queries/ux-groups"
 import { getAllUxEvaluationRequests } from "@/db/queries/ux-evaluation-requests"
+import { getUxEvaluationStories } from "@/db/queries/ux-evaluation-stories"
 import {
   getMonthlyPaymentStats,
   getPaymentEventsForAdmin,
@@ -13,12 +14,15 @@ import {
   mapPaymentEventsManagementForClient,
   mapPaymentStatsManagementForClient,
   mapUxEvaluationRequestsManagementForClient,
+  mapUxEvaluationStoriesManagementForClient,
 } from "@/lib/admin-dto-mappers"
 import { abortStaleRequestedPayments } from "@/lib/ux-payment-lifecycle"
 import { getKoreaMonthRange } from "@/lib/korea-month-range"
 import { loadAdminCategories, formatAdminDate } from "@/lib/admin-page-data"
 import {
   GROUP_SORT_OPTIONS,
+  parseStorySort,
+  STORY_SORT_OPTIONS,
   type GroupSortValue,
 } from "@/lib/ux-class-defaults"
 import CreateGroupDialog from "@/components/admin/CreateGroupDialog"
@@ -29,10 +33,12 @@ import AdminUxEvaluationRequestList from "@/components/admin/AdminUxEvaluationRe
 import AdminPaymentStatsSection from "@/components/admin/AdminPaymentStatsSection"
 import AdminPaymentEventList from "@/components/admin/AdminPaymentEventList"
 import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Plus } from "lucide-react"
 
 export const dynamic = "force-dynamic"
 
-type AdminDashboardTab = "groups" | "requests" | "payments"
+type AdminDashboardTab = "groups" | "requests" | "payments" | "stories"
 
 function parseGroupSort(value: string | undefined): GroupSortValue {
   if (value === "name" || value === "companyCount" || value === "createdAt") {
@@ -42,7 +48,7 @@ function parseGroupSort(value: string | undefined): GroupSortValue {
 }
 
 function parseAdminDashboardTab(value: string | undefined): AdminDashboardTab {
-  if (value === "requests" || value === "payments") {
+  if (value === "requests" || value === "payments" || value === "stories") {
     return value
   }
   return "groups"
@@ -83,18 +89,21 @@ export default async function AdminDashboardPage({
   const params = await searchParams
   const tab = parseAdminDashboardTab(params.tab)
   const sort = parseGroupSort(params.sort)
+  const storySort = parseStorySort(params.sort)
   const { monthStart, monthEnd } = getKoreaMonthRange()
-  const [groups, categories, requests, totalStats, monthlyStats, paymentEvents] =
+  const [groups, categories, requests, stories, totalStats, monthlyStats, paymentEvents] =
     await Promise.all([
       tab === "groups" ? getUxGroupsForAdmin(sort) : Promise.resolve([]),
       loadAdminCategories(),
       tab === "requests" ? getAllUxEvaluationRequests() : Promise.resolve([]),
+      tab === "stories" ? getUxEvaluationStories(storySort) : Promise.resolve([]),
       getTotalPaymentStats(),
       getMonthlyPaymentStats(monthStart, monthEnd),
       tab === "payments" ? getPaymentEventsForAdmin() : Promise.resolve([]),
     ])
   const clientGroups = mapGroupsManagementForClient(groups)
   const clientRequests = mapUxEvaluationRequestsManagementForClient(requests)
+  const clientStories = mapUxEvaluationStoriesManagementForClient(stories)
   const clientTotalStats = mapPaymentStatsManagementForClient(totalStats)
   const clientMonthlyStats = mapPaymentStatsManagementForClient(monthlyStats)
   const clientPaymentEvents = mapPaymentEventsManagementForClient(paymentEvents)
@@ -105,7 +114,7 @@ export default async function AdminDashboardPage({
         <div>
           <h1 className="text-3xl font-bold text-white">관리자 대시보드</h1>
           <p className="text-gray-400 mt-2">
-            그룹, UX 평가 요청, 결제 현황을 관리합니다.
+            그룹, UX 평가 요청, UX 평가 스토리, 결제 현황을 관리합니다.
           </p>
         </div>
 
@@ -131,6 +140,9 @@ export default async function AdminDashboardPage({
           <AdminDashboardTabLink href="/admin?tab=requests" active={tab === "requests"}>
             UX 평가 요청 목록
           </AdminDashboardTabLink>
+          <AdminDashboardTabLink href="/admin?tab=stories" active={tab === "stories"}>
+            UX 평가 스토리
+          </AdminDashboardTabLink>
           <AdminDashboardTabLink href="/admin?tab=payments" active={tab === "payments"}>
             결제현황
           </AdminDashboardTabLink>
@@ -138,6 +150,61 @@ export default async function AdminDashboardPage({
 
         {tab === "payments" ? (
           <AdminPaymentEventList events={clientPaymentEvents} />
+        ) : tab === "stories" ? (
+          <>
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <SortSelect
+                value={storySort}
+                options={STORY_SORT_OPTIONS}
+                pathname="/admin"
+                extraParams={{ tab: "stories" }}
+              />
+              <Button asChild>
+                <Link href="/admin/stories/new">
+                  <Plus className="h-4 w-4" />
+                  스토리 등록하기
+                </Link>
+              </Button>
+            </div>
+
+            <Card className="bg-card/70">
+              <CardContent className="px-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b text-left text-muted-foreground">
+                        <th className="px-6 py-3 font-medium">등록날짜</th>
+                        <th className="px-6 py-3 font-medium">스토리 이름</th>
+                        <th className="px-6 py-3 font-medium">대 카테고리</th>
+                        <th className="px-6 py-3 font-medium">조회 수</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {clientStories.length === 0 ? (
+                        <tr>
+                          <td colSpan={4} className="px-6 py-12 text-center text-muted-foreground">
+                            등록된 UX 평가 스토리가 없습니다. 스토리 등록하기 버튼으로 첫 스토리를 만들어보세요.
+                          </td>
+                        </tr>
+                      ) : (
+                        clientStories.map((story) => (
+                          <ClickableTableRow
+                            key={story.id}
+                            href={`/ux-evaluation-stories/${story.id}`}
+                          >
+                            <td className="px-6 py-4">{formatAdminDate(story.createdAt)}</td>
+                            <td className="px-6 py-4 font-medium">{story.title}</td>
+                            <td className="px-6 py-4">{story.majorCategoryName ?? "-"}</td>
+                            <td className="px-6 py-4">{story.viewCount.toLocaleString("ko-KR")}</td>
+                          </ClickableTableRow>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </>
         ) : tab === "groups" ? (
           <>
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, Home, User, Building2, Settings, Plus, Search } from "lucide-react";
+import { ChevronRight, Home, User, Building2, Settings, Plus, Search, FileText, BookOpen } from "lucide-react";
 import { LoadingButton } from "@/components/LoadingButton";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -28,6 +28,8 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Settings,
   Plus,
   Search,
+  FileText,
+  BookOpen,
 };
 
 export default function Breadcrumb({ items, className }: BreadcrumbProps) {

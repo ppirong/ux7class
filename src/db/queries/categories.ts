@@ -1,5 +1,9 @@
 import { db } from "@/db"
 import { majorCategories, midCategories, uxGroups } from "@/db/schema"
+import {
+  countUxEvaluationStoriesByMajorCategoryId,
+  countUxEvaluationStoriesByMidCategoryId,
+} from "@/db/queries/ux-evaluation-stories"
 import { and, asc, eq, sql } from "drizzle-orm"
 import { DEFAULT_CATEGORY_SEEDS } from "@/lib/ux-class-defaults"
 
@@ -197,6 +201,11 @@ export async function deleteMajorCategory(id: number) {
     throw new Error("이 대 카테고리를 사용하는 그룹이 있어 삭제할 수 없습니다.")
   }
 
+  const usedByStories = await countUxEvaluationStoriesByMajorCategoryId(id)
+  if (usedByStories > 0) {
+    throw new Error("이 대 카테고리를 사용하는 UX 평가 스토리가 있어 삭제할 수 없습니다.")
+  }
+
   await db.delete(midCategories).where(eq(midCategories.majorCategoryId, id))
   const [deleted] = await db
     .delete(majorCategories)
@@ -258,6 +267,11 @@ export async function deleteMidCategory(id: number) {
 
   if (used.length > 0) {
     throw new Error("이 중 카테고리를 사용하는 그룹이 있어 삭제할 수 없습니다.")
+  }
+
+  const usedByStories = await countUxEvaluationStoriesByMidCategoryId(id)
+  if (usedByStories > 0) {
+    throw new Error("이 중 카테고리를 사용하는 UX 평가 스토리가 있어 삭제할 수 없습니다.")
   }
 
   const [deleted] = await db
