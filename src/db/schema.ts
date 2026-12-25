@@ -467,7 +467,7 @@ export const uxMemberHomepagePreferences = pgTable("ux_member_homepage_preferenc
   clerkUserId: varchar({ length: 255 }).notNull().unique(),
   majorCategoryId: integer().references(() => majorCategories.id),
   midCategoryId: integer().references(() => midCategories.id),
-  sort: varchar({ length: 50 }).notNull().default("createdAt"),
+  sort: varchar({ length: 50 }).notNull().default("uxClass"),
   createdAt: timestamp().notNull().default(kstNow),
   updatedAt: timestamp().notNull().default(kstNow),
 });

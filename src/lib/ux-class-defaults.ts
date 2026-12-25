@@ -52,6 +52,8 @@ export type CompanySortValue = (typeof COMPANY_SORT_OPTIONS)[number]["value"]
 export type PaymentSortValue = (typeof PAYMENT_SORT_OPTIONS)[number]["value"]
 export type StorySortValue = (typeof STORY_SORT_OPTIONS)[number]["value"]
 
+export const DEFAULT_COMPANY_SORT: CompanySortValue = "uxClass"
+
 export function parseCompanySort(value: string | undefined): CompanySortValue {
   if (
     value === "name" ||
@@ -62,7 +64,7 @@ export function parseCompanySort(value: string | undefined): CompanySortValue {
   ) {
     return value
   }
-  return "createdAt"
+  return DEFAULT_COMPANY_SORT
 }
 
 export function parseStorySort(value: string | undefined): StorySortValue {

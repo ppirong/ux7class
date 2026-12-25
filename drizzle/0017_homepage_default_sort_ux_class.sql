@@ -1,0 +1,1 @@
+ALTER TABLE "ux_member_homepage_preferences" ALTER COLUMN "sort" SET DEFAULT 'uxClass';

@@ -24,7 +24,11 @@ import type {
   ClientHomepageMajorCategory,
   ClientHomepageStats,
 } from "@/lib/dto-mappers";
-import { parseCompanySort, type CompanySortValue } from "@/lib/ux-class-defaults";
+import {
+  DEFAULT_COMPANY_SORT,
+  parseCompanySort,
+  type CompanySortValue,
+} from "@/lib/ux-class-defaults";
 import { buildHomepageQuery } from "@/lib/homepage-ux-state";
 
 const EMPTY_HOMEPAGE_STATS: ClientHomepageStats = {
@@ -221,7 +225,7 @@ export default async function Home({
         midValue = savedMidCategoryId ? String(savedMidCategoryId) : undefined;
 
         const shouldRestoreSavedQuery =
-          sort !== "createdAt" ||
+          sort !== DEFAULT_COMPANY_SORT ||
           savedMajorCategoryId !== null ||
           savedMidCategoryId !== null;
         if (shouldRestoreSavedQuery) {
