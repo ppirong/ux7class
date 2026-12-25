@@ -4,6 +4,7 @@ import { useLayoutEffect } from "react"
 import { useRouter } from "next/navigation"
 import {
   clearHomepageUxReportsScroll,
+  clearUxReportViewRecords,
   consumeHomepageReturnPending,
   consumeHomepageVisitRefreshPending,
   isHomepageReturnPending,
@@ -44,6 +45,7 @@ export default function HomepageUxReportsScrollKeeper({
     }
 
     saveHomepageReturnPath(`${window.location.pathname}${window.location.search}`)
+    clearUxReportViewRecords()
 
     const refreshVisitCountsIfNeeded = (): void => {
       if (consumeHomepageVisitRefreshPending()) {

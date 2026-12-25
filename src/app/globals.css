@@ -151,6 +151,19 @@
   display: none;
 }
 
+.tiptap {
+  color: #f8fafc;
+}
+
+.tiptap h1,
+.tiptap h2,
+.tiptap h3,
+.tiptap p,
+.tiptap li,
+.tiptap strong {
+  color: inherit;
+}
+
 .tiptap p.is-editor-empty:first-child::before {
   color: hsl(var(--muted-foreground));
   content: attr(data-placeholder);

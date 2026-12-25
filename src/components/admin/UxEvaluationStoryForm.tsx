@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useMemo, useRef, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { FileUp } from "lucide-react"
@@ -15,29 +15,52 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import UxStoryEditor from "@/components/admin/UxStoryEditor"
-import type { ClientMajorCategoryManagementData } from "@/lib/admin-dto-mappers"
+import type {
+  ClientMajorCategoryManagementData,
+  ClientUxEvaluationStoryEditData,
+} from "@/lib/admin-dto-mappers"
 import {
   createUxEvaluationStoryAction,
   importUxStoryHtmlAction,
+  updateUxEvaluationStoryAction,
 } from "@/app/actions/ux-story-admin-actions"
 
 const NONE_VALUE = "none"
 
 interface UxEvaluationStoryFormProps {
   categories: ClientMajorCategoryManagementData[]
+  story?: ClientUxEvaluationStoryEditData
 }
 
 export default function UxEvaluationStoryForm({
   categories,
+  story,
 }: UxEvaluationStoryFormProps): React.ReactNode {
   const router = useRouter()
-  const [title, setTitle] = useState("")
-  const [majorCategoryId, setMajorCategoryId] = useState(NONE_VALUE)
-  const [midCategoryId, setMidCategoryId] = useState(NONE_VALUE)
-  const [content, setContent] = useState("<p></p>")
+  const isEditMode = Boolean(story)
+  const [title, setTitle] = useState(story?.title ?? "")
+  const [majorCategoryId, setMajorCategoryId] = useState(
+    story?.majorCategoryId ? String(story.majorCategoryId) : NONE_VALUE
+  )
+  const [midCategoryId, setMidCategoryId] = useState(
+    story?.midCategoryId ? String(story.midCategoryId) : NONE_VALUE
+  )
+  const [content, setContent] = useState(story?.content || "<p></p>")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const htmlFileInputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    if (!story) {
+      return
+    }
+    setTitle(story.title)
+    setMajorCategoryId(
+      story.majorCategoryId ? String(story.majorCategoryId) : NONE_VALUE
+    )
+    setMidCategoryId(story.midCategoryId ? String(story.midCategoryId) : NONE_VALUE)
+    setContent(story.content || "<p></p>")
+  }, [story])
 
   const selectedMajor = useMemo(
     () => categories.find((category) => String(category.id) === majorCategoryId) ?? null,
@@ -121,13 +144,18 @@ export default function UxEvaluationStoryForm({
       formData.set("majorCategoryId", majorCategoryId)
       formData.set("midCategoryId", midCategoryId)
       formData.set("content", content)
-      const result = await createUxEvaluationStoryAction(formData)
-      if (result && !result.success) {
+      const result = story
+        ? await updateUxEvaluationStoryAction(story.id, formData)
+        : await createUxEvaluationStoryAction(formData)
+      if (!result.success) {
         toast.error(result.message)
+        return
       }
+      toast.success(result.message)
+      router.push("/admin?tab=stories")
     } catch (error) {
-      console.error("스토리 등록 오류:", error)
-      toast.error("스토리 등록에 실패했습니다.")
+      console.error(isEditMode ? "스토리 수정 오류:" : "스토리 등록 오류:", error)
+      toast.error(isEditMode ? "스토리 수정에 실패했습니다." : "스토리 등록에 실패했습니다.")
     } finally {
       setIsSubmitting(false)
     }
@@ -144,6 +172,7 @@ export default function UxEvaluationStoryForm({
           placeholder="스토리 이름을 입력하세요"
           maxLength={255}
           required
+          className="text-white"
         />
       </div>
 
@@ -157,7 +186,7 @@ export default function UxEvaluationStoryForm({
               setMidCategoryId(NONE_VALUE)
             }}
           >
-            <SelectTrigger className="w-full bg-background/60">
+            <SelectTrigger className="w-full bg-background/60 text-white">
               <SelectValue placeholder="대 카테고리" />
             </SelectTrigger>
             <SelectContent>
@@ -178,7 +207,7 @@ export default function UxEvaluationStoryForm({
             disabled={majorCategoryId === NONE_VALUE}
             onValueChange={(nextValue: string) => setMidCategoryId(nextValue)}
           >
-            <SelectTrigger className="w-full bg-background/60">
+            <SelectTrigger className="w-full bg-background/60 text-white">
               <SelectValue placeholder="중 카테고리" />
             </SelectTrigger>
             <SelectContent>
@@ -206,7 +235,11 @@ export default function UxEvaluationStoryForm({
             {isImporting ? "HTML 가져오는 중..." : "HTML 파일 가져오기"}
           </Button>
         </div>
-        <UxStoryEditor value={content} onChange={setContent} />
+        <UxStoryEditor
+          key={story ? `story-editor-${story.id}` : "story-editor-new"}
+          value={content}
+          onChange={setContent}
+        />
         <input
           ref={htmlFileInputRef}
           type="file"
@@ -231,7 +264,13 @@ export default function UxEvaluationStoryForm({
           취소
         </Button>
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "등록 중..." : "스토리 등록하기"}
+          {isSubmitting
+            ? isEditMode
+              ? "수정 중..."
+              : "등록 중..."
+            : isEditMode
+              ? "스토리 수정하기"
+              : "스토리 등록하기"}
         </Button>
       </div>
     </form>

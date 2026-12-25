@@ -1,14 +1,15 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import React, { useEffect, useRef } from "react"
 import { recordUxReportViewAction } from "@/app/actions/ux-report-view-actions"
+import {
+  hasUxReportViewRecorded,
+  markUxReportViewRecorded,
+} from "@/lib/homepage-ux-state"
 
 interface UxReportViewTrackerProps {
   companyId: number
 }
-
-const recentViewRecords = new Map<number, number>()
-const DUPLICATE_VIEW_WINDOW_MS = 3000
 
 export default function UxReportViewTracker({
   companyId,
@@ -20,15 +21,13 @@ export default function UxReportViewTracker({
       return
     }
 
-    const now = Date.now()
-    const lastRecordedAt = recentViewRecords.get(companyId) ?? 0
-    if (now - lastRecordedAt < DUPLICATE_VIEW_WINDOW_MS) {
+    if (hasUxReportViewRecorded(companyId)) {
       recordedCompanyIdRef.current = companyId
       return
     }
 
     recordedCompanyIdRef.current = companyId
-    recentViewRecords.set(companyId, now)
+    markUxReportViewRecorded(companyId)
     void recordUxReportViewAction(companyId)
   }, [companyId])
 

@@ -190,7 +190,7 @@ export default async function AdminDashboardPage({
                         clientStories.map((story) => (
                           <ClickableTableRow
                             key={story.id}
-                            href={`/ux-evaluation-stories/${story.id}`}
+                            href={`/admin/stories/${story.id}`}
                           >
                             <td className="px-6 py-4">{formatAdminDate(story.createdAt)}</td>
                             <td className="px-6 py-4 font-medium">{story.title}</td>

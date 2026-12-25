@@ -132,6 +132,14 @@ export interface ClientUxEvaluationStoryManagementData {
   createdAt: string
 }
 
+export interface ClientUxEvaluationStoryEditData {
+  id: number
+  title: string
+  content: string
+  majorCategoryId: number | null
+  midCategoryId: number | null
+}
+
 export interface GroupManagementSource {
   id: number
   name: string
@@ -388,6 +396,18 @@ export function mapUxEvaluationStoriesManagementForClient(
   rows: UxEvaluationStoryListSource[]
 ): ClientUxEvaluationStoryManagementData[] {
   return mapArraySafely(rows, mapUxEvaluationStoryManagementForClient)
+}
+
+export function mapUxEvaluationStoryEditForClient(
+  db: UxEvaluationStoryListSource
+): ClientUxEvaluationStoryEditData {
+  return {
+    id: db.id,
+    title: db.title,
+    content: db.content,
+    majorCategoryId: db.majorCategoryId,
+    midCategoryId: db.midCategoryId,
+  }
 }
 
 export function mapUxGroupForClient(db: UxGroup): {

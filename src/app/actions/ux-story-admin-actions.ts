@@ -2,12 +2,15 @@
 
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
-import { redirect } from "next/navigation"
 import { put } from "@vercel/blob"
 import { v4 as uuidv4 } from "uuid"
 import { requireAdmin } from "@/lib/admin-auth"
 import { getMajorCategoryById, getMidCategoryById } from "@/db/queries/categories"
-import { createUxEvaluationStory } from "@/db/queries/ux-evaluation-stories"
+import {
+  createUxEvaluationStory,
+  getUxEvaluationStoryById,
+  updateUxEvaluationStory,
+} from "@/db/queries/ux-evaluation-stories"
 import {
   prepareImportedStoryHtml,
   sanitizeStoryHtml,
@@ -32,10 +35,15 @@ const CreateStorySchema = z.object({
   content: z.string().trim().min(1, "스토리 내용을 입력해주세요."),
 })
 
+const UpdateStorySchema = CreateStorySchema.extend({
+  id: z.coerce.number().int().positive(),
+})
+
 export interface StoryActionResult {
   success: boolean
   message: string
   url?: string
+  id?: number
 }
 
 export interface StoryHtmlImportResult {
@@ -48,16 +56,6 @@ export interface StoryHtmlImportResult {
 const ImportStoryHtmlSchema = z.object({
   html: z.string().trim().min(1, "HTML 파일 내용이 비어 있습니다."),
 })
-
-function isNextRedirect(error: unknown): boolean {
-  return Boolean(
-    error &&
-      typeof error === "object" &&
-      "digest" in error &&
-      typeof error.digest === "string" &&
-      error.digest.startsWith("NEXT_REDIRECT")
-  )
-}
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof z.ZodError) {
@@ -72,6 +70,28 @@ function getErrorMessage(error: unknown, fallback: string): string {
 function getFormString(formData: FormData, key: string): string {
   const value = formData.get(key)
   return typeof value === "string" ? value : ""
+}
+
+function parseStoryForm(formData: FormData) {
+  return CreateStorySchema.parse({
+    title: getFormString(formData, "title"),
+    majorCategoryId: getFormString(formData, "majorCategoryId") || "none",
+    midCategoryId: getFormString(formData, "midCategoryId") || "none",
+    content: getFormString(formData, "content"),
+  })
+}
+
+function getSanitizedStoryContent(content: string): string {
+  const sanitizedContent = sanitizeStoryHtml(content)
+  if (
+    storyHtmlToPlainText(sanitizedContent).length === 0 &&
+    !sanitizedContent.includes("<img") &&
+    !sanitizedContent.includes("<video") &&
+    !sanitizedContent.includes("<iframe")
+  ) {
+    throw new Error("스토리 내용을 입력해주세요.")
+  }
+  return sanitizedContent
 }
 
 async function resolveStoryCategories(
@@ -105,17 +125,8 @@ export async function createUxEvaluationStoryAction(
   await requireAdmin()
 
   try {
-    const parsed = CreateStorySchema.parse({
-      title: getFormString(formData, "title"),
-      majorCategoryId: getFormString(formData, "majorCategoryId") || "none",
-      midCategoryId: getFormString(formData, "midCategoryId") || "none",
-      content: getFormString(formData, "content"),
-    })
-
-    const sanitizedContent = sanitizeStoryHtml(parsed.content)
-    if (storyHtmlToPlainText(sanitizedContent).length === 0 && !sanitizedContent.includes("<img") && !sanitizedContent.includes("<video") && !sanitizedContent.includes("<iframe")) {
-      throw new Error("스토리 내용을 입력해주세요.")
-    }
+    const parsed = parseStoryForm(formData)
+    const sanitizedContent = getSanitizedStoryContent(parsed.content)
 
     const categories = await resolveStoryCategories(
       parsed.majorCategoryId,
@@ -135,14 +146,69 @@ export async function createUxEvaluationStoryAction(
 
     revalidatePath("/admin")
     revalidatePath("/ux-evaluation-stories")
-    redirect("/admin?tab=stories")
-  } catch (error) {
-    if (isNextRedirect(error)) {
-      throw error
+    return {
+      success: true,
+      message: "스토리를 등록했습니다.",
+      id: created.id,
     }
+  } catch (error) {
     return {
       success: false,
       message: getErrorMessage(error, "스토리 등록에 실패했습니다."),
+    }
+  }
+}
+
+export async function updateUxEvaluationStoryAction(
+  storyId: number,
+  formData: FormData
+): Promise<StoryActionResult> {
+  await requireAdmin()
+
+  try {
+    const parsed = UpdateStorySchema.parse({
+      id: storyId,
+      title: getFormString(formData, "title"),
+      majorCategoryId: getFormString(formData, "majorCategoryId") || "none",
+      midCategoryId: getFormString(formData, "midCategoryId") || "none",
+      content: getFormString(formData, "content"),
+    })
+
+    const existing = await getUxEvaluationStoryById(parsed.id)
+    if (!existing) {
+      throw new Error("수정할 스토리를 찾을 수 없습니다.")
+    }
+
+    const sanitizedContent = getSanitizedStoryContent(parsed.content)
+    const categories = await resolveStoryCategories(
+      parsed.majorCategoryId,
+      parsed.midCategoryId
+    )
+
+    const updated = await updateUxEvaluationStory(parsed.id, {
+      title: parsed.title,
+      content: sanitizedContent,
+      majorCategoryId: categories.majorCategoryId,
+      midCategoryId: categories.midCategoryId,
+    })
+
+    if (!updated) {
+      throw new Error("스토리 수정에 실패했습니다.")
+    }
+
+    revalidatePath("/admin")
+    revalidatePath("/ux-evaluation-stories")
+    revalidatePath(`/ux-evaluation-stories/${parsed.id}`)
+    revalidatePath(`/admin/stories/${parsed.id}`)
+    return {
+      success: true,
+      message: "스토리를 수정했습니다.",
+      id: updated.id,
+    }
+  } catch (error) {
+    return {
+      success: false,
+      message: getErrorMessage(error, "스토리 수정에 실패했습니다."),
     }
   }
 }

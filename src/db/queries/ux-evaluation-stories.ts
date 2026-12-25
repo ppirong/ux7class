@@ -160,6 +160,25 @@ export async function createUxEvaluationStory(input: CreateUxEvaluationStoryInpu
   return created ?? null
 }
 
+export async function updateUxEvaluationStory(
+  id: number,
+  input: CreateUxEvaluationStoryInput
+) {
+  const [updated] = await db
+    .update(uxEvaluationStories)
+    .set({
+      title: input.title,
+      content: input.content,
+      majorCategoryId: input.majorCategoryId,
+      midCategoryId: input.midCategoryId,
+      updatedAt: new Date(),
+    })
+    .where(eq(uxEvaluationStories.id, id))
+    .returning()
+
+  return updated ?? null
+}
+
 export async function incrementUxEvaluationStoryViewCount(id: number): Promise<void> {
   await db
     .update(uxEvaluationStories)

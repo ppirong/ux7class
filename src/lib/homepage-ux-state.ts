@@ -5,6 +5,7 @@ const RETURN_PENDING_KEY = "homepage-ux-return-pending"
 const HOME_PATH_KEY = "homepage-ux-return-path"
 const FROM_HOME_KEY = "homepage-ux-detail-from-home"
 const VISIT_REFRESH_KEY = "homepage-ux-visit-refresh"
+const REPORT_VIEW_RECORD_PREFIX = "ux-report-view-recorded:"
 
 export function buildHomepageQuery(params: {
   sort: CompanySortValue
@@ -124,6 +125,42 @@ export function consumeHomepageVisitRefreshPending(): boolean {
   const pending = sessionStorage.getItem(VISIT_REFRESH_KEY) === "1"
   sessionStorage.removeItem(VISIT_REFRESH_KEY)
   return pending
+}
+
+function getUxReportViewRecordKey(companyId: number): string {
+  return `${REPORT_VIEW_RECORD_PREFIX}${companyId}`
+}
+
+export function hasUxReportViewRecorded(companyId: number): boolean {
+  if (typeof window === "undefined") {
+    return false
+  }
+  return sessionStorage.getItem(getUxReportViewRecordKey(companyId)) === "1"
+}
+
+export function markUxReportViewRecorded(companyId: number): void {
+  if (typeof window === "undefined") {
+    return
+  }
+  sessionStorage.setItem(getUxReportViewRecordKey(companyId), "1")
+}
+
+export function clearUxReportViewRecords(): void {
+  if (typeof window === "undefined") {
+    return
+  }
+
+  const keysToRemove: string[] = []
+  for (let index = 0; index < sessionStorage.length; index += 1) {
+    const key = sessionStorage.key(index)
+    if (key?.startsWith(REPORT_VIEW_RECORD_PREFIX)) {
+      keysToRemove.push(key)
+    }
+  }
+
+  for (const key of keysToRemove) {
+    sessionStorage.removeItem(key)
+  }
 }
 
 export function prepareHomepageDetailNavigation(): void {

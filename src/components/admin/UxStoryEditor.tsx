@@ -77,6 +77,10 @@ export default function UxStoryEditor({
   const imageInputRef = useRef<HTMLInputElement | null>(null)
   const videoInputRef = useRef<HTMLInputElement | null>(null)
   const [isUploading, setIsUploading] = useState(false)
+  const isApplyingContentRef = useRef(false)
+  const hasLoadedInitialContentRef = useRef(false)
+  const latestValueRef = useRef(value)
+  latestValueRef.current = value
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -103,22 +107,34 @@ export default function UxStoryEditor({
     editorProps: {
       attributes: {
         class:
-          "min-h-[360px] px-4 py-3 text-sm leading-7 text-foreground focus:outline-none",
+          "min-h-[360px] px-4 py-3 text-sm leading-7 text-white focus:outline-none",
       },
     },
+    onCreate: ({ editor: currentEditor }) => {
+      const initialContent = latestValueRef.current || "<p></p>"
+      isApplyingContentRef.current = true
+      currentEditor.commands.setContent(initialContent, { emitUpdate: false })
+      isApplyingContentRef.current = false
+      hasLoadedInitialContentRef.current = true
+    },
     onUpdate: ({ editor: currentEditor }) => {
+      if (!hasLoadedInitialContentRef.current || isApplyingContentRef.current) {
+        return
+      }
       onChange(currentEditor.getHTML())
     },
   })
 
   useEffect(() => {
-    if (!editor) {
+    if (!editor || !hasLoadedInitialContentRef.current) {
       return
     }
     if (editor.getHTML() === value) {
       return
     }
-    editor.commands.setContent(value, { emitUpdate: false })
+    isApplyingContentRef.current = true
+    editor.commands.setContent(value || "<p></p>", { emitUpdate: false })
+    isApplyingContentRef.current = false
   }, [editor, value])
 
   const uploadMedia = useCallback(
