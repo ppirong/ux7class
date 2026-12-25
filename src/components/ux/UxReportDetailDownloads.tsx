@@ -168,8 +168,13 @@ export default function UxReportDetailDownloads({
         <div className="rounded-xl border border-gray-700/50 bg-gray-900/50 p-4 space-y-3">
           <div>
             <p className="text-sm text-gray-400">UX 상세 보고서 다운로드 가격</p>
-            <p className="text-xl font-semibold text-white">
-              {downloadPrice.toLocaleString("ko-KR")}원
+            <p className="flex flex-wrap items-baseline gap-x-2 text-xl font-semibold text-white">
+              <span>{downloadPrice.toLocaleString("ko-KR")}원</span>
+              {hasMultipleDetailReports ? (
+                <span className="text-sm font-normal text-gray-400">
+                  (보고서 개당 다운로드 가격)
+                </span>
+              ) : null}
             </p>
           </div>
           {hasMultipleDetailReports ? (

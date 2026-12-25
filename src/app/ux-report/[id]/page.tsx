@@ -21,7 +21,11 @@ import {
 } from "@/lib/dto-mappers"
 import { getUxCompanyDetailReportsByCompanyId } from "@/db/queries/ux-company-detail-reports"
 import { getOptionalMemberId } from "@/lib/member-auth"
-import { formatUxClassLabel, parseCompanySort } from "@/lib/ux-class-defaults"
+import {
+  formatUxClassLabel,
+  hasUxClass,
+  parseCompanySort,
+} from "@/lib/ux-class-defaults"
 
 function formatDisplayDate(value: string): string {
   return new Date(value).toLocaleDateString("ko-KR", {
@@ -100,11 +104,13 @@ export default async function UxReportDetailPage({
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="bg-yellow-500/20 px-2 py-1 rounded-lg">
-              <span className="text-sm font-medium text-yellow-400">
-                {formatUxClassLabel(report.uxClass)}
-              </span>
-            </div>
+            {hasUxClass(report.uxClass) ? (
+              <div className="bg-yellow-500/20 px-2 py-1 rounded-lg">
+                <span className="text-sm font-medium text-yellow-400">
+                  {formatUxClassLabel(report.uxClass)}
+                </span>
+              </div>
+            ) : null}
             <div className="flex items-center text-gray-400 text-sm">
               <Calendar className="w-4 h-4 mr-1" />
               {formatDisplayDate(report.displayDate)}

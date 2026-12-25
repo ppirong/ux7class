@@ -77,8 +77,12 @@ export function parseStorySort(value: string | undefined): StorySortValue {
 export const UX_CLASS_OPTIONS = [1, 2, 3, 4, 5, 6, 7] as const
 export const UX_CLASS_NONE_VALUE = "none"
 
+export function hasUxClass(uxClass: number | null | undefined): uxClass is number {
+  return uxClass !== null && uxClass !== undefined && uxClass >= 1
+}
+
 export function formatUxClassLabel(uxClass: number | null | undefined): string {
-  if (uxClass === null || uxClass === undefined || uxClass < 1) {
+  if (!hasUxClass(uxClass)) {
     return "선택 안함"
   }
   return `${uxClass} Class`

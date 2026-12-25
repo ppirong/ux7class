@@ -11,7 +11,11 @@ import {
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import type { ClientHomepageCompany } from "@/lib/dto-mappers"
-import { formatUxClassLabel, type CompanySortValue } from "@/lib/ux-class-defaults"
+import {
+  formatUxClassLabel,
+  hasUxClass,
+  type CompanySortValue,
+} from "@/lib/ux-class-defaults"
 import navigationHistory from "@/lib/navigationHistory"
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items"
 import { prepareHomepageDetailNavigation } from "@/lib/homepage-ux-state"
@@ -138,11 +142,13 @@ export default function UxReportCard({
             </div>
           </div>
 
-          <div className="bg-yellow-500/20 px-2 py-1 rounded-lg">
-            <span className="text-sm font-medium text-yellow-400">
-              {formatUxClassLabel(company.uxClass)}
-            </span>
-          </div>
+          {hasUxClass(company.uxClass) ? (
+            <div className="bg-yellow-500/20 px-2 py-1 rounded-lg">
+              <span className="text-sm font-medium text-yellow-400">
+                {formatUxClassLabel(company.uxClass)}
+              </span>
+            </div>
+          ) : null}
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-4">
