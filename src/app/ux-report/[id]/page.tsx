@@ -13,6 +13,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getHomepageUxCompanyById } from "@/db/queries/ux-companies"
 import { getCachedHomepageUxReportNavigation } from "@/lib/homepage-cache"
 import { getPaidReportTypesByUserAndCompany } from "@/db/queries/ux-payments"
+import { getBlobHtmlContent } from "@/lib/blob-storage"
+import { isHtmlReportFile } from "@/lib/report-file"
 import { defaultBreadcrumbItems } from "@/lib/breadcrumb-items"
 import {
   mapUxReportDetailFilesForClient,
@@ -73,6 +75,11 @@ export default async function UxReportDetailPage({
     mapUxReportDetailFilesForClient(detailReports)
   )
   const clientNavigation = mapUxReportNavigationForClient(navigation)
+  const summaryHtmlContent =
+    report.uxSummaryFileUrl &&
+    isHtmlReportFile(report.uxSummaryFileUrl, report.uxSummaryFileName)
+      ? await getBlobHtmlContent(report.uxSummaryFileUrl)
+      : null
 
   return (
     <BreadcrumbWrapper
@@ -182,6 +189,7 @@ export default async function UxReportDetailPage({
               <PdfFullViewer
                 fileUrl={report.uxSummaryFileUrl}
                 fileName={report.uxSummaryFileName}
+                htmlContent={summaryHtmlContent}
               />
             ) : (
               <p className="text-gray-400">등록된 UX 평가 요약 보고서가 없습니다.</p>

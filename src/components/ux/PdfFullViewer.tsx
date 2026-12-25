@@ -2,10 +2,12 @@
 
 import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
+import { isHtmlReportFile } from "@/lib/report-file"
 
 interface PdfFullViewerProps {
   fileUrl: string
   fileName: string | null
+  htmlContent?: string | null
 }
 
 function getFileHint(fileUrl: string, fileName: string | null): string {
@@ -24,19 +26,21 @@ function isImageFile(fileUrl: string, fileName: string | null): boolean {
 export default function PdfFullViewer({
   fileUrl,
   fileName,
+  htmlContent = null,
 }: PdfFullViewerProps): React.ReactNode {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const pdfFile = isPdfFile(fileUrl, fileName)
   const imageFile = isImageFile(fileUrl, fileName)
+  const htmlFile = isHtmlReportFile(fileUrl, fileName)
 
   useEffect(() => {
     let cancelled = false
     let observer: IntersectionObserver | null = null
 
     const renderPdf = async (): Promise<void> => {
-      if (!pdfFile) {
+      if (!pdfFile || htmlFile) {
         setIsLoading(false)
         return
       }
@@ -152,7 +156,24 @@ export default function PdfFullViewer({
       cancelled = true
       observer?.disconnect()
     }
-  }, [fileUrl, pdfFile])
+  }, [fileUrl, htmlFile, pdfFile])
+
+  if (htmlFile) {
+    if (!htmlContent) {
+      return (
+        <p className="text-gray-400">요약 보고서 HTML을 불러오지 못했습니다.</p>
+      )
+    }
+
+    return (
+      <iframe
+        title={fileName ?? "UX 평가 요약 보고서"}
+        srcDoc={htmlContent}
+        sandbox="allow-popups allow-popups-to-escape-sandbox"
+        className="h-[80vh] w-full rounded-xl border border-gray-700/50 bg-white"
+      />
+    )
+  }
 
   if (imageFile) {
     return (

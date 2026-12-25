@@ -329,7 +329,15 @@ export default function CompanyForm({
 
       <div className="space-y-2">
         <Label htmlFor="uxSummaryFile">UX 평가 요약 등록</Label>
-        <Input id="uxSummaryFile" name="uxSummaryFile" type="file" />
+        <Input
+          id="uxSummaryFile"
+          name="uxSummaryFile"
+          type="file"
+          accept=".pdf,.html,.htm,application/pdf,text/html,image/jpeg,image/png,image/webp,.doc,.docx,.hwp"
+        />
+        <p className="text-sm text-muted-foreground">
+          PDF, HTML, Word, 한글, 이미지 파일을 등록할 수 있습니다.
+        </p>
         {company?.uxSummaryFileName && (
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <p>

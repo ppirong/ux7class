@@ -8,6 +8,7 @@ import {
   getUxCompanyById,
   incrementUxCompanyDownloadCount,
 } from "@/db/queries/ux-companies"
+import { recordUniqueMemberReportDownload } from "@/db/queries/ux-member-report-downloads"
 import {
   createUxPayment,
   getPaidPaymentByUserAndCompany,
@@ -94,10 +95,19 @@ export async function downloadUxSummaryAction(
       return { success: false, message: "다운로드할 수 없는 보고서입니다." }
     }
 
-    await incrementUxCompanyDownloadCount(company.id)
-    revalidatePath("/")
-    revalidatePath("/dashboard")
-    revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
+    if (userId) {
+      const isFirstDownload = await recordUniqueMemberReportDownload({
+        clerkUserId: userId,
+        companyId: company.id,
+        reportType: "summary",
+      })
+      if (isFirstDownload) {
+        await incrementUxCompanyDownloadCount(company.id, "summary")
+        revalidatePath("/")
+        revalidatePath("/dashboard")
+        revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
+      }
+    }
 
     return {
       success: true,
@@ -139,11 +149,18 @@ export async function downloadUxImprovementAction(
       }
     }
 
-    await incrementUxCompanyDownloadCount(company.id)
-    revalidatePath("/")
-    revalidatePath("/dashboard")
-    revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
-    revalidatePath(`/ux-report/${company.id}`)
+    const isFirstDownload = await recordUniqueMemberReportDownload({
+      clerkUserId: userId,
+      companyId: company.id,
+      reportType: "improvement",
+    })
+    if (isFirstDownload) {
+      await incrementUxCompanyDownloadCount(company.id, "improvement")
+      revalidatePath("/")
+      revalidatePath("/dashboard")
+      revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
+      revalidatePath(`/ux-report/${company.id}`)
+    }
 
     return {
       success: true,
@@ -175,6 +192,7 @@ export async function downloadUxDetailAction(
 
     let fileUrl = company.uxDetailFileUrl
     let fileName = company.uxDetailFileName ?? "ux-detail-report"
+    let detailReportId = 0
 
     if (input.reportId) {
       const detailReport = await getUxCompanyDetailReportByIdAndCompanyId(
@@ -186,12 +204,14 @@ export async function downloadUxDetailAction(
       }
       fileUrl = detailReport.fileUrl
       fileName = detailReport.fileName ?? detailReport.reportName
+      detailReportId = detailReport.id
     } else {
       const detailReports = await getUxCompanyDetailReportsByCompanyId(company.id)
       const firstReport = detailReports[0]
       if (firstReport) {
         fileUrl = firstReport.fileUrl
         fileName = firstReport.fileName ?? firstReport.reportName
+        detailReportId = firstReport.id
       }
     }
 
@@ -212,10 +232,19 @@ export async function downloadUxDetailAction(
       }
     }
 
-    await incrementUxCompanyDownloadCount(company.id)
-    revalidatePath("/")
-    revalidatePath("/dashboard")
-    revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
+    const isFirstDownload = await recordUniqueMemberReportDownload({
+      clerkUserId: userId,
+      companyId: company.id,
+      reportType: "detail",
+      detailReportId,
+    })
+    if (isFirstDownload) {
+      await incrementUxCompanyDownloadCount(company.id, "detail")
+      revalidatePath("/")
+      revalidatePath("/dashboard")
+      revalidateTag(HOMEPAGE_PUBLIC_CACHE_TAG)
+      revalidatePath(`/ux-report/${company.id}`)
+    }
 
     return {
       success: true,

@@ -212,23 +212,40 @@ export default function UxReportDetailDownloads({
         </div>
 
         <div className="rounded-xl border border-gray-700/50 bg-gray-900/50 p-4 space-y-3">
-          <div>
-            <p className="text-sm text-gray-400">UX 개선 제안 보고서 다운로드 가격</p>
-            <p className="text-xl font-semibold text-white">
-              {improvementDownloadPrice.toLocaleString("ko-KR")}원
-            </p>
-          </div>
-          <Button
-            type="button"
-            className="w-full"
-            disabled={!hasImprovementFile || isImprovementLoading}
-            onClick={() => {
-              void handlePaidDownload("improvement")
-            }}
-          >
-            <Download className="w-4 h-4" />
-            {improvementDownloadLabel}
-          </Button>
+          {hasImprovementFile ? (
+            <>
+              <div>
+                <p className="text-sm text-gray-400">UX 개선 제안 보고서 다운로드 가격</p>
+                <p className="text-xl font-semibold text-white">
+                  {improvementDownloadPrice.toLocaleString("ko-KR")}원
+                </p>
+              </div>
+              <Button
+                type="button"
+                className="w-full"
+                disabled={isImprovementLoading}
+                onClick={() => {
+                  void handlePaidDownload("improvement")
+                }}
+              >
+                <Download className="w-4 h-4" />
+                {improvementDownloadLabel}
+              </Button>
+            </>
+          ) : (
+            <>
+              <div>
+                <p className="text-sm text-gray-400">UX 개선 제안 보고서 다운로드 가격</p>
+                <p className="text-xl font-semibold text-gray-400">
+                  UX 개선 제안 보고서 없음
+                </p>
+              </div>
+              <Button type="button" className="w-full" disabled>
+                <Download className="w-4 h-4" />
+                결제 후 다운로드
+              </Button>
+            </>
+          )}
         </div>
       </div>
 

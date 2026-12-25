@@ -10,6 +10,7 @@ import {
   uxEvaluationStories,
   uxMemberCompanyVisits,
   uxMemberHomepagePreferences,
+  uxMemberReportDownloads,
   uxMemberStoryPreferences,
   uxPaymentEvents,
   uxPayments,
@@ -26,5 +27,6 @@ export type UxPaymentEvent = InferSelectModel<typeof uxPaymentEvents>
 export type UxEvaluationRequest = InferSelectModel<typeof uxEvaluationRequests>
 export type UxMemberHomepagePreference = InferSelectModel<typeof uxMemberHomepagePreferences>
 export type UxMemberCompanyVisit = InferSelectModel<typeof uxMemberCompanyVisits>
+export type UxMemberReportDownload = InferSelectModel<typeof uxMemberReportDownloads>
 export type UxEvaluationStory = InferSelectModel<typeof uxEvaluationStories>
 export type UxMemberStoryPreference = InferSelectModel<typeof uxMemberStoryPreferences>

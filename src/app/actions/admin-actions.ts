@@ -12,6 +12,7 @@ import {
   getBlobFileSize,
   isManagedReportBlobUrl,
 } from "@/lib/blob-storage"
+import { isHtmlUploadFile } from "@/lib/report-file"
 import {
   createMajorCategory,
   createMidCategory,
@@ -125,11 +126,19 @@ function getFormFile(formData: FormData, key: string): File | null {
 }
 
 async function uploadReportFile(
-  file: File
+  file: File,
+  options?: { allowHtml?: boolean }
 ): Promise<{ url: string; fileName: string; fileSize: number }> {
   const maxSize = 10 * 1024 * 1024
   if (file.size > maxSize) {
     throw new Error("파일 크기는 10MB를 초과할 수 없습니다.")
+  }
+
+  const allowHtml = options?.allowHtml === true
+  const htmlFile = isHtmlUploadFile(file)
+
+  if (htmlFile && !allowHtml) {
+    throw new Error("HTML 파일은 UX 평가 요약 보고서에만 업로드할 수 있습니다.")
   }
 
   const allowedTypes = [
@@ -142,16 +151,29 @@ async function uploadReportFile(
     "image/png",
     "image/webp",
   ]
-
-  if (file.type && !allowedTypes.includes(file.type)) {
-    throw new Error("PDF, Word, 한글, 이미지 파일만 업로드할 수 있습니다.")
+  if (allowHtml) {
+    allowedTypes.push("text/html", "application/xhtml+xml")
   }
 
-  const extension = file.name.split(".").pop() || "bin"
+  if (!htmlFile && file.type && !allowedTypes.includes(file.type)) {
+    throw new Error(
+      allowHtml
+        ? "PDF, HTML, Word, 한글, 이미지 파일만 업로드할 수 있습니다."
+        : "PDF, Word, 한글, 이미지 파일만 업로드할 수 있습니다."
+    )
+  }
+
+  const extension = htmlFile
+    ? file.name.toLowerCase().endsWith(".htm")
+      ? "htm"
+      : "html"
+    : file.name.split(".").pop() || "bin"
   const uniqueFileName = `ux-reports/${uuidv4()}.${extension}`
   const blob = await put(uniqueFileName, file, {
     access: "public",
-    contentType: file.type || "application/octet-stream",
+    contentType: htmlFile
+      ? "text/html; charset=utf-8"
+      : file.type || "application/octet-stream",
   })
   const blobSize = await getBlobFileSize(blob.url)
 
@@ -419,7 +441,7 @@ async function parseCompanyForm(
   let uxImprovementFileName = existing?.uxImprovementFileName ?? null
 
   if (summaryFile) {
-    const uploaded = await uploadReportFile(summaryFile)
+    const uploaded = await uploadReportFile(summaryFile, { allowHtml: true })
     uxSummaryFileUrl = uploaded.url
     uxSummaryFileName = uploaded.fileName
   }

@@ -418,7 +418,32 @@ export async function incrementUxCompanyViewCount(id: number): Promise<void> {
     .where(eq(uxCompanies.id, id))
 }
 
-export async function incrementUxCompanyDownloadCount(id: number): Promise<void> {
+export async function incrementUxCompanyDownloadCount(
+  id: number,
+  reportKind: "summary" | "detail" | "improvement"
+): Promise<void> {
+  if (reportKind === "summary") {
+    await db
+      .update(uxCompanies)
+      .set({
+        downloadCount: sql`${uxCompanies.downloadCount} + 1`,
+        summaryDownloadCount: sql`${uxCompanies.summaryDownloadCount} + 1`,
+      })
+      .where(eq(uxCompanies.id, id))
+    return
+  }
+
+  if (reportKind === "detail") {
+    await db
+      .update(uxCompanies)
+      .set({
+        downloadCount: sql`${uxCompanies.downloadCount} + 1`,
+        detailDownloadCount: sql`${uxCompanies.detailDownloadCount} + 1`,
+      })
+      .where(eq(uxCompanies.id, id))
+    return
+  }
+
   await db
     .update(uxCompanies)
     .set({

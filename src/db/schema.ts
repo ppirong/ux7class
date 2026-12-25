@@ -379,6 +379,8 @@ export const uxCompanies = pgTable("ux_companies", {
   showOnHomepage: boolean().notNull().default(false),
   viewCount: integer().notNull().default(0),
   downloadCount: integer().notNull().default(0),
+  summaryDownloadCount: integer().notNull().default(0),
+  detailDownloadCount: integer().notNull().default(0),
   createdAt: timestamp().notNull().default(kstNow),
   updatedAt: timestamp().notNull().default(kstNow),
 });
@@ -445,6 +447,24 @@ export const uxMemberCompanyVisits = pgTable("ux_member_company_visits", {
   unique("ux_member_company_visits_clerkUserId_companyId_unique").on(
     table.clerkUserId,
     table.companyId
+  ),
+]);
+
+// 로그인 사용자의 UX 평가 보고서 다운로드 기록 (사용자·보고서별 1회)
+export const uxMemberReportDownloads = pgTable("ux_member_report_downloads", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  clerkUserId: varchar({ length: 255 }).notNull(),
+  companyId: integer().notNull().references(() => uxCompanies.id),
+  reportType: varchar({ length: 50 }).notNull(),
+  detailReportId: integer().notNull().default(0),
+  createdAt: timestamp().notNull().default(kstNow),
+  updatedAt: timestamp().notNull().default(kstNow),
+}, (table) => [
+  unique("ux_member_report_downloads_user_report_unique").on(
+    table.clerkUserId,
+    table.companyId,
+    table.reportType,
+    table.detailReportId
   ),
 ]);
 
